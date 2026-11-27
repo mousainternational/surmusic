@@ -125,6 +125,126 @@ COUNTRY_ABOUT = {
 }
 
 GENRE_ABOUT = {
+    "islamic": [
+        "Islamic radio carries lectures, Quran recitation, hadith and talks on daily life and faith. Many programmes are in Urdu, Arabic and English.",
+        "Choose a station from the list below, or open the podcast section for recorded lectures you can play later.",
+    ],
+    "pakistan-islamic": [
+        "Pakistani Islamic radio carries Urdu bayan, naat, Quran recitation and talks by scholars from Pakistan. Many programmes are broadcast at fixed times through the day.",
+        "Stations are listed below by city and language, so you can find the one you want.",
+    ],
+    "bayan": [
+        "Bayan is a speech or lecture on an Islamic subject, usually given in front of a live audience. Bayan radio carries recorded and live lectures in Urdu, Arabic and other languages.",
+        "Podcasts in this section are recorded lectures, so you can play them whenever you want.",
+    ],
+    "majlis": [
+        "Majlis and noha are gatherings and poetry that remember the family of the Prophet Muhammad. Majlis radio carries these programmes, mostly in Urdu.",
+        "Choose a station below to listen live.",
+    ],
+    "madani": [
+        "Madani radio carries naat, bayan and talks connected with Dawat-e-Islami. The programmes are mostly in Urdu.",
+        "Choose a station below to listen live, or play a recorded podcast from the list.",
+    ],
+    "hadith": [
+        "Hadith radio carries lessons on the sayings and actions of the Prophet Muhammad, along with tafseer of the Quran. Most lessons are in Arabic or Urdu.",
+        "Choose a station from the list below.",
+    ],
+    "arabic": [
+        "Arabic radio carries songs, news and talk in Modern Standard Arabic and regional dialects. Music from the Gulf, Egypt and the Levant is common.",
+        "Choose a station by country below.",
+    ],
+    "gurbani": [
+        "Gurbani is the sacred hymn of the Sikh faith, sung as kirtan and read in katha. Gurbani radio carries live and recorded kirtan from Sikh places of worship.",
+        "Choose a station from the list below.",
+    ],
+    "sufi": [
+        "Sufi music carries kalam, qawwali and kafi, which are devotional poems sung for the love of God. Sufi radio also plays instrumental and spiritual music.",
+        "Choose a station from the list below.",
+    ],
+    "indian-classical": [
+        "Indian classical music is built on raag, a melodic framework, and tala, a rhythm cycle. Hindustani and Carnatic styles are both played on these stations.",
+        "Choose a station from the list below to listen live.",
+    ],
+    "pashto": [
+        "Pashto radio plays songs, tappay and ghazals in the Pashto language from Pakistan and Afghanistan. Many programmes also include talk and news in Pashto.",
+        "Choose a station from the list below.",
+    ],
+    "sindhi": [
+        "Sindhi radio plays songs, folk music and poetry in the Sindhi language, including the works of Shah Abdul Latif Bhittai. Many programmes are in Sindhi.",
+        "Choose a station from the list below.",
+    ],
+    "bengali": [
+        "Bangla radio plays songs, news and talk in the Bengali language from Bangladesh and West Bengal. Film songs and folk music are common.",
+        "Choose a station from the list below.",
+    ],
+    "tamil": [
+        "Tamil radio plays film songs, classical and folk music in the Tamil language. Stations from India and Sri Lanka are listed below.",
+        "Choose a station from the list below.",
+    ],
+    "telugu": [
+        "Telugu radio plays film songs, old and new, in the Telugu language from India. Many programmes include talk and news in Telugu.",
+        "Choose a station from the list below.",
+    ],
+    "malayalam": [
+        "Malayalam radio plays film songs and light music in the Malayalam language from Kerala and the Gulf. Talk and news are also broadcast in Malayalam.",
+        "Choose a station from the list below.",
+    ],
+    "marathi": [
+        "Marathi radio plays film songs, natya sangeet and folk music in the Marathi language from Maharashtra. Talk and news are broadcast in Marathi.",
+        "Choose a station from the list below.",
+    ],
+    "gujarati": [
+        "Gujarati radio plays songs, garba, bhajans and folk music in the Gujarati language. Many stations are from Gujarat in India and from Gujarati communities abroad.",
+        "Choose a station from the list below.",
+    ],
+    "english-news": [
+        "English news radio gives world news, business and current affairs in English. Most stations repeat the main bulletins at fixed times through the day.",
+        "Choose a station by country below to compare how different places report the same news.",
+    ],
+    "hindi-news": [
+        "Hindi news radio gives news, samachar and discussion in the Hindi language. Many stations are from India, and bulletins are broadcast through the day.",
+        "Choose a station from the list below.",
+    ],
+    "arabic-news": [
+        "Arabic news radio gives news, talk and current affairs in Arabic. Stations from several countries broadcast bulletins through the day.",
+        "Choose a station from the list below.",
+    ],
+    "talk": [
+        "Talk radio carries interviews, debates and discussions on current topics. Programmes run live, and many are repeated as podcasts.",
+        "Choose a station from the list below.",
+    ],
+    "christian": [
+        "Christian radio carries worship music, gospel and teaching. Many stations also carry Bible readings and talk programmes.",
+        "Choose a station from the list below.",
+    ],
+    "latin": [
+        "Latin radio plays salsa, bachata, reggaeton and regional Latin American music. Stations from several countries are listed below.",
+        "Choose a station by country below.",
+    ],
+    "reggae": [
+        "Reggae radio plays roots reggae, dancehall and dub. Jamaica and its diaspora shaped most of the music on these stations.",
+        "Choose a station from the list below.",
+    ],
+    "afrobeats": [
+        "Afrobeats radio plays music from West Africa, including afrobeats, highlife and amapiano. Many stations are from Nigeria, Ghana and South Africa.",
+        "Choose a station from the list below.",
+    ],
+    "metal": [
+        "Metal radio plays heavy metal, hard rock and thrash. Sub-genres such as death metal and black metal are common on these stations.",
+        "Choose a station from the list below.",
+    ],
+    "k-pop": [
+        "K-pop and J-pop radio plays Korean and Japanese pop music, including new releases and older hits. Many stations also play dance and idol music.",
+        "Choose a station from the list below.",
+    ],
+    "jewish": [
+        "Jewish radio plays Hebrew songs, Jewish liturgical music and Hasidic music. Many stations are from Israel and from Jewish communities abroad.",
+        "Choose a station from the list below.",
+    ],
+    "persian": [
+        "Persian radio plays Farsi pop, traditional Persian music and talk in the Persian language. Many stations are from Iran and from Persian-speaking communities abroad.",
+        "Choose a station from the list below.",
+    ],
     "news": [
         "News radio gives you headlines, weather, traffic and discussion without needing to watch a screen. Most stations repeat the main news at the top of each hour.",
         "Sur Music lists live news stations from many countries, so you can compare how different places report the same day.",
