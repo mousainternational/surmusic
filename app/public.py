@@ -2273,8 +2273,12 @@ def api_play():
     data = _json_body()
     if gate_active() and not current_user():
         return jsonify({"error": "login_required"}), 401
-    st = _unlock(data.get("station"))
+    raw = data.get("station")
+    st = _unlock(raw)
     if not st:
+        # a press is still counted when the station link cannot be stored (for example http://)
+        if isinstance(raw, dict) and isinstance(raw.get("name"), str) and raw["name"].strip():
+            analytics.record("play", session.get("uid"), detail=" ".join(raw["name"].split())[:120])
         abort(400)
     if is_blocked(st):
         return jsonify({"error": "removed"}), 410
