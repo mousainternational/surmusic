@@ -7,6 +7,9 @@
   <title>{{ m.title or S.seo_default_title }}</title>
   <meta name="description" content="{{ m.description or S.seo_default_description }}">
   <meta name="robots" content="{{ m.robots or ('noindex, nofollow' if m.noindex else 'index, follow, max-image-preview:large') }}">
+  {%- if S.adsense_client %}
+  <meta name="google-adsense-account" content="{{ S.adsense_client }}">
+  {%- endif %}
   {%- if m.canonical %}<link rel="canonical" href="{{ m.canonical }}">{% endif %}
   {%- if m.title and not m.noindex %}
   <meta property="og:type" content="{{ m.og_type or 'website' }}">

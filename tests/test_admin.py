@@ -337,3 +337,11 @@ def test_adsense_crawler_sees_the_code_but_other_bots_do_not(client, monkeypatch
     ua = lambda u: client.get("/", headers={"User-Agent": u}).get_data(as_text=True)
     assert "adsbygoogle.js" in ua("Mozilla/5.0 (compatible; Mediapartners-Google/2.1)")
     assert "adsbygoogle.js" not in ua("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+
+
+def test_adsense_meta_tag_for_everyone_including_bots(client, monkeypatch):
+    from app import settings
+    monkeypatch.setattr(settings, "_STATIC", None)
+    tag = '<meta name="google-adsense-account" content="ca-pub-1108836433307648">'
+    assert tag in client.get("/").get_data(as_text=True)
+    assert tag in client.get("/", headers={"User-Agent": "Googlebot/2.1"}).get_data(as_text=True)
