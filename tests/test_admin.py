@@ -322,3 +322,10 @@ def test_dashboard_plays_from_statistics(client, app):
     assert "<td>Radyo İLEF</td><td>—</td><td>2</td>" in top and "<td>Hum FM 106.2</td><td>—</td><td>1</td>" in top
     from datetime import datetime, timezone
     assert f"<title>{datetime.now(timezone.utc).date().isoformat()}: 3</title>" in html   # today's bar: 3 plays
+
+
+def test_shipped_settings_turn_ads_on(client, monkeypatch):
+    from app import settings
+    monkeypatch.setattr(settings, "_STATIC", None)   # read the real app/data/site_settings.json
+    html = client.get("/").get_data(as_text=True)
+    assert "adsbygoogle.js?client=ca-pub-1108836433307648" in html

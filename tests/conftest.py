@@ -16,6 +16,11 @@ USER_PASSWORD = "listen-to-ghazals-42"
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-secret-key-that-is-long-enough-0123456789")
+    # the shipped site_settings.json turns ads on for the live site; tests start from "ads off"
+    from app import settings as _settings
+    monkeypatch.setattr(_settings, "_STATIC", None)
+    _real = dict(_settings.static_settings())
+    monkeypatch.setattr(_settings, "_STATIC", {k: v for k, v in _real.items() if k not in ("adsense_client", "ads_enabled")})
     app = create_app({
         "TESTING": True,
         "DATABASE_URL": f"sqlite:///{tmp_path / 'test.db'}",
