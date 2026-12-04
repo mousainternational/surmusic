@@ -76,6 +76,7 @@ def create_app(overrides=None):
         app.config["DATA_RESTORE"] = _persist.restore_if_empty(app.config["DATABASE_URL"])
         app.config["STATS_RESTORE"] = _persist.restore_stats_if_empty(app.config["DATABASE_URL"])
     _bootstrap_admin(app)
+    _reset_two_step(app)
     _migrate_app_devices(app)
     _apply_setting_changes(app)
     if not app.config["STORAGE_PERSISTENT"] and "GEOIP_AUTO" not in os.environ:
@@ -282,6 +283,31 @@ def _bootstrap_admin(app):
         db.commit()
         app.logger.info("Administrator %s created from ADMIN_EMAIL. Remove ADMIN_PASSWORD from the host now.", email)
     except Exception:  # two workers starting together: the other one created it
+        db.rollback()
+    finally:
+        db.close()
+
+
+def _reset_two_step(app):
+    """Emergency switch for an owner locked out of two-step sign-in (for example after SECRET_KEY changed, which
+    makes the saved authenticator secret unreadable). Set RESET_2FA_EMAIL=<account email> on the host: when the
+    site starts, that account's two-step sign-in is switched off and its sign-in lock is cleared. Only someone who
+    can edit the host's settings can use it. Remove the variable afterwards."""
+    email = (os.environ.get("RESET_2FA_EMAIL") or "").strip().lower()
+    if not email:
+        return
+    from .db import Database
+    db = Database(app.config["DATABASE_URL"])
+    try:
+        row = db.one("SELECT id FROM users WHERE email = ?", (email,))
+        if not row:
+            app.logger.warning("RESET_2FA_EMAIL ignored: no account with that email.")
+            return
+        db.execute("DELETE FROM user_2fa WHERE user_id = ?", (row["id"],))
+        db.execute("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE id = ?", (row["id"],))
+        db.commit()
+        app.logger.warning("Two-step sign-in switched off for %s by RESET_2FA_EMAIL. Remove the variable now.", email)
+    except Exception:
         db.rollback()
     finally:
         db.close()

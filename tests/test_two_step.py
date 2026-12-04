@@ -124,3 +124,26 @@ def test_reset_link_alone_is_not_enough_when_two_step_is_on(client, app):
     r = post(client, f"/reset/{token}", {"password": new, "password2": new, "code": _code(secret, 1)},
              page=f"/reset/{token}")
     assert r.status_code in (302, 303)
+
+
+def test_emergency_switch_turns_two_step_off_and_unlocks(client, app, monkeypatch):
+    _turn_on(client)
+    from app import _reset_two_step
+    from app.db import Database
+    db = Database(app.config["DATABASE_URL"])
+    uid = db.one("SELECT id FROM users WHERE email = ?", (ADMIN_EMAIL,))["id"]
+    db.execute("UPDATE users SET failed_attempts = 5, locked_until = '2999-01-01T00:00:00' WHERE id = ?", (uid,))
+    db.commit()
+    with app.app_context():
+        assert twofa.is_enabled(uid)
+    monkeypatch.setenv("RESET_2FA_EMAIL", "someone-else@example.com")     # another address changes nothing
+    _reset_two_step(app)
+    with app.app_context():
+        assert twofa.is_enabled(uid)
+    monkeypatch.setenv("RESET_2FA_EMAIL", ADMIN_EMAIL.upper())
+    _reset_two_step(app)
+    with app.app_context():
+        assert not twofa.is_enabled(uid)
+    row = db.one("SELECT failed_attempts, locked_until FROM users WHERE id = ?", (uid,))
+    assert row["failed_attempts"] == 0 and row["locked_until"] is None
+    db.close()
