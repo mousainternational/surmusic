@@ -175,9 +175,9 @@ DEFAULTS = {
     "hero_subtitle": "Bollywood hits, Pakistani songs, ghazals and Hollywood top 40 — thousands of live stations. No download needed.",
     "about_md": ABOUT_MD,
     "contact_email": "",
-    "app_contact_email": "mousainternational@gmail.com",
+    "app_contact_email": "",
     "app_trial_days": "7",
-    "contact_email_unverified": "mousainternational.gami.com",
+    "contact_email_unverified": "",
     "support_url": "",
     "social_facebook": "", "social_youtube": "", "social_x": "", "social_instagram": "", "social_tiktok": "",
     # accounts
@@ -424,8 +424,7 @@ def setup_warnings(smtp_ready):
     s = get_settings()
     w = []
     if not s.get("contact_email"):
-        w.append("Contact email is not set. The address you supplied (“%s”) has no @ sign — enter the complete, "
-                 "verified address in Settings → General." % s.get("contact_email_unverified", ""))
+        w.append("Contact email is not set. Enter the complete, verified address in Settings → General.")
     if not smtp_ready:
         w.append("Email is not set up, so password-reset and confirmation emails cannot be sent. Add the "
                  "BREVO_API_KEY value in your host's environment settings.")

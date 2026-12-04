@@ -40,7 +40,7 @@
       <textarea id="{{ key }}" name="{{ key }}" rows="{{ 14 if key.endswith('_md') else 3 }}">{{ S[key] }}</textarea>
     {% else %}
       <input id="{{ key }}" name="{{ key }}" value="{{ S[key] }}" {% if key == 'contact_email' %}type="email"{% elif key in ('owner_url', 'support_url') or key.startswith('social_') %}type="url" placeholder="https://"{% endif %}>
-      {% if key == 'contact_email' and not S.contact_email %}<p class="help">You supplied “{{ S.contact_email_unverified }}”, which has no @ sign. Enter the complete address (e.g. name@gmail.com).</p>{% endif %}
+      {% if key == 'contact_email' and not S.contact_email and S.contact_email_unverified %}<p class="help">You supplied “{{ S.contact_email_unverified }}”, which has no @ sign. Enter the complete address (e.g. name@gmail.com).</p>{% endif %}
     {% endif %}
     {% endif %}
   {% endfor %}

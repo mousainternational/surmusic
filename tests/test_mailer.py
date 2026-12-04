@@ -69,4 +69,4 @@ def test_forgot_password_sends_a_reset_email_when_brevo_is_set(app):
 def test_without_a_key_the_site_says_how_to_get_help(app):
     app.config.update(BREVO_API_KEY="", SMTP_HOST="", SMTP_FROM="")
     r = post(app.test_client(), "/forgot", {"email": "x@example.com"}, page="/forgot", follow_redirects=True)
-    assert b"not switched on yet" in r.data and b"mousainternational@gmail.com" in r.data
+    assert b"not switched on yet" in r.data and b"mousainternational@gmail.com" not in r.data
