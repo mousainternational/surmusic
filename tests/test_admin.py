@@ -329,3 +329,11 @@ def test_shipped_settings_turn_ads_on(client, monkeypatch):
     monkeypatch.setattr(settings, "_STATIC", None)   # read the real app/data/site_settings.json
     html = client.get("/").get_data(as_text=True)
     assert "adsbygoogle.js?client=ca-pub-1108836433307648" in html
+
+
+def test_adsense_crawler_sees_the_code_but_other_bots_do_not(client, monkeypatch):
+    from app import settings
+    monkeypatch.setattr(settings, "_STATIC", None)
+    ua = lambda u: client.get("/", headers={"User-Agent": u}).get_data(as_text=True)
+    assert "adsbygoogle.js" in ua("Mozilla/5.0 (compatible; Mediapartners-Google/2.1)")
+    assert "adsbygoogle.js" not in ua("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")

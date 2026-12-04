@@ -29,7 +29,12 @@ BAD_BOTS = ("semrush", "ahrefs", "mj12bot", "dotbot", "blexbot", "dataforseo", "
 def _no_ads_for_this_visitor():
     """Robots and the owner's own devices never get the AdSense code: nothing for a bot to click, no accidental own clicks."""
     from . import analytics
-    return analytics.is_bot() or analytics.is_owner_device()
+    if analytics.is_owner_device():
+        return True
+    # Google's own AdSense crawler must see the code, or the site can never be verified or reviewed
+    if "mediapartners-google" in request.headers.get("User-Agent", "").lower():
+        return False
+    return analytics.is_bot()
 
 
 def _block_bad_bots():
