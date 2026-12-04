@@ -345,3 +345,16 @@ def test_adsense_meta_tag_for_everyone_including_bots(client, monkeypatch):
     tag = '<meta name="google-adsense-account" content="ca-pub-1108836433307648">'
     assert tag in client.get("/").get_data(as_text=True)
     assert tag in client.get("/", headers={"User-Agent": "Googlebot/2.1"}).get_data(as_text=True)
+
+
+def test_contact_email_is_never_shown_but_messages_still_reach_it(client, app):
+    from app import settings
+    login(client)
+    post(client, "/admin/settings?section=general", {"site_name": "Sur Music", "contact_email": "owner@example.com"},
+         page="/admin/settings", follow_redirects=True)
+    anon = app.test_client()
+    for path in ("/", "/contact", "/about"):
+        assert "owner@example.com" not in anon.get(path).get_data(as_text=True)
+    r = post(anon, "/contact", {"name": "Sara", "email": "sara@example.com", "subject": "Hello there",
+                                "message": "I would like to advertise on your site."}, page="/contact", follow_redirects=True)
+    assert r.status_code == 200 and b"message was" in r.data

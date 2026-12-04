@@ -77,8 +77,6 @@ def organization_ld():
                if s.get(k)]
     if same_as:
         data["sameAs"] = same_as
-    if s.get("contact_email"):
-        data["email"] = s["contact_email"]
     return data
 
 
