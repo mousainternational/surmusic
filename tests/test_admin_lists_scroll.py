@@ -9,7 +9,7 @@ def test_long_admin_lists_scroll_inside_their_card(client):
 
 def test_statistics_copy_is_saved_at_least_every_hour_without_a_fast_store():
     src = open("app/persist.py", encoding="utf-8").read()
-    assert '"30" if _kv_on() else "60"' in src
+    assert '"5" if _kv_on() else "60"' in src
 
 
 def test_visit_sources_are_grouped_and_add_up_to_the_visitors(app):
