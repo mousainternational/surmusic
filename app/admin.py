@@ -685,6 +685,22 @@ def backup_download():
                     headers={"Content-Disposition": f'attachment; filename="surmusic-backup-{stamp}.json"'})
 
 
+@bp.route("/backup/restore-visits", methods=["POST"])
+@admin_required
+def backup_restore_visits():
+    """Put back the visitor events that were lost (only the older ones; today's data is kept)."""
+    from .persist import restore_missing_visits
+    status, n = restore_missing_visits(current_app.config["DATABASE_URL"])
+    audit("backup_restore_visits", f"{status} {n}")
+    if status == "restored":
+        flash(f"{n} older visitor events were put back from the saved copy.", "success")
+    elif status == "no-copy":
+        flash("There is no saved visitor copy in the cloud yet.", "error")
+    else:
+        flash(f"Could not restore visitor events ({status}). Nothing was changed.", "error")
+    return redirect(url_for("admin.backup"))
+
+
 @bp.route("/backup/restore", methods=["POST"])
 @admin_required
 def backup_restore():

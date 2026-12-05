@@ -23,6 +23,12 @@
     <p class="help">The file contains members' email addresses — store it privately. Uploaded files (APK, images, QR codes) live in the storage folder — back that folder up too (see README → Backups).</p>
     <button class="btn btn-primary">Download backup</button>
   </form>
+  <form class="card form" method="post" action="{{ url_for('admin.backup_restore_visits') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <h2 class="h3">Put back lost visitor counts</h2>
+    <p class="small muted">Adds the older visitor events from the cloud copy. Events already in the database are kept as they are.</p>
+    <button class="btn">Put back visitor counts</button>
+  </form>
   <form class="card form danger-zone" method="post" action="{{ url_for('admin.backup_restore') }}" enctype="multipart/form-data">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
     <h2 class="h3">Restore from a backup</h2>

@@ -460,6 +460,48 @@ def restore_stats_if_empty(url):
         db.close()
 
 
+def restore_missing_visits(url):
+    """Admin button: load the saved visitor events that are older than the oldest event now in the database.
+    Nothing already in the database is changed or duplicated. Returns (status, rows added)."""
+    if not enabled():
+        return "off", 0
+    from .db import Database
+    db = Database(url)
+    try:
+        if _kv_on():
+            code, raw = _kv_http("GET", _stats_kv_url(), token=os.environ["BACKUP_CF_TOKEN"])
+            if code == 404:
+                return "no-copy", 0
+            if code != 200:
+                return "failed", 0
+            payload = unseal(raw)
+        else:
+            return "off", 0
+        data = json.loads(payload)
+        if data.get("format") != STATS_FORMAT:
+            return "failed", 0
+        oldest = db.scalar("SELECT MIN(created_at) FROM events")
+        allowed = _columns(db, "events")
+        n = 0
+        for row in data.get("events") or []:
+            if oldest is not None and str(row.get("created_at") or "") >= str(oldest):
+                continue                                  # already in the database (or newer than it)
+            cols = [c for c in row if c in allowed and c != "id"]
+            if cols:
+                db.execute(f"INSERT INTO events ({', '.join(cols)}) VALUES ({', '.join('?' for _ in cols)})",
+                           [row[c] for c in cols])
+                n += 1
+        db.commit()
+        log.warning("Added %d older visitor events from the saved copy", n)
+        return "restored", n
+    except Exception as exc:
+        db.rollback()
+        log.error("Could not add saved visitor events: %s", exc.__class__.__name__)
+        return "failed", 0
+    finally:
+        db.close()
+
+
 def push_stats_url(url, force=False):
     from .db import Database
     db = Database(url)
