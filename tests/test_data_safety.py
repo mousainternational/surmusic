@@ -268,3 +268,74 @@ def test_statistics_backup_off_without_settings(monkeypatch):
     monkeypatch.delenv("BACKUP_GITHUB_TOKEN", raising=False)
     assert persist.restore_stats_if_empty("sqlite:///unused.db") == "off"
     assert persist.push_stats_url("sqlite:///unused.db") == "off"
+
+
+def test_failed_restore_never_overwrites_the_good_copy(app, tmp_path, monkeypatch):
+    """A restore that fails at start (network or Cloudflare late after a wake-up) must not let the new, nearly
+    empty database replace the saved copy: that is how social links and settings used to disappear."""
+    fake = _env(monkeypatch)
+    monkeypatch.setattr(persist.time, "sleep", lambda s: None)
+    assert persist.push_url(app.config["DATABASE_URL"]) == "pushed"
+    good = fake.content
+    from app import db as dbmod
+    fresh = f"sqlite:///{tmp_path / 'late.db'}"
+    dbmod.migrate(fresh)
+    d = Database(fresh)
+    d.execute("INSERT INTO users (email, password_hash, role, is_active, email_verified, created_at) "
+              "VALUES (?, 'x', 'admin', 1, 1, '2026-12-07')", ("new-admin@example.test",))
+    d.commit()
+    d.close()
+    persist._state.update({"last_hash": None, "sha": None, "restore_failed": False})
+    real_get = fake.__call__
+    calls = {"n": 0}
+
+    def flaky(method, url, body=None, token=None):
+        if method == "GET":
+            calls["n"] += 1
+            return 503, b"{}"
+        return real_get(method, url, body, token)
+
+    monkeypatch.setattr(persist, "_http", flaky)
+    # empty database + GitHub down: restore fails (after retries) ...
+    d = Database(fresh)
+    d.execute("DELETE FROM users")
+    d.commit()
+    d.close()
+    assert persist.restore_if_empty(fresh) == "failed" and calls["n"] == 4
+    # ... then the admin is created by ADMIN_EMAIL, and the backup loop runs
+    d = Database(fresh)
+    d.execute("INSERT INTO users (email, password_hash, role, is_active, email_verified, created_at) "
+              "VALUES (?, 'x', 'admin', 1, 1, '2026-12-07')", ("new-admin@example.test",))
+    d.commit()
+    d.close()
+    assert persist.push_url(fresh) == "failed"
+    assert fake.content == good                          # the good copy is untouched
+    persist._state["restore_failed"] = False
+
+
+def test_failed_statistics_restore_blocks_overwrite_until_old_rows_are_back(app, tmp_path, monkeypatch):
+    fake = _env(monkeypatch)
+    persist._stats_state.update({"sha": None, "last_hash": None, "restore_failed": False})
+    url = app.config["DATABASE_URL"]
+    db = Database(url)
+    db.execute("DELETE FROM events")
+    for i in range(3):
+        db.execute("INSERT INTO events (kind, visitor_id, path, created_at) VALUES (?, ?, ?, ?)",
+                   ("page_view", f"v{i}", "/", "2999-01-01T00:00:00+00:00"))
+    db.commit()
+    db.close()
+    assert persist.push_stats_url(url) == "pushed"
+    good = fake.content
+    from app import db as dbmod
+    fresh = f"sqlite:///{tmp_path / 'stats-late.db'}"
+    dbmod.migrate(fresh)
+    persist._stats_state["restore_failed"] = True        # what restore_stats_if_empty sets when it cannot read
+    d = Database(fresh)
+    d.execute("INSERT INTO events (kind, visitor_id, path, created_at) VALUES (?, ?, ?, ?)",
+              ("page_view", "new", "/", "2999-06-01T00:00:00+00:00"))
+    d.commit()
+    d.close()
+    # copy unreadable (not Cloudflare in this test, so restore_missing_visits cannot run): nothing is written
+    assert persist.push_stats_url(fresh) == "failed"
+    assert fake.content == good
+    persist._stats_state["restore_failed"] = False

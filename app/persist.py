@@ -36,7 +36,8 @@ FORMAT = "surmusic-snapshot-v1"
 FILE_PATH = "surmusic-data.json.gz.enc"
 MAX_BYTES = 20 * 1024 * 1024          # never push more than this (GitHub file limit is far higher)
 
-_state = {"last_hash": None, "sha": None, "started": False, "last_ok": None, "last_error": None, "last_check": None}
+_state = {"last_hash": None, "sha": None, "started": False, "last_ok": None, "last_error": None, "last_check": None,
+          "restore_failed": False}
 _lock = threading.Lock()
 
 
@@ -228,6 +229,11 @@ def push(db, force=False):
     """Write the copy (Cloudflare KV or GitHub) if the data changed. Returns 'pushed', 'unchanged', 'off' or 'failed'."""
     if not enabled():
         return "off"
+    if _state["restore_failed"]:
+        # The saved copy could not be read at start. The database is now new and nearly empty, so writing it
+        # would destroy the good copy (accounts, settings, social links). Wait for the next start instead.
+        _state["last_error"] = "restore failed at start: not overwriting the saved copy"
+        return "failed"
     with _lock:
         try:
             payload = snapshot_bytes(db)
@@ -285,6 +291,17 @@ def push(db, force=False):
             return "failed"
 
 
+def _fetch_remote_retry(tries=4, wait=3):
+    """fetch_remote(), tried a few times: right after a wake-up the network or Cloudflare may answer late."""
+    for i in range(tries):
+        try:
+            return fetch_remote()
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
+
+
 def restore_if_empty(url):
     """At start: if the database has no accounts, load the saved copy. Returns a short status word."""
     if not enabled():
@@ -294,7 +311,7 @@ def restore_if_empty(url):
     try:
         if db.scalar("SELECT COUNT(*) FROM users"):
             return "not-needed"
-        sha, payload = fetch_remote()
+        sha, payload = _fetch_remote_retry()
         if payload is None:
             return "no-copy"
         counts = import_tables(db, json.loads(payload))
@@ -305,6 +322,7 @@ def restore_if_empty(url):
     except Exception as exc:
         db.rollback()
         _state["last_error"] = exc.__class__.__name__
+        _state["restore_failed"] = True               # push() now refuses to overwrite the good copy
         log.error("Could not restore saved data from GitHub: %s", exc.__class__.__name__)
         return "failed"
     finally:
@@ -327,7 +345,7 @@ def push_url(url, force=False):
 STATS_PATH = "surmusic-stats.json.gz.enc"
 STATS_FORMAT = "surmusic-stats-v1"
 STATS_DAYS = 90
-_stats_state = {"sha": None, "last_hash": None, "last_ok": None}
+_stats_state = {"sha": None, "last_hash": None, "last_ok": None, "restore_failed": False}
 
 
 def _stats_kv_url():
@@ -418,6 +436,7 @@ def restore_stats_if_empty(url):
             if code == 404:
                 return "no-copy"
             if code != 200:
+                _stats_state["restore_failed"] = True
                 return "failed"
             payload = unseal(raw)
         else:
@@ -454,6 +473,7 @@ def restore_stats_if_empty(url):
         return "restored"
     except Exception as exc:
         db.rollback()
+        _stats_state["restore_failed"] = True
         log.error("Could not restore visitor statistics: %s", exc.__class__.__name__)
         return "failed"
     finally:
@@ -504,6 +524,13 @@ def restore_missing_visits(url):
 
 def push_stats_url(url, force=False):
     from .db import Database
+    if _stats_state["restore_failed"]:
+        # The old visitor numbers could not be read at start. First add them back (older rows only, never
+        # duplicated); only then may the copy be rewritten, otherwise the new small table would replace them.
+        status, _n = restore_missing_visits(url)
+        if status not in ("restored", "no-copy"):
+            return "failed"
+        _stats_state["restore_failed"] = False
     db = Database(url)
     try:
         return push_stats(db, force=force)
