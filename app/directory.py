@@ -164,6 +164,44 @@ def region_stats(st, app=None):
     return out
 
 
+_TOP = {"at": 0.0, "ids": frozenset()}
+TOP_N = 1000
+
+
+def top_uuids(app=None, n=TOP_N):
+    """The ids of the n most listened stations (kept in memory for six hours): these get the fullest pages."""
+    if time.time() - _TOP["at"] < 6 * 3600 and _TOP["ids"]:
+        return _TOP["ids"]
+    app = app or _app()
+    if not os.path.exists(_path(app)):
+        return frozenset()
+    conn = _open(app)
+    try:
+        rows = conn.execute("SELECT uuid FROM stations ORDER BY json_extract(body, '$.clicks') DESC LIMIT ?", (int(n),)).fetchall()
+    finally:
+        conn.close()
+    _TOP["ids"], _TOP["at"] = frozenset(r[0] for r in rows), time.time()
+    return _TOP["ids"]
+
+
+def same_style(st, limit=16, app=None):
+    """Most listened other stations of the same country that carry this station's first style tag."""
+    app = app or _app()
+    country = (st.get("country") or "").strip()
+    tag = ((st.get("tags") or "").split(",")[0]).strip().lower()
+    if not country or not tag or not os.path.exists(_path(app)):
+        return []
+    conn = _open(app)
+    try:
+        rows = conn.execute("SELECT body FROM stations WHERE json_extract(body, '$.country') = ? AND uuid != ? "
+                            "AND (',' || replace(lower(json_extract(body, '$.tags')), ', ', ',') || ',') LIKE ? "
+                            "ORDER BY json_extract(body, '$.clicks') DESC LIMIT ?",
+                            (country, st.get("uuid") or "", f"%,{tag},%", int(limit))).fetchall()
+    finally:
+        conn.close()
+    return [json.loads(r[0]) for r in rows]
+
+
 def built_on(app=None):
     """The day (YYYY-MM-DD) the directory was last completed, or '' when unknown."""
     app = app or _app()

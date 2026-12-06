@@ -111,3 +111,23 @@ def standing(st, app=None):
     if stats.get("country_total", 0) > 1 and st.get("country"):
         out.append(f"In {st['country']} as a whole it ranks number {stats['country_rank']:,} of {stats['country_total']:,} listed stations.")
     return " ".join(out)
+
+
+def extra_faqs(st, others):
+    """More question-and-answer pairs for the most listened stations, each from a fact the directory holds."""
+    name, out = st["name"], []
+    if st.get("country"):
+        where = ", ".join(x for x in [st.get("state"), st.get("country")] if x)
+        out.append((f"Where is {name} based?", f"{name} is listed as broadcasting from {where}."))
+    if st.get("language"):
+        out.append((f"What language is {name} in?", f"{name} broadcasts in {st['language']}."))
+    note = stream_note(st)
+    if note:
+        out.append((f"What is the stream quality of {name}?", note))
+    if st.get("votes") or st.get("clicks"):
+        bits = [f"{st['votes']:,} listener votes" if st.get("votes") else "", f"{st['clicks']:,} recent plays" if st.get("clicks") else ""]
+        out.append((f"How popular is {name}?", f"Worldwide, {name} has " + " and ".join(b for b in bits if b) + " on the public station directory."))
+    if others:
+        out.append((f"Which stations are similar to {name}?", "Listeners also try " +
+                    (", ".join(others[:-1]) + " and " + others[-1] if len(others) > 1 else others[0]) + "."))
+    return out

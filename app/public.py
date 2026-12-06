@@ -1671,10 +1671,12 @@ def station_page(uuid, slug=None):
     similar = [s for s in without_blocked(similar) if s["uuid"] != st["uuid"]][:12]
     try:
         from . import directory
-        near = [s for s in without_blocked(directory.nearby(st, 10)) if s.get("uuid") and s["uuid"] != st["uuid"]
-                and strong_station(s)][:8]
+        top = st["uuid"] in directory.top_uuids()        # the most listened stations get the fullest page
+        near = [s for s in without_blocked(directory.nearby(st, 20 if top else 10)) if s.get("uuid") and s["uuid"] != st["uuid"]
+                and strong_station(s)][:16 if top else 8]
+        style_near = [s for s in without_blocked(directory.same_style(st, 16)) if s.get("uuid") and strong_station(s)] if top else []
     except Exception:                                 # a missing or busy directory file never breaks a station page
-        near = []
+        top, near, style_near = False, [], []
     place = st.get("country") or "around the world"
     tags = st.get("tags") or "music"
     title = f"{st['name']} Live — Listen Online Free" if not st.get("country") else \
@@ -1711,6 +1713,9 @@ def station_page(uuid, slug=None):
         faqs.insert(0, (f"What is {st['name']}?", owner_fix["about"]))
         meta["description"] = plain_text(f"Listen to {st['name']} live online free. {owner_fix['about']}", 160)
         meta["keywords"] += ", " + owner_fix.get("also", "")
+    if top:                                           # more real answers for the most listened stations
+        from . import station_profile
+        faqs += station_profile.extra_faqs(st, [x["name"] for x in (style_near or near)[:4] if x.get("name")])
     ld = [breadcrumb_ld(crumbs), station_ld(st, want), faq_items_ld(faqs)]
     page_url = absolute(want)
     share_text = f"Listen to {st['name']} live on Sur Music: {page_url}"
@@ -1740,7 +1745,7 @@ def station_page(uuid, slug=None):
                    "stream": station_profile.stream_note(st)}
     except Exception:                                 # the profile is extra text: it never breaks the page
         profile = {}
-    return render_template("station.html", meta=meta, profile=profile, st=protect([st])[0], similar=protect(similar), cat=key or "", faqs=faqs,
+    return render_template("station.html", meta=meta, profile=profile, style_near=[(station_path(x), x["name"]) for x in style_near if x.get("name")], style_tag=((st.get("tags") or "").split(",")[0]).strip(), st=protect([st])[0], similar=protect(similar), cat=key or "", faqs=faqs,
                            facts=_station_facts(st, similar, near), nearby=[(station_path(x), x["name"]) for x in near if x.get("name")], nearby_where=", ".join(x for x in [st.get("state"), st.get("country")] if x), related=_related_links(st=st),
                            likes=likes, dislikes=dislikes,
                            back=back, back_href=back_href, crumbs=crumbs, ld=ld, share=share, embed_code=embed_code,

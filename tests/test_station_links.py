@@ -60,3 +60,21 @@ def test_station_profile_is_written_from_real_data(app, client):
     assert station_profile.style_notes({"tags": "unknown-style"}) == [] and station_profile.stream_note({}) == ""
     html = client.get(station_path(sts[1])).get_data(as_text=True)
     assert "Beta FM at a glance" in html and "ranks number 2" in html and "Stream quality and data use" in html
+
+
+def test_most_listened_stations_get_the_fullest_page(app, client):
+    sts = _seed(app)
+    from app import directory
+    from app.public import station_path
+    directory._TOP.update(at=0.0, ids=frozenset())
+    assert directory.top_uuids(app=app, n=2) == {"u0", "u1"}
+    near = directory.same_style(sts[0], 16, app=app)
+    assert [s["name"] for s in near] == ["Beta FM", "Gamma FM", "Delta FM"]
+    directory._TOP.update(at=0.0, ids=frozenset())                                         # top 1000: all five stations count
+    html = client.get(station_path(sts[0])).get_data(as_text=True)
+    assert "More rock radio from Germany" in html
+    assert "Where is Alpha FM based?" in html and "How popular is Alpha FM?" in html
+    assert "Which stations are similar to Alpha FM?" in html
+    from app import station_profile
+    assert station_profile.extra_faqs({"name": "Z"}, []) == []
+    directory._TOP.update(at=0.0, ids=frozenset())
