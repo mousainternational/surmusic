@@ -11,11 +11,24 @@ from flask import g
 from .db import get_db
 
 ABOUT_MD = """\
-**Sur Music Player & Radio** is a free live-radio player made by **Mousa International Software House (MISH)**.
+## About Sur Music Radio
 
-Listen to Bollywood, Lollywood (Pakistani) and Hollywood music from radio stations around the world — in your browser, in our Chrome extension, or in our Android app.
+Sur Music Radio is a free website and app for listening to live radio and podcasts from around the world.
 
-Every station is a public live stream broadcast by its owner.
+## What you can listen to
+
+- Live radio from over 200 countries
+- Music, news, talk and sports stations
+- Religious programs from many traditions
+- Podcasts by topic, country and speaker
+
+## How it works
+
+Open the site, choose a country or category and press play. No download and no sign-up are needed.
+
+## Free to use
+
+Sur Music Radio is free. Stations are played from their own servers. Every station is a public live stream broadcast by its owner.
 """
 
 PRIVACY_MD = """\
@@ -170,9 +183,9 @@ DEFAULTS = {
     "owner_name": "Mousa International Software House",
     "owner_brand": "MISH",
     "owner_url": "",
-    "tagline": "Live Bollywood, Lollywood & Hollywood radio — free.",
+    "tagline": "Free live radio and podcasts from around the world",
     "hero_title": "Free live radio and podcasts from around the world",
-    "hero_subtitle": "Thousands of live stations from 200+ countries: music, news, talk, Quran, sports and podcasts. Play in your browser. No download, no sign-up.",
+    "hero_subtitle": "Thousands of live stations from over 200 countries: music, news, talk, sports, religious programs and podcasts. Play in your browser. No download, no sign-up.",
     "about_md": ABOUT_MD,
     "contact_email": "",
     "app_contact_email": "",
@@ -186,7 +199,7 @@ DEFAULTS = {
     "require_email_verification": "0",
     # SEO / analytics
     "seo_default_title": "Sur Music Radio — Live Quran, Naat, News & Bollywood FM",
-    "seo_default_description": "Sur Music Radio (surmusicradio.com): free live radio from the USA, UK, UAE, Pakistan, India and 200+ countries. Quran, Naat, Qawwali, Bollywood, Hollywood and news. No app, no sign-up.",
+    "seo_default_description": "Sur Music Radio: free live radio, podcasts, music and news from over 200 countries. Listen in your browser, no download or sign-up.",
     "seo_og_image": "",
     "google_site_verification": "",
     "bing_site_verification": "",

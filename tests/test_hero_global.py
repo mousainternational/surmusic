@@ -6,7 +6,7 @@ def test_homepage_headline_is_global_not_country_specific(client):
     h1 = re.search(r"<h1>(.*?)</h1>", html, re.S).group(1)
     lead = re.search(r'<p class="lead">(.*?)</p>', html, re.S).group(1)
     assert "Free live radio and podcasts from around the world" in h1
-    assert "from 200+ countries" in lead
+    assert "from over 200 countries" in lead
     assert "Pakistani" not in lead and "ghazal" not in lead.lower()
     assert "Live desi" not in h1
     assert "Search: BBC, jazz, Tokyo, news, FM 100" in html
