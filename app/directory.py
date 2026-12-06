@@ -141,6 +141,29 @@ def nearby(st, limit=8, app=None):
     return [json.loads(r[0]) for r in rows]
 
 
+def region_stats(st, app=None):
+    """{state_total, state_rank, country_total, country_rank}: how many stations share this one's region and country,
+    and its place among them by recent plays (1 = most played). {} when the directory has no such station."""
+    app = app or _app()
+    country, state = (st.get("country") or "").strip(), (st.get("state") or "").strip()
+    if not country or not os.path.exists(_path(app)):
+        return {}
+    clicks = int(st.get("clicks") or 0)
+    out = {}
+    conn = _open(app)
+    try:
+        for label, extra, args in (("country", "", [country]), ("state", " AND json_extract(body, '$.state') = ?", [country, state])):
+            if label == "state" and not state:
+                continue
+            base = "FROM stations WHERE json_extract(body, '$.country') = ?" + extra
+            total = conn.execute("SELECT COUNT(*) " + base, args).fetchone()[0]
+            higher = conn.execute("SELECT COUNT(*) " + base + " AND json_extract(body, '$.clicks') > ?", args + [clicks]).fetchone()[0]
+            out[label + "_total"], out[label + "_rank"] = total, higher + 1
+    finally:
+        conn.close()
+    return out
+
+
 def built_on(app=None):
     """The day (YYYY-MM-DD) the directory was last completed, or '' when unknown."""
     app = app or _app()

@@ -44,6 +44,15 @@
         {% if facts %}<p>{{ facts }}</p>{% endif %}
         <p class="small muted">Sur Music does not host or record this station; it plays directly from the station's own server. Are you the owner? <a rel="nofollow" href="{{ url_for('public.contact', topic='removal', station=st.name) }}">Ask us to remove it</a>.</p>
       </section>
+      {% if profile and (profile.standing or profile.notes or profile.stream) %}
+      <section class="card prose">
+        <h2 class="h3">{{ st.name }} at a glance</h2>
+        {% if profile.standing %}<p>{{ profile.standing }}</p>{% endif %}
+        {% if profile.notes %}<h3 class="h4">What {{ profile.notes | map(attribute=0) | join(', ') }} on radio means</h3>
+        {%- for tag, note in profile.notes %}<p><strong>{{ tag | capitalize }}:</strong> {{ note }}</p>{% endfor %}{% endif %}
+        {% if profile.stream %}<h3 class="h4">Stream quality and data use</h3><p>{{ profile.stream }}</p>{% endif %}
+      </section>
+      {% endif %}
       {% if details %}
       <section class="card prose">
         <h2 class="h3">{{ st.name }} station details</h2>

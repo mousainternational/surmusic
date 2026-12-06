@@ -46,3 +46,17 @@ def test_contact_links_with_station_names_are_not_followed(app, client):
     html = client.get(station_path(sts[0])).get_data(as_text=True)
     links = re.findall(r'<a[^>]*href="/contact\?[^"]*"', html)
     assert links and all('rel="nofollow"' in x for x in links)
+
+
+def test_station_profile_is_written_from_real_data(app, client):
+    sts = _seed(app)
+    from app import station_profile
+    from app.public import station_path
+    assert station_profile.standing(sts[1], app=app) == (
+        "Among the 4 stations we list from Hessen, Germany, Beta FM ranks number 2 by recent plays. "
+        "In Germany as a whole it ranks number 2 of 4 listed stations.")
+    assert "about 58 MB" in station_profile.stream_note(sts[0]) and "MP3" in station_profile.stream_note(sts[0])
+    assert [t for t, _ in station_profile.style_notes(sts[0])] == ["rock", "pop"]
+    assert station_profile.style_notes({"tags": "unknown-style"}) == [] and station_profile.stream_note({}) == ""
+    html = client.get(station_path(sts[1])).get_data(as_text=True)
+    assert "Beta FM at a glance" in html and "ranks number 2" in html and "Stream quality and data use" in html

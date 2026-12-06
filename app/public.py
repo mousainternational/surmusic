@@ -1734,7 +1734,13 @@ def station_page(uuid, slug=None):
         ("Worldwide votes", f"{st['votes']:,}" if st.get("votes") else ""),
     ] if value]
     likes, dislikes = like_counts(st["uuid"])
-    return render_template("station.html", meta=meta, st=protect([st])[0], similar=protect(similar), cat=key or "", faqs=faqs,
+    from . import station_profile
+    try:
+        profile = {"standing": station_profile.standing(st), "notes": station_profile.style_notes(st),
+                   "stream": station_profile.stream_note(st)}
+    except Exception:                                 # the profile is extra text: it never breaks the page
+        profile = {}
+    return render_template("station.html", meta=meta, profile=profile, st=protect([st])[0], similar=protect(similar), cat=key or "", faqs=faqs,
                            facts=_station_facts(st, similar, near), nearby=[(station_path(x), x["name"]) for x in near if x.get("name")], nearby_where=", ".join(x for x in [st.get("state"), st.get("country")] if x), related=_related_links(st=st),
                            likes=likes, dislikes=dislikes,
                            back=back, back_href=back_href, crumbs=crumbs, ld=ld, share=share, embed_code=embed_code,
