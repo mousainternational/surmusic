@@ -370,10 +370,11 @@ def test_country_flags_are_sent_once_per_page(client):
     import re
     html = client.get("/genre/qawwali").get_data(as_text=True)
     href = re.findall(r'data-href="(/station/[^"]+)"', html)[0]
-    for page in (html, client.get(href).get_data(as_text=True)):
-        assert page.count('class="flag-grid"') == 2 and page.count('data-lazy-grid="/menu/flags"') == 1
-        tiles = page.count('class="flag-tile"')
-        assert 100 < tiles < 400                      # one full set of flags, not two
+    assert html.count('class="flag-grid"') == 2 and html.count('data-lazy-grid="/menu/flags"') == 1
+    tiles = html.count('class="flag-tile"')
+    assert 100 < tiles < 400                          # one full set of flags, not two
+    station = client.get(href).get_data(as_text=True)  # a station page keeps its own text in front: flags load only when shown
+    assert station.count('data-lazy-grid="/menu/flags"') == 2 and station.count('class="flag-tile"') == 0
     assert client.get("/menu/flags").get_data(as_text=True).count('class="flag-tile"') == tiles
 
 

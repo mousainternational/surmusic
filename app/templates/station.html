@@ -31,7 +31,7 @@
   <div class="page-top-mid">
     {% if similar %}<div class="card now-card"><h2 class="h3">Top stations right now</h2>{{ ui.station_list(similar[:4], cat) }}</div>{% endif %}
   </div>
-  {{ ui.flag_box('flag-top') }}
+  {{ ui.flag_box('flag-top', lazy=True) }}
   <div class="hero2-strip">{{ ui.find_bar() }}</div>
   </div>
 
@@ -80,6 +80,10 @@
       {% if related and related[1] %}<nav class="topic-related card" aria-label="{{ related[0] }}">
         <h2 class="h3">{{ related[0] }}</h2>
         <p class="chips">{% for href, words in related[1] %}<a class="chip" href="{{ href }}">{{ words }}</a> {% endfor %}</p>
+      </nav>{% endif %}
+      {% if nearby %}<nav class="topic-related card" aria-label="More stations from {{ nearby_where or 'the same country' }}">
+        <h2 class="h3">More radio from {{ nearby_where or 'the same country' }}</h2>
+        <p class="chips">{% for href, name in nearby %}<a class="chip" href="{{ href }}">{{ name }}</a> {% endfor %}</p>
       </nav>{% endif %}
       {% if similar %}
       <section class="section">

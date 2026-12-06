@@ -38,6 +38,8 @@ def _open(app, path=None):
     conn = sqlite3.connect(path or _path(app), timeout=15)
     conn.execute("CREATE TABLE IF NOT EXISTS stations (uuid TEXT PRIMARY KEY, chunk INTEGER NOT NULL, body TEXT NOT NULL)")
     conn.execute("CREATE INDEX IF NOT EXISTS stations_chunk ON stations (chunk)")
+    conn.execute("CREATE INDEX IF NOT EXISTS stations_place ON stations "
+                 "(json_extract(body, '$.country'), json_extract(body, '$.state'))")
     conn.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
     return conn
 
@@ -115,6 +117,41 @@ def by_letter(letter, limit=200, offset=0, app=None):
     finally:
         conn.close()
     return [json.loads(r[0]) for r in rows], total
+
+
+def nearby(st, limit=8, app=None):
+    """The most listened other stations from the same region (or, with no region, the same country): real internal
+    links between station pages, so a visitor and Google can walk from one station to its neighbours."""
+    app = app or _app()
+    code = (st.get("country") or "").strip()
+    if not code or not os.path.exists(_path(app)):
+        return []
+    state = (st.get("state") or "").strip()
+    where = "json_extract(body, '$.country') = ? AND uuid != ?"
+    args = [code, st.get("uuid") or ""]
+    if state:
+        where += " AND json_extract(body, '$.state') = ?"
+        args.append(state)
+    conn = _open(app)
+    try:
+        rows = conn.execute(f"SELECT body FROM stations WHERE {where} "
+                            f"ORDER BY json_extract(body, '$.clicks') DESC LIMIT ?", args + [int(limit)]).fetchall()
+    finally:
+        conn.close()
+    return [json.loads(r[0]) for r in rows]
+
+
+def built_on(app=None):
+    """The day (YYYY-MM-DD) the directory was last completed, or '' when unknown."""
+    app = app or _app()
+    if not os.path.exists(_path(app)):
+        return ""
+    conn = _open(app)
+    try:
+        when = _get(conn, "done")
+    finally:
+        conn.close()
+    return when.date().isoformat() if when else ""
 
 
 def letter_counts(app=None):

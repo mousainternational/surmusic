@@ -1,0 +1,40 @@
+"""Station pages link to their real neighbours, carry their own facts, and the station sitemap says when it was built."""
+import re
+
+
+def _seed(app):
+    from app import directory
+    sts = [{"uuid": f"u{i}", "name": n, "country": "Germany", "state": "Hessen", "clicks": 100 - i, "url": f"https://x/{i}",
+            "tags": "rock, pop", "language": "German", "bitrate": 128, "codec": "MP3"}
+           for i, n in enumerate(["Alpha FM", "Beta FM", "Gamma FM", "Delta FM"])]
+    sts.append({"uuid": "other", "name": "Faraway", "country": "Spain", "state": "Madrid", "clicks": 5, "url": "https://x/f"})
+    directory.save_chunk(app, 0, sts)
+    return sts
+
+
+def test_nearby_stations_are_same_region_only(app):
+    from app import directory
+    sts = _seed(app)
+    near = directory.nearby(sts[0], 8, app=app)
+    assert [s["name"] for s in near] == ["Beta FM", "Gamma FM", "Delta FM"]
+    assert directory.nearby({"uuid": "z"}, 8, app=app) == []
+
+
+def test_station_page_links_neighbours_and_has_no_country_list_in_html(app, client):
+    sts = _seed(app)
+    from app.public import station_path
+    html = client.get(station_path(sts[0])).get_data(as_text=True)
+    assert "More radio from Hessen, Germany" in html
+    assert station_path(sts[1]) in html and station_path(sts[4]) not in html
+    assert "Other stations from Hessen, Germany include" in html
+    assert "Its programmes are listed under rock and pop." in html
+    assert html.count('class="flag-grid">') == 0          # country list is fetched when shown, not repeated in the page
+
+
+def test_station_sitemap_has_lastmod(app, client):
+    from app import directory
+    _seed(app)
+    with directory._open(app) as conn:
+        directory._set(conn, "done")
+    xml = client.get("/sitemap-stations-0.xml").get_data(as_text=True)
+    assert re.search(r"/station/u0/alpha-fm</loc><lastmod>\d{4}-\d\d-\d\d</lastmod>", xml)

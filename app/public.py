@@ -1594,7 +1594,7 @@ def station_card(uuid):
     return Response(png, mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
 
 
-def _station_facts(st, similar):
+def _station_facts(st, similar, nearby=()):
     """A short paragraph made only from what the directory really knows about this station (so every page differs)."""
     from urllib.parse import urlsplit
     out = []
@@ -1610,9 +1610,16 @@ def _station_facts(st, similar):
     host = urlsplit(st.get("homepage") or "").netloc.replace("www.", "")
     if host:
         out.append(f"Its own website is {host}.")
+    styles = [t.strip() for t in (st.get("tags") or "").split(",") if t.strip()][:5]
+    if styles:
+        out.append("Its programmes are listed under " + (", ".join(styles[:-1]) + " and " + styles[-1] if len(styles) > 1 else styles[0]) + ".")
     names = [x["name"] for x in similar[:3] if x.get("name")]
     if names:
         out.append("Listeners of " + st["name"] + " also play " + (", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]) + ".")
+    local = [x["name"] for x in nearby[:3] if x.get("name") and x["name"] not in names]
+    if local:
+        out.append("Other stations from " + (where or "the same country") + " include " +
+                   (", ".join(local[:-1]) + " and " + local[-1] if len(local) > 1 else local[0]) + ".")
     return " ".join(out)
 
 
@@ -1662,6 +1669,12 @@ def station_page(uuid, slug=None):
     except radio.RadioError:
         similar = []
     similar = [s for s in without_blocked(similar) if s["uuid"] != st["uuid"]][:12]
+    try:
+        from . import directory
+        near = [s for s in without_blocked(directory.nearby(st, 10)) if s.get("uuid") and s["uuid"] != st["uuid"]
+                and strong_station(s)][:8]
+    except Exception:                                 # a missing or busy directory file never breaks a station page
+        near = []
     place = st.get("country") or "around the world"
     tags = st.get("tags") or "music"
     title = f"{st['name']} Live — Listen Online Free" if not st.get("country") else \
@@ -1722,7 +1735,7 @@ def station_page(uuid, slug=None):
     ] if value]
     likes, dislikes = like_counts(st["uuid"])
     return render_template("station.html", meta=meta, st=protect([st])[0], similar=protect(similar), cat=key or "", faqs=faqs,
-                           facts=_station_facts(st, similar), related=_related_links(st=st),
+                           facts=_station_facts(st, similar, near), nearby=[(station_path(x), x["name"]) for x in near if x.get("name")], nearby_where=", ".join(x for x in [st.get("state"), st.get("country")] if x), related=_related_links(st=st),
                            likes=likes, dislikes=dislikes,
                            back=back, back_href=back_href, crumbs=crumbs, ld=ld, share=share, embed_code=embed_code,
                            details=details)
@@ -2974,10 +2987,12 @@ def sitemap_stations(n):
     if not stations:
         abort(404)
     site = current_app.config["SITE_URL"]
+    day = directory.built_on()                       # the day this list was last rebuilt from its source
+    stamp = f"<lastmod>{day}</lastmod>" if day else ""
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for st in without_blocked(stations):
         if isinstance(st, dict) and st.get("uuid") and strong_station(st):
-            parts.append(f"<url><loc>{escape(site + station_path(st))}</loc></url>")
+            parts.append(f"<url><loc>{escape(site + station_path(st))}</loc>{stamp}</url>")
     parts.append("</urlset>")
     xml = "\n".join(parts)
     if lowdb.enabled():
