@@ -120,6 +120,7 @@
 <div class="mbar" role="navigation" aria-label="Quick links">
   {%- if user %}
   <a class="mbar-a" href="{{ url_for('auth.account') }}">👤 My account</a>
+  <form method="post" action="{{ url_for('auth.logout') }}" class="mbar-f"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="mbar-a" type="submit">Sign out</button></form>
   {%- else %}
   <a class="mbar-a" href="{{ url_for('auth.login') }}">Sign in</a>
   <a class="mbar-a mbar-go" href="{{ url_for('auth.signup') }}">Sign up free</a>

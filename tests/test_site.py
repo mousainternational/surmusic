@@ -257,6 +257,14 @@ def test_admin_menu_has_clear_links(client):
     assert ">Admin</a>" not in menu
 
 
+def test_mobile_quick_row_has_sign_out_when_signed_in(client):
+    from conftest import login
+    login(client)
+    html = client.get("/").get_data(as_text=True)
+    bar = html.split('class="mbar"', 1)[1].split("</div>", 1)[0]
+    assert "Sign out" in bar and "mbar-f" in bar
+
+
 def test_android_license_allows_one_phone_per_subscription(client, app, monkeypatch):
     from datetime import datetime, timedelta, timezone
     from app.db import Database
