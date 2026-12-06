@@ -81,7 +81,8 @@ def _now_text():
 def status():
     """For the admin panel and /healthz: no secrets."""
     return {"enabled": enabled(), "where": backend(), "last_ok": _state["last_ok"], "last_error": _state["last_error"],
-            "last_check": _state["last_check"], "stats_last_ok": _stats_state["last_ok"]}
+            "last_check": _state["last_check"], "stats_last_ok": _stats_state["last_ok"],
+            "restore_waiting": _state["restore_failed"]}
 
 
 # ------------------------------------------------------------------ encryption
@@ -329,8 +330,41 @@ def restore_if_empty(url):
         db.close()
 
 
+def retry_restore(url):
+    """Automatic second try after a failed restore at start. Done only while nobody but the first administrator
+    (made from ADMIN_EMAIL at start) exists, so no sign-up can be lost; the saved copy then replaces that
+    nearly empty database. Returns 'restored', 'not-needed', 'waiting' (people already signed up: needs the
+    owner) or 'failed' (still unreadable, try again later)."""
+    if not enabled() or not _state["restore_failed"]:
+        return "not-needed"
+    from .db import Database
+    db = Database(url)
+    try:
+        if (db.scalar("SELECT COUNT(*) FROM users") or 0) > 1:
+            return "waiting"
+        sha, payload = fetch_remote()
+        if payload is None:
+            _state["restore_failed"] = False              # there is no saved copy: nothing to protect
+            return "not-needed"
+        counts = import_tables(db, json.loads(payload))
+        _state["sha"] = sha
+        _state["last_hash"] = hashlib.sha256(payload).hexdigest()
+        _state["restore_failed"] = False
+        _state["last_error"] = None
+        log.warning("Restored saved data on the second try: %s", ", ".join(f"{k}={v}" for k, v in counts.items() if v))
+        return "restored"
+    except Exception as exc:
+        db.rollback()
+        _state["last_error"] = exc.__class__.__name__
+        return "failed"
+    finally:
+        db.close()
+
+
 def push_url(url, force=False):
     from .db import Database
+    if _state["restore_failed"]:
+        retry_restore(url)
     db = Database(url)
     try:
         return push(db, force=force)

@@ -339,3 +339,50 @@ def test_failed_statistics_restore_blocks_overwrite_until_old_rows_are_back(app,
     assert persist.push_stats_url(fresh) == "failed"
     assert fake.content == good
     persist._stats_state["restore_failed"] = False
+
+
+def test_failed_restore_is_retried_by_itself(app, tmp_path, monkeypatch):
+    fake = _env(monkeypatch)
+    url = app.config["DATABASE_URL"]
+    d = Database(url)
+    d.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("social_facebook", "https://facebook.com/surmusic"))
+    d.commit()
+    d.close()
+    assert persist.push_url(url) == "pushed"
+    good = fake.content
+    from app import db as dbmod
+    fresh = f"sqlite:///{tmp_path / 'retry.db'}"
+    dbmod.migrate(fresh)
+    d = Database(fresh)
+    d.execute("INSERT INTO users (email, password_hash, role, is_active, email_verified, created_at) "
+              "VALUES (?, 'x', 'admin', 1, 1, '2026-12-07')", ("boot@example.test",))
+    d.commit()
+    d.close()
+    persist._state.update({"last_hash": None, "sha": None, "restore_failed": True})
+    assert persist.push_url(fresh) == "unchanged"          # the retry restored it; nothing new to write
+    assert persist._state["restore_failed"] is False
+    d = Database(fresh)
+    assert d.scalar("SELECT value FROM settings WHERE key = 'social_facebook'") == "https://facebook.com/surmusic"
+    assert d.scalar("SELECT COUNT(*) FROM users WHERE email = ?", (ADMIN_EMAIL,)) == 1
+    d.close()
+    assert fake.content == good
+
+
+def test_retry_waits_when_people_already_signed_up(app, tmp_path, monkeypatch):
+    _env(monkeypatch)
+    persist.push_url(app.config["DATABASE_URL"])
+    from app import db as dbmod
+    fresh = f"sqlite:///{tmp_path / 'busy.db'}"
+    dbmod.migrate(fresh)
+    d = Database(fresh)
+    for i in range(2):
+        d.execute("INSERT INTO users (email, password_hash, role, is_active, email_verified, created_at) "
+                  "VALUES (?, 'x', 'user', 1, 1, '2026-12-07')", (f"u{i}@example.test",))
+    d.commit()
+    d.close()
+    persist._state["restore_failed"] = True
+    assert persist.retry_restore(fresh) == "waiting"
+    d = Database(fresh)
+    assert d.scalar("SELECT COUNT(*) FROM users") == 2        # nobody's account was touched
+    d.close()
+    persist._state["restore_failed"] = False
