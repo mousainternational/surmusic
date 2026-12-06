@@ -65,6 +65,12 @@ def create_app(overrides=None):
         n = app.config["TRUSTED_PROXIES"]
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=n)
 
+    # Crawlo SEO file: when app/data/crawlo-seo.json exists (made by Crawlo, saved by the owner) each listed page gets its
+    # new title, description and missing image text. No file, no change; deleting the file undoes everything.
+    from .crawlo_seo import CrawloSEOMiddleware
+    app.wsgi_app = CrawloSEOMiddleware(app.wsgi_app, os.environ.get("CRAWLO_SEO_FILE")
+                                       or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "crawlo-seo.json"))
+
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     dbmod.ensure_dirs(app)
     _database_or_fallback(app)
