@@ -38,3 +38,11 @@ def test_station_sitemap_has_lastmod(app, client):
         directory._set(conn, "done")
     xml = client.get("/sitemap-stations-0.xml").get_data(as_text=True)
     assert re.search(r"/station/u0/alpha-fm</loc><lastmod>\d{4}-\d\d-\d\d</lastmod>", xml)
+
+
+def test_contact_links_with_station_names_are_not_followed(app, client):
+    sts = _seed(app)
+    from app.public import station_path
+    html = client.get(station_path(sts[0])).get_data(as_text=True)
+    links = re.findall(r'<a[^>]*href="/contact\?[^"]*"', html)
+    assert links and all('rel="nofollow"' in x for x in links)
