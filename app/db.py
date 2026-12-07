@@ -14,6 +14,11 @@ from flask import current_app, g
 SCHEMA_VERSION = 1
 _PLACEHOLDER = re.compile(r"\?")
 _SQL_LOG = os.environ.get("MISH_SQL_LOG", "")
+# Writes made by this process since start. The backup loops (app/persist.py) read the whole database from
+# Neon only when these changed, because every read from Neon counts against the monthly free transfer.
+WRITE_COUNTS = {"other": 0, "events": 0}
+_READ_ONLY = re.compile(r"\s*select\b", re.I)
+_EVENTS_WRITE = re.compile(r"\s*(insert\s+into|update|delete\s+from)\s+events\b", re.I)
 
 
 def utcnow():
@@ -50,6 +55,10 @@ class Database:
                 f.write(sql + "\n<<END>>\n")
         cur = self.conn.cursor()
         cur.execute(self._sql(sql), tuple(params))
+        if _EVENTS_WRITE.match(sql):
+            WRITE_COUNTS["events"] += 1
+        elif not _READ_ONLY.match(sql):
+            WRITE_COUNTS["other"] += 1
         return cur
 
     def all(self, sql, params=()):
@@ -90,6 +99,7 @@ class Database:
             pass
 
     def executescript(self, script):
+        WRITE_COUNTS["other"] += 1
         if self.pg:
             with self.conn.cursor() as cur:
                 cur.execute(script)

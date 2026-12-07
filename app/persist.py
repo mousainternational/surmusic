@@ -26,6 +26,8 @@ import time
 import urllib.error
 import urllib.request
 
+from .db import WRITE_COUNTS
+
 log = logging.getLogger(__name__)
 
 # Parents first (foreign keys). Big or throw-away tables (station lists, page views, plays, rate limits,
@@ -589,7 +591,11 @@ def start(app):
     def loop():
         time.sleep(60)
         while True:
-            if push_url(app.config["DATABASE_URL"]) in ("pushed", "unchanged"):
+            writes = WRITE_COUNTS["other"]
+            idle = writes == _state.get("seen_writes") and not _state["restore_failed"]   # a pending restore must still be retried
+            if idle or push_url(app.config["DATABASE_URL"]) in ("pushed", "unchanged"):
+                # nothing was written since the last good save: skip reading the whole database from Neon
+                _state["seen_writes"] = writes
                 _state["last_check"] = _now_text()              # the loop ran and the saved copy is current (shown in the admin Backup page)
             time.sleep(every * 60)
 
@@ -603,7 +609,10 @@ def start(app):
     def stats_loop():
         time.sleep(180)
         while True:
-            if push_stats_url(app.config["DATABASE_URL"]) in ("pushed", "unchanged"):
+            writes = WRITE_COUNTS["events"]
+            idle = writes == _stats_state.get("seen_writes") and not _stats_state["restore_failed"]
+            if idle or push_stats_url(app.config["DATABASE_URL"]) in ("pushed", "unchanged"):
+                _stats_state["seen_writes"] = writes             # no new visits or plays since the last save: skip the read
                 _stats_state["last_ok"] = _now_text()
             time.sleep(stats_every * 60)
 
