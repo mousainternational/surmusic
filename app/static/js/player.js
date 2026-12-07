@@ -199,6 +199,13 @@
     if (station.url) return Promise.resolve(station.url);
     return api("POST", "/api/stream", { station: station }).then(function (r) { return r.url; });
   }
+  // The first press after a quiet time can fail while the free server is still waking up: try once more after a short wait.
+  function resolveUrlRetry(station) {
+    return resolveUrl(station).catch(function (status) {
+      if (status === 401 || status === 410) throw status;
+      return new Promise(function (done) { setTimeout(done, 4000); }).then(function () { return resolveUrl(station); });
+    });
+  }
   // A podcast episode or talk has a position: pausing keeps it, and play carries on from there (live radio has no position, so it reconnects).
   function isEpisode(st) { return !!(st && st.url && /(^|,)\s*podcast\s*(,|$)/i.test(st.tags || "")); }
   function resumeEpisode(station) {
@@ -231,7 +238,7 @@
     renderNow();
     clearDog();
     setState("loading");
-    resolveUrl(station).then(function (url) {
+    resolveUrlRetry(station).then(function (url) {
       if (state.station !== station) return;               // user already picked another station
       if (!(station.local ? /^blob:/ : /^https:\/\//).test(url || "")) { setState("error"); return; }
       audio.src = url;
