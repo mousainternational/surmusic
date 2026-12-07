@@ -61,8 +61,8 @@ TOPICS = {
     "quran": dict(
         kind="genre", group="Islamic & spiritual", label="Quran",
         h1="Quran Radio — Live Quran Tilawat & Recitation", native="قرآن پاک تلاوت ریڈیو",
-        seo_title="Quran Radio Live — Quran Tilawat & Recitation 24/7 Free",
-        description="Listen to live Quran radio free: Quran Pak tilawat by famous qaris, recitation with translation, 24 hours a day.",
+        seo_title="Listen to Quran Radio Live — Tilawat & Recitation 24/7",
+        description="Listen to the Quran online free: live Quran radio with Quran Pak tilawat by famous qaris and recitation with translation, 24 hours a day.",
         intro="Live Quran recitation by well-known qaris, with translations and Islamic programmes, around the clock. Keep the Quran playing at home, in the office or on the go.",
         more="Also searched as Quran Pak live, Quran tilawat radio, Quran recitation online, Quran Sharif sunna, Holy Quran radio 24/7, Quran with Urdu translation, Arabic Quran radio, Quran Pak sunao, tilawat e Quran live and the Urdu words قرآن پاک, تلاوت قرآن and قرآن ریڈیو.",
         paths=[tag("quran"), tag("koran"), tag("quran recitation"), tag("tilawat"), name("quran"), name("qur'an"),
@@ -582,8 +582,8 @@ TOPICS = {
     "uk": dict(
         kind="country", group="", label="UK",
         h1="UK Radio — Live British Stations", native="",
-        seo_title="UK Radio Live — British Radio Stations Online Free",
-        description="Listen to live UK radio free: British music, news and talk stations, plus Asian radio stations from the UK.",
+        seo_title="UK Radio Online Free — Play & Listen to British Radio Live",
+        description="Play UK radio online free: listen live to British music, news and talk stations, plus Asian radio stations from the UK, in your browser.",
         intro="Live radio from the United Kingdom — pop, rock, news and talk, and the UK's Asian, Urdu and Punjabi stations.",
         more="Also searched as UK radio online, British radio live, London radio and UK Asian radio.",
         paths=[country("GB")]),

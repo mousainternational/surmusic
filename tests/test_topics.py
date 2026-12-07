@@ -714,3 +714,13 @@ def test_weather_of_the_visitors_own_town():
     assert weather.place("PK", "Nowhereville") is None
     assert weather.place("PK", "<script>") is None and weather.place("Pakistan", "Gilgit") is None
     weather._PLACES.clear()
+
+
+def test_uk_and_quran_titles_use_the_words_people_search():
+    # Search Console, Dec 2026: /country/uk showed at 17-29 for "play radio uk", "listen radio free", "play radio online";
+    # /genre/quran at 20 for "quran listen". Titles carry those words and stay within 60 characters.
+    uk, quran = TOPICS["uk"], TOPICS["quran"]
+    assert "Play" in uk["seo_title"] and "Listen" in uk["seo_title"] and len(uk["seo_title"]) <= 60
+    assert "Listen to Quran" in quran["seo_title"] and len(quran["seo_title"]) <= 60
+    assert uk["description"].startswith("Play UK radio online free")
+    assert quran["description"].startswith("Listen to the Quran online free")
