@@ -90,7 +90,7 @@ _errors = {}                                  # slug -> last error text (shown o
 _lock = threading.Lock()
 _building = set()
 _cat = {}                                     # slug -> (time, rows)
-CAT_KEEP = 80                                  # most lists kept in memory at once (Render free has 512 MB)
+CAT_KEEP = 400                                 # most lists kept in memory at once (own server)
 _featured = {"at": 0.0, "rows": []}
 _shows = {}                                   # id -> (time, show)
 
@@ -410,6 +410,20 @@ def category(slug, demo=False):
         if slug in _building:                       # someone else is already fetching it: use the old copy, no second fetch
             return hit[1] if hit else []
         _building.add(slug)
+    if hit and hit[1]:                              # old list: show it at once, build the new one behind the visitor's back
+        threading.Thread(target=_refresh_category, args=(slug, hit), daemon=True, name="podcast-refresh").start()
+        return hit[1]
+    return _store_category(slug, hit)
+
+
+def _refresh_category(slug, hit):
+    try:
+        _store_category(slug, hit)
+    except Exception as e:
+        _errors[slug] = str(e)[:200]
+
+
+def _store_category(slug, hit):
     try:
         rows = _build(slug)
     finally:

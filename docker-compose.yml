@@ -26,6 +26,7 @@ services:
       STORAGE_DIR: /data/storage
       GEOIP_DB: /data/storage/geoip.sqlite
       TRUSTED_PROXIES: "1"
+      WEB_THREADS: "32"        # own server: slow outside sites (podcast feeds) must not make other visitors queue
     volumes:
       - storage:/data/storage
     depends_on:
