@@ -31,7 +31,7 @@ def client_ip():
     """The visitor's IP address (used for rate limits and approximate location; never stored)."""
     if behind_cloudflare():
         import ipaddress
-        for header in ("True-Client-IP", "CF-Connecting-IP"):       # set by Cloudflare's edge, not by the visitor
+        for header in ("CF-Connecting-IP", "True-Client-IP"):       # CF-Connecting-IP first: a visitor can send True-Client-IP himself on the free plan
             try:
                 return str(ipaddress.ip_address((request.headers.get(header) or "").strip()))
             except ValueError:
