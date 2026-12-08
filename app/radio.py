@@ -338,6 +338,11 @@ def _first(stations, words):
 def category_stations(cat):
     if cat not in CATEGORIES:
         raise KeyError(cat)
+    from . import lowdb
+    if not lowdb.enabled():
+        old = _stale_first(f"cat:{cat}", lambda: _merge(CATEGORIES[cat]["paths"]))
+        if old:
+            return old
     return _cached(f"cat:{cat}", lambda: _merge(CATEGORIES[cat]["paths"]),
                    current_app.config["RADIO_CACHE_MINUTES"])
 
@@ -400,13 +405,40 @@ def _build_genre(slug):
     return _first(_merge(GENRES[slug]["paths"], t.get("per"), t.get("cap", 300)), _FIRST.get(slug))
 
 
+_refreshed = {}      # key -> when its background refresh was last started
+
+
+def _stale_first(key, loader):
+    """Own server (normal database): when a list is older than RADIO_CACHE_MINUTES, show the saved copy at once and
+    build the new one in the background, so no visitor waits for it. None: fresh or never saved (normal path)."""
+    app = current_app._get_current_object()
+    row = get_db().one("SELECT body, fetched_at FROM station_cache WHERE cache_key = ?", (key,))
+    limit = datetime.now(timezone.utc) - timedelta(minutes=app.config["RADIO_CACHE_MINUTES"])
+    if row and datetime.fromisoformat(row["fetched_at"]) > limit:
+        return None
+    old = json.loads(row["body"]) if row else _disk_get(key)     # the disk copy is written by the warming at start
+    if not old:
+        return None
+    if time.time() - _refreshed.get(key, 0) > 600:
+        _refreshed[key] = time.time()
+
+        def refresh():
+            with app.app_context():
+                try:
+                    _cached(key, loader, app.config["RADIO_CACHE_MINUTES"])
+                except Exception:
+                    pass
+        threading.Thread(target=refresh, daemon=True, name="list-refresh").start()
+    return old
+
+
 def _islamic_fast(slug):
     """The Islamic page joins ~100 searches, so a cold open took very long. Show the last saved list at once
     (even if old) and refresh it in the background; only the very first load ever waits."""
     from . import lowdb
-    if not lowdb.enabled():
-        return None                                   # normal path below keeps its own cache
     key = "genre:" + slug
+    if not lowdb.enabled():
+        return _stale_first(key, lambda: _build_genre(slug))
     hit, value = lowdb.cache_get("radio:" + key)
     if hit:
         return value
