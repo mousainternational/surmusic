@@ -5,6 +5,7 @@ and speed). Only HTTPS streams are listed on the website, because browsers block
 (http) audio on an https page.
 """
 import json
+import os
 import re
 import random
 import threading
@@ -850,3 +851,54 @@ def now_playing(url):
 def only_pool(slug, stations):
     """True when a page about a person shows the ordinary list of its kind because no station carries the name."""
     return bool(_TOPICS.get(slug, {}).get("people")) and not any(_fits(slug, st) for st in stations)
+
+
+# ------------------------------------------------------------------ station lists for the Android app
+# The app asks the online directory first. When that does not answer, it asks us, and we answer from our own saved
+# copy (the same 30,000 stations as the station pages), so the app never depends on the directory being up.
+_country_names = {}
+
+
+def _names_of(code):
+    if not _country_names:
+        path = os.path.join(os.path.dirname(__file__), "data", "country_names.json")
+        with open(path, encoding="utf-8") as f:
+            _country_names.update(json.load(f))
+    return set(_country_names.get(code.upper(), ()))
+
+
+def _saved_pool():
+    from . import directory
+    if not _local_all:
+        found = []                                     # filled in one step: two requests at once never double it
+        for n in directory.chunks():
+            found.extend(directory.chunk_stations(n))
+        _local_all[:] = found
+    return _local_all
+
+
+def app_stations(countrycode="", tag="", name="", language="", order="clickcount", limit=80, offset=0):
+    """Search the saved copy; rows have the same field names as the online directory."""
+    tag, name, language = (" ".join(v.split())[:60].lower() for v in (tag, name, language))
+    countries = _names_of(countrycode[:2]) if countrycode else None
+    hits = []
+    for st in _saved_pool():
+        if countries is not None and st.get("country") not in countries:
+            continue
+        if tag and tag not in (st.get("tags") or "").lower():
+            continue
+        if name and name not in (st.get("name") or "").lower():
+            continue
+        if language and language not in (st.get("language") or "").lower():
+            continue
+        hits.append(st)
+    limit, offset = max(1, min(limit, 600)), max(0, offset)
+    if order == "random":
+        hits = random.sample(hits, min(limit, len(hits)))
+    else:
+        hits = sorted(hits, key=lambda x: -(x.get("clicks") or 0))[offset:offset + limit]
+    return [{"stationuuid": s.get("uuid"), "name": s.get("name"), "url_resolved": s.get("url"),
+             "favicon": s.get("favicon") or "", "country": s.get("country") or "", "countrycode": countrycode[:2].upper(),
+             "state": s.get("state") or "", "language": s.get("language") or "", "tags": s.get("tags") or "",
+             "codec": s.get("codec") or "", "bitrate": s.get("bitrate") or 0, "clickcount": s.get("clicks") or 0,
+             "votes": s.get("votes") or 0, "hls": 0, "lastcheckok": 1} for s in hits]

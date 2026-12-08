@@ -2095,6 +2095,15 @@ def api_app_weather():
     return _json_cached({"cities": out}, 600 if out else 0)
 
 
+@bp.route("/api/app/radio")
+def api_app_radio():
+    """Stations for the Android app when the online directory does not answer (from our own saved copy)."""
+    a = request.args
+    rows = radio.app_stations(a.get("countrycode", ""), a.get("tag", ""), a.get("name", ""), a.get("language", ""),
+                              a.get("order", "clickcount"), a.get("limit", 80, type=int), a.get("offset", 0, type=int))
+    return _json_cached(rows, 600 if rows and a.get("order") != "random" else 0)
+
+
 @bp.route("/api/app/news")
 def api_app_news():
     """Today's headlines for the Android app (the same ones as the /today page)."""
