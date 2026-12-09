@@ -1136,8 +1136,8 @@ def _topic_page(slug, region_slug=None):
             if n >= REGION_PAGE_MIN and slugify(name) == region_slug and region_slug != "item":
                 region_page = name
                 break
-        if not region_page:
-            abort(404)
+        if not region_page:                                        # too few stations today (the live list changes): send the
+            return redirect(topic_path(slug), code=301)            # visitor and Google to the country page, never a 404
         region = region_page
     if is_country and region and (region_page or region in dict(regions)):    # ?region=Asunción: only that region's stations
         stations = [x for x in stations if (x.get("state") or "").strip() == region]

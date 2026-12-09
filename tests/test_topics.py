@@ -513,8 +513,9 @@ def test_region_page_exists_only_with_enough_stations(client, monkeypatch):
     html = r.get_data(as_text=True)
     assert "Radio Asunción, Paraguay" in html and 'data-uuid="u1"' in html and 'data-uuid="u4"' not in html
     assert "noindex" not in html and 'href="/country/paraguay/asuncion"' in html
-    assert client.get("/country/paraguay/central").status_code == 404        # 2 stations: too thin for its own page
-    assert client.get("/country/paraguay/nowhere").status_code == 404
+    for gone in ("central", "nowhere"):                  # 2 stations (too thin) or none: no own page, but never a 404 —
+        r = client.get(f"/country/paraguay/{gone}")      # a city page whose count fell below 3 sends people to its country
+        assert r.status_code == 301 and r.headers["Location"].endswith("/country/paraguay")
     assert client.get("/country/nowhere/asuncion").status_code == 404
     country = client.get("/country/paraguay").get_data(as_text=True)
     assert 'href="/country/paraguay/asuncion"' in country and "?region=Central" in country
