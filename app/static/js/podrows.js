@@ -39,7 +39,7 @@
       .then(function (d) {
         var items = (d.items || []), seen = {}, box = row.querySelector(".pr-scroll"), n = 0;
         items.forEach(function (it) {
-          var k = String(it.a || it.n).toLowerCase(); if (seen[k] || n >= 14) return; seen[k] = 1; n++;
+          var k = String(it.a || it.n).toLowerCase(); if (seen[k] || n >= (Number(row.getAttribute("data-max")) || 14)) return; seen[k] = 1; n++;
           var a = document.createElement("a"); a.className = "pr-card"; a.href = "/podcasts/" + encodeURIComponent(it.i); a.setAttribute("role", "listitem");
           var pic = document.createElement("span"); pic.className = "pr-pic"; pic.setAttribute("data-letter", (it.n || "?").charAt(0).toUpperCase());
           if (it.m && /^https:\/\//.test(it.m)) { var g = document.createElement("img"); g.src = it.m; g.alt = ""; g.width = 120; g.height = 120; g.loading = "lazy"; g.decoding = "async"; g.referrerPolicy = "no-referrer"; pic.appendChild(g); }

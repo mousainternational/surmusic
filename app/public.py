@@ -944,6 +944,7 @@ def home():
     stations, error = _stations_for("bollywood")
     meta = build_meta(page="home", canonical_path="/")
     return render_template("home.html", meta=meta, stations=protect(stations[:60]), error=error, cat="bollywood",
+                           quran=protect(without_blocked(radio.quran_translations())),
                            popular=_popular(), home_faq=islam_data.HOME_FAQ, market_sections=markets.view(),
                            guides=blog_data.posts_sorted()[:3],
                            pod_cats=sorted(((k, v[0]) for k, v in podcasts.CATEGORIES.items() if not k.startswith("top-")), key=lambda x: x[1].lower()),
@@ -2819,6 +2820,15 @@ def api_markets():
     return resp
 
 
+@bp.route("/quran-translations")
+def quran_translations_page():
+    """Every Quran translation channel; the home page shows a few and links here with "All"."""
+    meta = build_meta("Quran Translation Radio in Many Languages — Listen Live", "Live Quran translation radio channels in Urdu, "
+                      "English, Hindi, Pashto, Bengali and many more languages. Free in your browser.", page="quran-translations")
+    return render_template("quran_translations.html", meta=meta, stations=protect(without_blocked(radio.quran_translations())),
+                           ld=[breadcrumb_ld([("Home", "/"), ("Quran translations", "/quran-translations")])])
+
+
 @bp.route("/islam")
 def islam_page():
     meta = build_meta("Islamic Radio Live: Quran, Naat, Qawwali and Famous Qaris",
@@ -2926,7 +2936,7 @@ def sitemap():
     site = current_app.config["SITE_URL"]
     pages = ["/", "/bollywood", "/lollywood", "/hollywood", "/download", "/donate", "/about", "/contact", "/faq",
              "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies"]
-    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
+    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
     pages += [topic_path(k) for _, items in _listed_types() for k, _ in items]
     pages += [topic_path(k) for c in CONTINENTS for k, _, _ in _listed_countries(c)] + ["/deals"]
     from . import podcasts as _pod

@@ -6,6 +6,15 @@
 {% import "_offers.html" as partner with context %}
 {% block body_class %}page-home{% endblock %}
 {% block content %}
+{#- Quran translation channels and podcasts, in front of the visitor: no heading, no extra tab #}
+<div class="quran-front">
+  <div class="wrap">
+    {%- if quran %}
+    <ul class="quran-strip" data-cat="" aria-label="Quran translation radio channels">{% for st in quran[:3] %}{{ ui.station_item(st) }}{% endfor %}<li class="quran-all"><a href="/quran-translations" aria-label="All Quran translation channels">All →</a></li></ul>
+    {%- endif %}
+    <div class="pr-row quran-pods" data-slug="quran-translation" data-max="3" hidden><div class="pr-scroll" role="list" aria-label="Quran translation podcasts"></div><a class="quran-more" href="/podcasts/c/quran-translation" aria-label="All Quran translation podcasts">All →</a></div>
+  </div>
+</div>
 <section class="hero hero2">
   <div class="wrap hero2-grid">
     <div class="hero2-copy">

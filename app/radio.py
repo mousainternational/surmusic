@@ -909,6 +909,21 @@ def _saved_pool():
     return _local_all
 
 
+_QURAN_PREFIX = "translation of the quran in "
+_QURAN_FIRST = ("urdu", "english", "hindi", "punjabi", "pashto", "bengali", "farsi")
+
+
+def quran_translations():
+    """Live Quran translation channels (one per language) from the saved list: Urdu, English… first, then A to Z."""
+    found = {}
+    for st in _saved_pool():
+        name = " ".join((st.get("name") or "").split())
+        if name.lower().startswith(_QURAN_PREFIX):
+            found.setdefault(name[len(_QURAN_PREFIX):].lower(), st)
+    keys = sorted(found, key=lambda k: (_QURAN_FIRST.index(k) if k in _QURAN_FIRST else len(_QURAN_FIRST), k))
+    return [dict(found[k], name="Quran · " + k[:1].upper() + k[1:]) for k in keys]
+
+
 def app_stations(countrycode="", tag="", name="", language="", order="clickcount", limit=80, offset=0):
     """Search the saved copy; rows have the same field names as the online directory."""
     tag, name, language = (" ".join(v.split())[:60].lower() for v in (tag, name, language))

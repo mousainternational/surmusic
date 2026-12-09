@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block content %}
+<div class="wrap page">
+  {{ ui.breadcrumbs([('Home', '/'), ('Quran translations', '/quran-translations')]) }}
+  <header class="page-head"><h1>Quran translations — live radio</h1></header>
+  {% if stations %}{{ ui.station_list(stations) }}{% else %}<p class="muted">Channels are loading. Please try again in a minute.</p>{% endif %}
+  <p><a href="/podcasts/c/quran-translation">Quran translation podcasts →</a></p>
+</div>
+{% endblock %}

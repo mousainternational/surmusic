@@ -258,7 +258,13 @@
         });
       } catch (e) { /* older browsers */ }
     }
-    if (!station.local) api("POST", "/api/play", { station: station, category: state.category }).catch(function (status) {
+    state.toCount = station.local ? null : station;      // counted when the sound really starts ("playing" below)
+  }
+  function countPlay() {
+    var station = state.toCount;
+    if (!station || station !== state.station) return;
+    state.toCount = null;
+    api("POST", "/api/play", { station: station, category: state.category }).catch(function (status) {
       if (status === 410 && state.station === station) forgetRemoved(station);
     });
   }
@@ -299,7 +305,7 @@
     play(next);
   }
 
-  audio.addEventListener("playing", function () { skips = 0; setState("playing"); pollTrack(); markLists(); if (!beatTimer) startBeats(); });
+  audio.addEventListener("playing", function () { skips = 0; countPlay(); setState("playing"); pollTrack(); markLists(); if (!beatTimer) startBeats(); });
   audio.addEventListener("waiting", function () { if (audio.src) setState("loading"); });
   var skips = 0;
   audio.addEventListener("error", function () {

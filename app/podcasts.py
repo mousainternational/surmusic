@@ -33,6 +33,9 @@ CATEGORIES = {
     "urdu": ("Urdu podcasts", [("search", "urdu podcast", "PK"), ("search", "pakistan podcast", "PK")]),
     "islamic": ("Islamic lectures & Quran", [("search", "islamic lectures", "US"), ("search", "quran tafseer", "US"), ("search", "seerah", "US"),
                                               ("search", "ahlulbayt majlis podcast", "US"), ("search", "shia islam podcast", "US")]),
+    "quran-translation": ("Quran translation", [("search", "quran urdu translation", "PK"), ("search", "quran english translation", "US"),
+                                                ("search", "quran translation", "US"), ("search", "quran hindi translation", "IN"),
+                                                ("search", "terjemahan quran", "ID"), ("search", "traduction du coran", "FR")]),
     "hindi": ("Hindi podcasts", [("search", "hindi podcast", "IN"), ("search", "hindi talk show", "IN")]),
     "cricket": ("Cricket", [("search", "cricket podcast", "IN"), ("search", "cricket podcast", "PK")]),
     "bollywood": ("Bollywood & film", [("search", "bollywood podcast", "IN")]),
@@ -270,7 +273,7 @@ ON_DEMAND = {"arts", "comedy", "fiction", "government", "history", "leisure", "m
 GLOBAL_GENRES = {k: v for k, v in GENRES.items() if k not in ("cricket", "bollywood")}
 EXTRA_GENRES = {"motivation": [1517], "health": [1514, 1517]}
 LIST_FULL = 400                                     # the chart (up to 200 shows) never fills a page alone: the word searches always add their shows
-NO_COUNTRY = {"islamic-scholars"}
+NO_COUNTRY = {"islamic-scholars", "quran-translation"}
 
 
 def _chart_genre(cc, gid):
@@ -666,6 +669,8 @@ PAGE_TEXT = {
              "Urdu podcasts on talks, stories, society, religion and daily life from Pakistan and the Urdu-speaking world. The list comes from the Apple Podcasts directory and refreshes by itself. Press play on any episode.", []),
     "islamic": ("Islamic lectures and Quran podcasts: tafseer, seerah, bayan and reminders. Press play on any episode, free in your browser.",
                 "Islamic lectures, Quran tafseer, seerah, majlis and Ahl-e-Bait talks, and short reminders from many podcasters. Choose a show and press play, or open the show to see the newest and the oldest episodes.", []),
+    "quran-translation": ("Quran translation podcasts: hear the meaning of the Quran in Urdu, English, Hindi and more. Free in your browser.",
+                          "Podcasts that read or explain the translation of the Quran in Urdu, English, Hindi, Indonesian, French and other languages. Choose a show and press play, or open it to see all its episodes.", []),
     "hindi": ("Hindi podcasts: stories, talks and discussion in Hindi. Press play on any episode, free in your browser.",
               "Hindi podcasts on stories, talks, film and daily life, from the Apple Podcasts directory. The list refreshes by itself.", []),
     "cricket": ("Cricket podcasts: match talk, analysis and stories from Pakistan, India and the world. Press play, free in your browser.",

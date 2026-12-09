@@ -1658,3 +1658,28 @@ p.small > a, p.tiny > a, .section-head a { display: inline-block; min-height: 24
 .hd-play .play-badge img { width: clamp(104px, 31vw, 132px); font-size: .7rem; line-height: 1.2; color: var(--text); }
 .hd-play + .nav-toggle { margin-left: 4px; }
 @media (min-width: 1200px) { .hd-play { margin-left: 0; } .hd-play ~ .menu { margin-left: 10px; } .hd-play .play-badge img { width: 118px; } }
+
+/* Quran translation channels and podcasts at the top of the home page (one scrolling line each) */
+.quran-front { padding: 10px 0 0; }
+.quran-front .wrap { min-width: 0; }
+.quran-strip { display: flex; gap: 8px; overflow-x: auto; margin: 0; padding: 2px 0 8px; list-style: none; scrollbar-width: thin; }
+.quran-strip li.st { flex: 0 0 190px; display: flex; align-items: center; margin: 0; border: 1px solid color-mix(in srgb, var(--c-green) 55%, var(--border)); border-radius: 14px; background: color-mix(in srgb, var(--c-green) 14%, var(--surface)); }
+.quran-strip .st-play { flex: 1; min-width: 0; }
+.quran-strip .st-meta, .quran-strip .st-fav { display: none; }
+.quran-strip .st-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quran-pods { margin: 0 0 6px; }
+.quran-strip li.quran-all { flex: 0 0 auto; display: flex; }
+.quran-all a, .quran-more { display: flex; align-items: center; justify-content: center; flex: none; min-height: 48px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--c-green); color: var(--text); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.quran-pods:not([hidden]) { display: flex; gap: 8px; align-items: center; }
+.quran-pods .pr-scroll { flex: 1; min-width: 0; }
+.quran-strip li.st { flex-basis: 170px; }
+/* phone: three channels and "All" fit on the screen without sliding */
+@media (max-width: 719px) {
+  .quran-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
+  .quran-strip li.quran-all a { flex: 1; }
+}
+@media (max-width: 719px) {
+  .quran-strip li.st .thumb { width: 32px; height: 32px; flex: none; }
+  .quran-strip .st-play { gap: 8px; padding: 8px; }
+  .quran-strip .st-name { font-size: .84rem; }
+}

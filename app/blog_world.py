@@ -421,6 +421,7 @@ Each of these pages gathers talks, lectures and teachings. They are listed in al
 - [Christian sermons and Bible study](/podcasts/c/christian): sermons, Bible teaching and worship, including a sermons podcast from Timothy Keller.
 - [Hindu spiritual talks](/podcasts/c/hindu): Bhagavad Gita readings and explanations, and kirtan and bhajan shows.
 - [Islamic lectures and Quran](/podcasts/c/islamic): tafseer, seerah and Friday talks from mosques and teachers around the world.
+- [Quran translation](/podcasts/c/quran-translation): the meaning of the Quran in Urdu, English, Hindi and other languages.
 - [Islamic scholars](/podcasts/c/islamic-scholars): shows by well-known speakers such as Dr Israr Ahmed, Mufti Tariq Masood, Maulana Tariq Jameel, Javed Ahmad Ghamidi and Mufti Taqi Usmani, when they are in the directory.
 - [Jewish learning and Torah](/podcasts/c/jewish): Torah, Talmud and Jewish learning shows.
 - [Sikh Gurbani and katha](/podcasts/c/sikh): katha and kirtan, for example Sikhi Sewa Mission UK.
