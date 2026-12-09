@@ -648,3 +648,18 @@ def test_city_menu_lists_cities_when_opened(client):
     html = client.get("/menu/cities").get_data(as_text=True)
     assert "data-filter-menu" in html and 'href="/genre/lahore"' in html and "<h3>L</h3>" in html
 
+
+
+def test_station_title_names_city_and_country_like_big_radio_sites(app):
+    from app.public import _station_title
+    with app.test_request_context():
+        assert _station_title({"name": "Arabella Austropop", "country": "Austria", "state": "Vienna"}) == \
+            "Arabella Austropop Live — Vienna, Austria"
+        assert _station_title({"name": "Hum FM 106.2", "country": "Pakistan", "state": ""}) == \
+            "Hum FM 106.2 Live — Karachi, Pakistan"                        # city from the public FM list
+        for junk in ("", "N/A", "Austria", "12345", "http://x.at"):         # no usable city: the older title stays
+            assert _station_title({"name": "Radio X", "country": "Austria", "state": junk}) == \
+                "Radio X Live — Austria Radio Online Free"
+        assert _station_title({"name": "Radio Hits North West", "country": "United Kingdom", "state": "Greater Manchester"}) == \
+            "Radio Hits North West Live — Greater Manchester"                 # city and country too long: city only
+        assert _station_title({"name": "Radio X", "country": ""}) == "Radio X Live — Listen Online Free"

@@ -62,7 +62,7 @@ TOPICS = {
         kind="genre", group="Islamic & spiritual", label="Quran",
         h1="Quran Radio — Live Quran Tilawat & Recitation", native="قرآن پاک تلاوت ریڈیو",
         seo_title="Listen to Quran Radio Live — Tilawat & Recitation 24/7",
-        description="Listen to the Quran online free: live Quran radio with Quran Pak tilawat by famous qaris and recitation with translation, 24 hours a day.",
+        description="Listen to the Quran online free: live Quran radio with Quran Pak tilawat by famous qaris and recitation with translation, 24 hours a day.", desc_fixed=True,
         intro="Live Quran recitation by well-known qaris, with translations and Islamic programmes, around the clock. Keep the Quran playing at home, in the office or on the go.",
         more="Also searched as Quran Pak live, Quran tilawat radio, Quran recitation online, Quran Sharif sunna, Holy Quran radio 24/7, Quran with Urdu translation, Arabic Quran radio, Quran Pak sunao, tilawat e Quran live and the Urdu words قرآن پاک, تلاوت قرآن and قرآن ریڈیو.",
         paths=[tag("quran"), tag("koran"), tag("quran recitation"), tag("tilawat"), name("quran"), name("qur'an"),
@@ -583,7 +583,7 @@ TOPICS = {
         kind="country", group="", label="UK",
         h1="UK Radio — Live British Stations", native="",
         seo_title="UK Radio Online Free — Play & Listen to British Radio Live",
-        description="Play UK radio online free: listen live to British music, news and talk stations, plus Asian radio stations from the UK, in your browser.",
+        description="Play UK radio online free: listen live to British music, news and talk stations, plus Asian radio stations from the UK, in your browser.", desc_fixed=True,
         intro="Live radio from the United Kingdom — pop, rock, news and talk, and the UK's Asian, Urdu and Punjabi stations.",
         more="Also searched as UK radio online, British radio live, London radio and UK Asian radio.",
         paths=[country("GB")]),
@@ -753,6 +753,7 @@ _SEARCHED_AS = {
 for _k, (_title, _desc) in _SEARCHED_AS.items():
     if _k in TOPICS:
         TOPICS[_k]["seo_title"], TOPICS[_k]["description"] = _title, _desc
+        TOPICS[_k]["desc_fixed"] = True              # written from Search Console words: the page shows this one
 
 # These countries (and all of Europe and Africa) get long lists: up to 1,000 stations / thousands of podcasts, not 300.
 BIG_COUNTRY_CODES = {"CN", "SG", "TH", "MY", "ID", "JP", "AU", "NZ", "MA", "US", "GB", "TR", "RU", "AZ"}

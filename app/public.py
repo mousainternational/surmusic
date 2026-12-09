@@ -1155,7 +1155,7 @@ def _topic_page(slug, region_slug=None):
     own = COUNTRY_ABOUT.get(slug) or GENRE_ABOUT.get(slug) or []
     if region_page:
         own = []
-    description = f"Free live {info['label']} radio. {own[0]}" if own else info["description"]   # own text: a description no other page has
+    description = f"Free live {info['label']} radio. {own[0]}" if own and not info.get("desc_fixed") else info["description"]   # own text: a description no other page has
     meta = build_meta(info["seo_title"], description, page=None if region_page else f"genre-{slug}",
                       noindex=(not stations and not shows and not news) or page_no > 1 or bool(region and not region_page)
                       or (info.get("group") in _THIN_GROUPS and total < THIN_LIST)        # too few stations: little for Google
@@ -1676,6 +1676,28 @@ def _station_description(st):
     return text + " Press play, no download."
 
 
+_NO_PLACE = {"", "n/a", "na", "unknown", "none", "-", "other", "world", "worldwide", "internet", "online"}
+
+
+def _station_title(st):
+    """Like TuneIn, OnlineRadioBox and Radio Garden: name, then city and country ("BBC Radio 1 Live — London, UK").
+    Without a usable city the older "<name> Live — <country> Radio Online Free" stays. At most 60 characters."""
+    name, country = st["name"], st.get("country") or ""
+    if not country:
+        return f"{name} Live — Listen Online Free"
+    city = (st.get("state") or "").strip()
+    fm = pk_fm_for(name)
+    if fm and not city:
+        city = fm[2].split(",")[0].strip()
+    if (city.lower() in _NO_PLACE or city.lower() == country.lower() or city.lower() in name.lower()
+            or len(city) > 30 or re.search(r"[\d@/:]", city)):
+        city = ""
+    for t in ([f"{name} Live — {city}, {country}", f"{name} Live — {city}"] if city else []):
+        if len(t) <= 60:
+            return t
+    return f"{name} Live — {country} Radio Online Free"
+
+
 def strong_station(st):
     """Every playing station goes into Google (the owner's choice): each page carries its own facts paragraph."""
     return bool(st.get("uuid") and st.get("url"))
@@ -1716,8 +1738,7 @@ def station_page(uuid, slug=None):
         top, near, style_near = False, [], []
     place = st.get("country") or "around the world"
     tags = st.get("tags") or "music"
-    title = f"{st['name']} Live — Listen Online Free" if not st.get("country") else \
-        f"{st['name']} Live — {st['country']} Radio Online Free"
+    title = _station_title(st)
     desc = _station_description(st)
     meta = build_meta(title, desc, canonical_path=want)
     if not strong_station(st):

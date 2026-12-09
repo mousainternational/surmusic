@@ -724,3 +724,14 @@ def test_uk_and_quran_titles_use_the_words_people_search():
     assert "Listen to Quran" in quran["seo_title"] and len(quran["seo_title"]) <= 60
     assert uk["description"].startswith("Play UK radio online free")
     assert quran["description"].startswith("Listen to the Quran online free")
+
+
+def test_pages_with_search_console_descriptions_show_them(client):
+    # The about text used to replace every description; the ones written from Search Console words must reach the page.
+    import re as _re
+    for path, start in (("/country/uk", "Play UK radio online free"), ("/genre/quran", "Listen to the Quran online free")):
+        html = client.get(path).get_data(as_text=True)
+        desc = _re.search(r'name="description" content="([^"]*)"', html).group(1)
+        assert desc.startswith(start), (path, desc)
+    html = client.get("/country/germany").get_data(as_text=True)               # other pages keep their own about text
+    assert _re.search(r'name="description" content="Free live ', html)
