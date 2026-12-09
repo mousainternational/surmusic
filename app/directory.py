@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 
 log = logging.getLogger(__name__)
 
-PAGES = 16            # 16 x 2,500 = up to 40,000 directory entries (before removing http and HLS streams)
+PAGES = 30            # 30 x 2,500 = up to 75,000 directory entries (before removing http and HLS streams)
 PER_PAGE = 2500
 EVERY_DAYS = 7          # only used when this server fetches the list itself (permanent disk)
 

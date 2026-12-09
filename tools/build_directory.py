@@ -17,7 +17,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.radio import normalize  # noqa: E402  (pure function, no Flask app needed)
 
-PAGES, PER_PAGE, MIN_STATIONS = 16, 2500, 5000
+PAGES, PER_PAGE, MIN_STATIONS = 30, 2500, 5000
 SERVERS = ["de1", "nl1", "at1", "fi1", "de2"]
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "app", "data", "directory.jsonl.gz")
 

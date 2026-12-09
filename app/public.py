@@ -957,7 +957,7 @@ def category(cat):
     stations, error = _stations_for(cat)
     info = CATEGORY_PAGES[cat]
     meta = build_meta(info["seo_title"], info["description"], page=cat)
-    return render_template("category.html", meta=meta, stations=protect(stations), error=error, cat=cat, info=info,
+    return render_template("category.html", meta=meta, stations=protect(stations[:300]), error=error, cat=cat, info=info,
                            ld=[breadcrumb_ld([("Home", "/"), (info["h1"].split(" — ")[0], f"/{cat}")])])
 
 
@@ -1360,7 +1360,7 @@ def api_podcast_episodes(sid):
     if not row:
         abort(404)
     return _json_cached({"show": {"n": row["name"], "a": row["artist"], "m": row["img"]},
-                         "items": [{"id": e["uuid"], "n": e["name"], "u": e["url"], "d": e.get("date", "")} for e in eps[:60]]}, 300)
+                         "items": [{"id": e["uuid"], "n": e["name"], "u": e["url"], "d": e.get("date", "")} for e in eps[:200]]}, 300)
 
 
 def _podcast_ld(rows, name):
@@ -2032,7 +2032,7 @@ def cookies():
 @bp.route("/api/stations/<any(bollywood, lollywood, hollywood):cat>")
 def api_stations(cat):
     stations, error = _stations_for(cat)
-    resp = jsonify({"stations": protect(without_blocked(stations)), "error": error})
+    resp = jsonify({"stations": protect(without_blocked(stations)[:300]), "error": error})
     resp.headers["Cache-Control"] = "private, max-age=300"
     return resp
 

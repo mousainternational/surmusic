@@ -20,7 +20,7 @@ from flask import current_app
 from .db import get_db, utcnow
 from .util import valid_url
 
-COMMON = "hidebroken=true&order=clickcount&reverse=true&limit=300"
+COMMON = "hidebroken=true&order=clickcount&reverse=true&limit=1000"
 CATEGORIES = {
     "bollywood": {
         "title": "Bollywood Radio",
@@ -286,7 +286,7 @@ def _local_lists(paths, per, cap):
                 continue
             hits.append(st)
         hits.sort(key=lambda x: -(x.get("clicks") or 0))
-        merged.extend(hits[:per] if per else hits[:300])
+        merged.extend(hits[:per] if per else hits[:1000])
     seen, out = set(), []
     for st in sorted(merged, key=lambda x: -(x.get("clicks") or 0)):
         if st.get("uuid") not in seen:
@@ -297,7 +297,7 @@ def _local_lists(paths, per, cap):
 _FALLBACK = threading.local()   # set when _merge answered from our own saved copy (directory down): never cached
 
 
-def _merge(paths, per=None, cap=300):
+def _merge(paths, per=None, cap=1000):
     if current_app.config.get("RADIO_DEMO"):
         return _demo(paths)
     app = current_app._get_current_object()
@@ -733,7 +733,7 @@ def search_stations(q):
     paths = [f"/json/stations/search?name={enc}&{COMMON}", f"/json/stations/search?tag={enc}&{COMMON}"]
     if words is _QURAN_WORDS:
         paths.append(f"/json/stations/search?tag=quran&{COMMON}")
-    found = _cached(f"q:{q.lower()}", lambda: _first(_merge(paths), words)[:60], 15)
+    found = _cached(f"q:{q.lower()}", lambda: _first(_merge(paths), words)[:200], 15)
     wanted = _fold_name(q)
     fixed = [fix_station({"uuid": uuid, "bitrate": 0, "clicks": 0}) for uuid, fix in STATION_FIXES.items()
              if wanted in _fold_name(fix["name"] + " " + fix.get("also", ""))]
@@ -924,7 +924,7 @@ def app_stations(countrycode="", tag="", name="", language="", order="clickcount
         if language and language not in (st.get("language") or "").lower():
             continue
         hits.append(st)
-    limit, offset = max(1, min(limit, 600)), max(0, offset)
+    limit, offset = max(1, min(limit, 2000)), max(0, offset)
     if order == "random":
         hits = random.sample(hits, min(limit, len(hits)))
     else:

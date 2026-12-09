@@ -26,6 +26,9 @@ services:
       STORAGE_DIR: /data/storage
       GEOIP_DB: /data/storage/geoip.sqlite
       TRUSTED_PROXIES: "1"
+      EPHEMERAL_STORAGE: "0"   # own server: files stay on its disk
+      LOW_DB_MODE: "0"         # own database: no need for the free-plan saving mode
+      BEHIND_CLOUDFLARE: "1"   # Cloudflare in front of Caddy: take the visitor's address from its header
       WEB_THREADS: "32"        # own server: slow outside sites (podcast feeds) must not make other visitors queue
     volumes:
       - storage:/data/storage

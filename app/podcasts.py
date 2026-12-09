@@ -603,7 +603,7 @@ def parse_feed(xml_bytes, sid):
         im = ch.find("image/url")
         art = _https(im.text if im is not None and im.text else "")
     eps = []
-    for i, it in enumerate(ch.findall("item")[:120]):
+    for i, it in enumerate(ch.findall("item")[:300]):
         enc = it.find("enclosure")
         url = _https(enc.get("url") if enc is not None else "")
         if not url or "audio" not in ((enc.get("type") or "audio") if enc is not None else "audio"):
