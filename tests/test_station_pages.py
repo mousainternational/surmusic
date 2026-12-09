@@ -17,7 +17,7 @@ def test_genre_pages(client):
     strip = home.split("data-nav-tabs", 1)[1].split("</nav>", 1)[0]                             # the category tabs
     assert "/genre/naat" not in strip and "/genre/quran" not in strip
     header = home.split('<nav id="menu"', 1)[1].split("</nav>", 1)[0]                           # the header menu
-    assert header.count("<details") == 2 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
+    assert header.count("<details") == 5 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
     assert 'data-filter-menu' in header and 'placeholder="Type to find a country…"' in header
     types_menu = client.get("/menu/types").get_data(as_text=True)                                # loaded when opened
     country_menu = client.get("/menu/country").get_data(as_text=True)
@@ -33,7 +33,7 @@ def test_genre_pages(client):
     for word in ("Madani", "Dawat", "Majlis", "Hadith", "Noha", "/genre/naat", "/genre/quran"):                 # all live under Islamic
         assert word not in header, word
     assert 'href="/genre/news"' in header and 'href="/blog"' in header                          # Guides is in the menu
-    assert 'href="/genre/hindi"' not in header                                                  # no Language menu
+    assert 'href="/genre/hindi"' in header and 'href="/podcasts/c/cricket"' in header          # every radio and podcast category is in the side panel
     assert 'class="cat-tile"' not in home                                                       # one set of buttons, not two
     assert 'id="cat-religious"' in client.get("/radio-stations").get_data(as_text=True)
 
@@ -631,3 +631,20 @@ def test_station_snippet_uses_its_own_details_and_show_page_has_podcast_schema(c
     monkeypatch.setattr(podcasts, "show", lambda sid, demo=False: (row, eps))
     html = client.get("/podcasts/555").get_data(as_text=True)
     assert '"PodcastSeries"' in html and '"PodcastEpisode"' in html and "https://a.example/1.mp3" in html
+
+
+def test_support_section_shows_bank_qr_only_when_switched_on(app, client):
+    from app.settings import save_settings
+    html = client.get("/").get_data(as_text=True)
+    assert "side-support" in html and "side-qr" not in html               # the section is there; no QR until the owner adds one
+    with app.app_context():
+        save_settings({"bank_enabled": "1", "bank_verified": "1", "bank_holder": "Test Holder", "bank_qr": "qr/test.png"})
+    html = client.get("/").get_data(as_text=True)
+    assert 'class="side-qr"' in html and "Test Holder" in html
+    assert 'id="bank"' in client.get("/donate").get_data(as_text=True)
+
+
+def test_city_menu_lists_cities_when_opened(client):
+    html = client.get("/menu/cities").get_data(as_text=True)
+    assert "data-filter-menu" in html and 'href="/genre/lahore"' in html and "<h3>L</h3>" in html
+

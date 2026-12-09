@@ -7,6 +7,16 @@
     <h1>Support Sur Music</h1>
     <p class="muted">Sur Music is free and made by {{ S.owner_name }} ({{ S.owner_brand }}).</p>
   </header>
+  {%- set bank = support_bank() %}
+  {%- if bank %}
+  <section class="card prose" id="bank">
+    <h2>Bank account</h2>
+    {%- if bank.qr %}<p><img src="{{ media_src(bank.qr) }}" alt="Bank QR code" width="200" height="200"></p>{% endif %}
+    <p><strong>{{ bank.holder }}</strong>{% if bank.bank %} · {{ bank.bank }}{% endif %}{% if bank.details %}<br>{{ bank.details }}{% endif %}</p>
+    <p>{{ bank.instructions }}</p>
+    <p class="small muted">Support is voluntary. Please read the <a href="/donation-disclaimer">donation disclaimer</a>.</p>
+  </section>
+  {%- endif %}
   <section class="card prose">
     <h2>How you can help</h2>
     <ul>

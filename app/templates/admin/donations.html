@@ -4,7 +4,7 @@
   {%- if ready %}<p class="ready">● Live on the Donate page</p>{% else %}<p class="notready">● Hidden — needs holder name, official QR or details, “verified” and “enabled”</p>{% endif -%}
 {%- endmacro %}
 {% macro toggles(m) -%}
-  <label class="check"><input type="checkbox" name="{{ m }}_verified" value="1" {% if S[m ~ '_verified'] == '1' %}checked{% endif %}> I checked these details in my own {{ {'jazzcash': 'JazzCash', 'nayapay': 'NayaPay', 'wise': 'Wise'}[m] }} app, and they are correct</label>
+  <label class="check"><input type="checkbox" name="{{ m }}_verified" value="1" {% if S[m ~ '_verified'] == '1' %}checked{% endif %}> I checked these details in my own {{ {'jazzcash': 'JazzCash', 'nayapay': 'NayaPay', 'bank': 'bank', 'wise': 'Wise'}[m] }} app, and they are correct</label>
   <label class="check"><input type="checkbox" name="{{ m }}_enabled" value="1" {% if S[m ~ '_enabled'] == '1' %}checked{% endif %}> Show this method on the Donate page</label>
 {%- endmacro %}
 {% block admin %}
@@ -49,6 +49,25 @@
     <button class="btn btn-primary">Save NayaPay</button>
   </form>
 </div>
+<br>
+<form id="bank" class="card form" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="method" value="bank">
+  <h2 class="h3"><span class="pay-dot wise"></span> Bank account (QR code shown in the side panel)</h2>
+  {{ status_line(status.bank) }}
+  <label for="bank_holder">Account holder name (as your bank shows it)</label>
+  <input id="bank_holder" name="bank_holder" value="{{ S.bank_holder }}" maxlength="100">
+  <label for="bank_name">Bank name <span class="muted">(optional)</span></label>
+  <input id="bank_name" name="bank_name" value="{{ S.bank_name }}" maxlength="100">
+  <label for="bank_details">Account number / IBAN <span class="muted">(optional, shown on the Donate page)</span></label>
+  <input id="bank_details" name="bank_details" value="{{ S.bank_details }}" maxlength="120">
+  <label for="bank-qr">Official bank QR image (from your own bank app)</label>
+  {% if S.bank_qr %}<p><img src="{{ media_src(S.bank_qr) }}" alt="Current bank QR" width="160"> <label class="check"><input type="checkbox" name="remove_qr" value="1"> Remove QR</label></p>{% endif %}
+  <input id="bank-qr" name="qr" type="file" accept="image/png,image/jpeg,image/webp">
+  <label for="bank_instructions">Instructions for donors</label>
+  <textarea id="bank_instructions" name="bank_instructions" rows="2">{{ S.bank_instructions }}</textarea>
+  {{ toggles('bank') }}
+  <button class="btn btn-primary">Save bank</button>
+</form>
 <br>
 <form id="wise" class="card form" method="post">
   <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="method" value="wise">

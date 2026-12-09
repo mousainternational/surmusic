@@ -239,6 +239,9 @@ DEFAULTS = {
     "nayapay_enabled": "0", "nayapay_verified": "0",
     "nayapay_holder": "", "nayapay_details": "03217913507", "nayapay_qr": "",
     "nayapay_instructions": "Open the NayaPay app → Send, enter the NayaPay ID or phone number, or scan the QR code. Check the account holder name before you confirm.",
+    "bank_enabled": "0", "bank_verified": "0",
+    "bank_holder": "", "bank_name": "", "bank_details": "", "bank_qr": "",
+    "bank_instructions": "Open your bank app and scan the QR code. Check the account holder name before you confirm.",
     "wise_enabled": "0", "wise_verified": "0",
     "wise_holder": "", "wise_link": "", "wise_details": "", "wise_currencies": "",
     "wise_instructions": "Use the Wise payment link, or send a bank transfer to the details below.",
@@ -424,6 +427,11 @@ def donation_method(name):
             return None
         return {"holder": s["nayapay_holder"], "details": s["nayapay_details"], "qr": s["nayapay_qr"],
                 "instructions": s["nayapay_instructions"]}
+    if name == "bank":
+        if not (s["bank_holder"] and (s["bank_qr"] or s["bank_details"])):
+            return None
+        return {"holder": s["bank_holder"], "bank": s["bank_name"], "details": s["bank_details"], "qr": s["bank_qr"],
+                "instructions": s["bank_instructions"]}
     if name == "wise":
         if not (s["wise_holder"] and (s["wise_link"] or s["wise_details"])):
             return None

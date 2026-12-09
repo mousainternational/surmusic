@@ -437,6 +437,43 @@ def _country_az():
     return list(out.items())
 
 
+@bp.app_template_global("city_az")
+def _city_az():
+    """Every city radio page, A to Z by first letter: [(letter, [(href, name)])] (the "City wise" menu)."""
+    import unicodedata
+    from .topics import grouped
+    fold = lambda x: unicodedata.normalize("NFKD", x).encode("ascii", "ignore").decode().lower() or x.lower()
+    rows = sorted(((t["label"], topic_path(k)) for g, items in grouped(True) if g == "Cities" for k, t in items), key=lambda x: fold(x[0]))
+    out = {}
+    for name, href in rows:
+        out.setdefault((fold(name)[:1] or "#").upper(), []).append((href, name))
+    return list(out.items())
+
+
+@bp.app_template_global("support_bank")
+def _support_bank():
+    """The bank details the owner checked and switched on in Admin → Donations (None until then)."""
+    from .settings import donation_method
+    return donation_method("bank")
+
+
+@bp.app_template_global("radio_groups")
+def _radio_groups():
+    """Every radio category for the side panel, by group: [(group, [(href, name)])] (cities are on their country pages)."""
+    from .topics import grouped, ISLAMIC_FAMILY, RELIGIOUS_TYPES
+    under_religious = set(ISLAMIC_FAMILY) | set(RELIGIOUS_TYPES)          # these open from the Religious page: not repeated here
+    return [(g, sorted(((topic_path(k), t["label"]) for k, t in items if k not in under_religious or k == "religious"),
+                       key=lambda x: x[1].lower()))
+            for g, items in grouped(True) if g != "Cities" and items]
+
+
+@bp.app_template_global("podcast_cats")
+def _podcast_cats():
+    """Every podcast category for the side panel, A to Z: [(href, name)]."""
+    from . import podcasts
+    return sorted(((f"/podcasts/c/{k}", v[0]) for k, v in podcasts.CATEGORIES.items()), key=lambda x: x[1].lower())
+
+
 @bp.app_template_global("religious_types")
 def _religious_types():
     from .topics import RELIGIOUS_TYPES
@@ -3055,7 +3092,7 @@ def healthz():
     return {"status": "ok" if ok else "error", "checks": checks, "info": info}, (200 if ok else 503)
 
 
-@bp.route("/menu/<any(country, types, flags):which>")
+@bp.route("/menu/<any(country, types, flags, cities):which>")
 def header_menu(which):
     """The long header drop-downs (hundreds of links) are sent only when someone opens them, and then kept by the
     browser for a day, instead of riding along with every page (about 40% of each page before)."""

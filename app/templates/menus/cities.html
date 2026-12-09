@@ -1,0 +1,6 @@
+{#- the side panel "City wise" menu: every city radio page, A to Z; loaded when it is opened #}
+          <input class="menu-find" type="search" data-filter-menu placeholder="Type to find a city…" aria-label="Find a city" autocomplete="off">
+          {%- for letter, items in city_az() %}
+          <h3>{{ letter }}</h3>
+          <ul>{% for href, label in items %}<li><a href="{{ href }}">{{ label }}</a></li>{% endfor %}</ul>
+          {%- endfor %}

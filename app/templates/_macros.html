@@ -50,8 +50,7 @@
   {%- if voices %}
   <div class="vc"{% if cls == 'notice-wide' %} id="famous-voices"{% endif %} data-vc>
     <h2 class="h3">Famous voices</h2>
-    <div class="vc-track">{% for href, label, pic in voices %}<a class="vc-card{{ ' on' if loop.first }}" href="{{ href }}"><img src="{{ pic }}" alt="{{ label }} podcast cover" width="84" height="84" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="vc-text"><b class="vc-name">{{ label }}</b><span class="vc-go">Listen now →</span></span></a>{% endfor %}</div>
-    <div class="vc-dots" aria-hidden="true"></div>
+    <div class="vc-track">{% for href, label, pic in voices %}<a class="vc-card" href="{{ href }}" title="{{ label }}"><img src="{{ pic }}" alt="{{ label }} podcast cover" width="200" height="200" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="vc-text"><b class="vc-name">{{ label }}</b><span class="vc-go">Listen now →</span></span></a>{% endfor %}</div>
     <a class="notice-link vc-all" href="/voices">All voices →</a>
   </div>
   {%- endif %}

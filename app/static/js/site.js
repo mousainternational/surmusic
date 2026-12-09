@@ -828,22 +828,32 @@ document.addEventListener("error", function (e) {
 })();
 
 
-/* Famous voices cards: change every few seconds; stop while the pointer or focus is on them */
+/* Famous voices cards: slide to the next card every few seconds; stop while the pointer, finger or focus is on them */
 (function () {
   function start(box) {
-    var cards = box.querySelectorAll(".vc-card"), dots = box.querySelector(".vc-dots"), i = 0, hold = false;
-    if (cards.length < 2) return;
-    for (var k = 0; k < cards.length && k < 12; k++) dots.appendChild(document.createElement("i"));
-    function show(n) {
-      cards[i].classList.remove("on"); i = n % cards.length; cards[i].classList.add("on");
-      for (var d = 0; d < dots.children.length; d++) dots.children[d].classList.toggle("on", d === i);
+    var track = box.querySelector(".vc-track"), hold = false;
+    if (!track || track.children.length < 2) return;
+    function step() {
+      var c = track.children[0], w = c.getBoundingClientRect().width + 14;
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollBy({ left: w, behavior: "smooth" });
     }
-    show(0);
-    box.addEventListener("mouseenter", function () { hold = true; }); box.addEventListener("mouseleave", function () { hold = false; });
-    box.addEventListener("focusin", function () { hold = true; }); box.addEventListener("focusout", function () { hold = false; });
+    ["mouseenter", "focusin", "touchstart"].forEach(function (e) { box.addEventListener(e, function () { hold = true; }, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
+    box.addEventListener("touchend", function () { setTimeout(function () { hold = false; }, 4000); }, { passive: true });
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setInterval(function () { if (!hold && !document.hidden) show(i + 1); }, 4500);
+    setInterval(function () { if (!hold && !document.hidden) step(); }, 3500);
   }
   function go() { document.querySelectorAll("[data-vc]").forEach(function (b) { if (!b.getAttribute("data-on")) { b.setAttribute("data-on", "1"); start(b); } }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
+
+/* Side panel "City wise": the long list is fetched the first time it is opened */
+document.addEventListener("toggle", function (e) {
+  var d = e.target;
+  if (!d || !d.matches || !d.matches("details[data-lazy-menu]") || !d.open || d.getAttribute("data-loaded")) return;
+  d.setAttribute("data-loaded", "1");
+  fetch(d.getAttribute("data-lazy-menu"), { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (h) { var b = d.querySelector(".hd-panel"); if (b) b.innerHTML = h; })
+    .catch(function () { d.removeAttribute("data-loaded"); });
+}, true);

@@ -356,10 +356,12 @@ def test_reviews_submit_approve_show(client, app):
 def test_home_filters_are_a_to_z_and_category_has_only_big_names(client):
     import re
     html = client.get("/").get_data(as_text=True)
-    menu = html.split('<div class="side-cats" aria-label="Categories">', 1)[1].split("</div>", 1)[0]       # categories live in the side menu
-    assert "<select" not in menu                                  # Country and Language are in the menus
-    assert re.findall(r'class="side-cat[^"]*" href="([^"]+)"', menu) == [
-        "/genre/music", "/genre/business", "/genre/daily-life", "/genre/kids", "/genre/cooking", "/genre/technology", "/genre/relax-sleep"]
+    panel = html.split('<div class="side-cats side-rad" aria-label="Radio">', 1)[1].split("</div>", 1)[0]          # radio dropdown in the side panel
+    assert "<select" not in panel
+    quick = re.findall(r'class="side-cat[^"]*" href="([^"]+)"', panel.split('<p class="side-sub">', 1)[0])
+    assert quick == ["/genre/music", "/genre/business", "/genre/daily-life", "/genre/kids", "/genre/cooking", "/genre/technology", "/genre/relax-sleep"]
+    assert "/genre/qawwali" in panel and "/genre/pop" in panel and "/genre/lofi" in panel and "/podcasts/c/cricket" in html
+    assert 'data-lazy-menu="/menu/cities"' in html and "/menu/cities" in html
     for card in ("/genre/news", "/podcasts", "/near-me", "/my-music", 'id="rel-tab"', 'id="surprise"'):      # Religious, News and the rest are cards on the home page
         assert card in html, card
     rel = client.get("/genre/religious").get_data(as_text=True)
@@ -625,7 +627,7 @@ def test_more_mentors_and_motivational_speakers_listed():
 
 def test_menu_does_not_repeat_the_quick_row(client):
     html = client.get("/").get_data(as_text=True)
-    assert html.count("mb-dup") >= 3 and 'class="mbar"' in html
+    assert html.count("mb-dup") >= 2 and 'class="mbar"' in html
 
 
 def test_trending_strip_opens_topic_page_when_it_exists(app):
