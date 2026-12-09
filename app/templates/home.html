@@ -9,7 +9,7 @@
 <section class="hero hero2">
   <div class="wrap hero2-grid">
     <div class="hero2-copy">
-      <p class="hero-app"><a class="btn btn-accent" href="{{ url_for('public.download_page') }}">⬇ Get the Android app</a></p>
+      <p class="hero-app"><a class="btn btn-accent" href="{{ url_for('public.download_file', platform='android') }}" rel="nofollow noopener" data-no-pjax>▶ Get it on Google Play</a></p>
       <h1><span class="hero-brand">Sur Music Radio</span> {{ S.hero_title }}</h1>
       <p class="lead">{{ S.hero_subtitle }}</p>
       <form class="hero-search hero-search-big" action="{{ url_for('public.search') }}" method="get" role="search">

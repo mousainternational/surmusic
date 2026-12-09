@@ -56,11 +56,25 @@
 </section>
 {%- endmacro %}
 
+{#- one small line drawing for each category box, chosen by the page it opens #}
+{% set cat_icons = {
+  '/genre/religious': '<path d="M12 6c-2-1.6-5-2-8-1v13c3-1 6-.6 8 1 2-1.6 5-2 8-1V5c-3-1-6-.6-8 1zm0 0v13"/>',
+  '/genre/music': '<path d="M9 18V5l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="15" r="3"/>',
+  '/genre/news': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h4M7 16h4"/><rect x="14" y="12" width="3" height="4"/>',
+  '/genre/business': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>',
+  '/genre/daily-life': '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  '/genre/kids': '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c2 2.2 5 2.2 7 0M9 9.5h.01M15 9.5h.01"/>',
+  '/genre/cooking': '<path d="M5 11h14v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM3 11h18M9 7c-1-1.5 1-2.500 0-4M15 7c-1-1.5 1-2.500 0-4"/>',
+  '/genre/technology': '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v5M14 2v5M10 17v5M14 17v5M2 10h5M2 14h5M17 10h5M17 14h5"/>',
+  '/genre/relax-sleep': '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>',
+  '/accessibility': '<circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.500 8-1.500M12 10v5M12 15l-4 6M12 15l4 6"/>'
+} %}
+
 {% macro find_bar() -%}
 {%- set filters = find_filters() %}
 <nav class="cat-row" aria-label="Categories">
   {% for label, target in filters[2] %}{%- set here = request.path == target or (label == 'Religious' and request.path in ('/genre/islamic', '/genre/christian', '/genre/bhajan', '/genre/gurbani', '/genre/jewish')) -%}
-<a class="cat-box{{ ' has-sub' if label == 'Religious' }}{{ ' on' if here }}" href="{{ target }}"{% if here %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+<a class="cat-box{{ ' has-sub' if label == 'Religious' }}{{ ' on' if here }}" href="{{ target }}"{% if here %} aria-current="page"{% endif %}><svg class="cat-ic" viewBox="0 0 24 24" aria-hidden="true">{{ cat_icons.get(target, '<circle cx="12" cy="12" r="8"/>')|safe }}</svg><span>{{ label }}</span></a>{% endfor %}
 </nav>
 {%- endmacro %}
 

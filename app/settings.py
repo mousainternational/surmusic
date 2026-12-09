@@ -452,10 +452,6 @@ def setup_warnings(smtp_ready):
     if not persist.enabled():
         w.append("The automatic safe copy is OFF: accounts, settings and statistics can be lost at a restart on the free plan. "
                  "Add BACKUP_GITHUB_REPO (a private repository) and BACKUP_GITHUB_TOKEN in the host's environment settings. See Backup.")
-    for name, label in (("jazzcash", "JazzCash"), ("nayapay", "NayaPay"), ("wise", "Wise")):
-        if donation_method(name) is None:
-            w.append(f"{label} donations are hidden until you add the holder name, upload the official QR or "
-                     f"details, tick “verified” and enable it.")
     from flask import current_app
     from . import geo, twofa
     from .security import current_user

@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 import os
 from urllib.parse import quote, urlencode
 from markupsafe import escape as html_escape
-from flask import (Blueprint, Response, abort, current_app, flash, g, jsonify, make_response, redirect, render_template, send_from_directory,
+from flask import (Blueprint, Response, abort, current_app, flash, g, jsonify, make_response, redirect, render_template,
                    request, send_file, session, url_for)
 
 import base64
@@ -30,7 +30,7 @@ from . import weather
 from . import today as today_news
 from .seo import (absolute, article_ld, breadcrumb_ld, build_meta, collection_ld, faq_items_ld, faq_ld, topic_keywords, media_url, organization_ld, page_ld, station_ld, webapp_ld, android_app_ld,
                   website_ld)
-from .settings import (ADSENSE_CLIENT_RE, ads_active, affiliate_offers, donation_method, get_settings, is_blocked,
+from .settings import (ADSENSE_CLIENT_RE, ads_active, affiliate_offers, get_settings, is_blocked,
                        offers_for, sponsored_stations, without_blocked)
 from .storage import file_path, media_bytes, media_path, software_mime
 from .util import plain_text, slugify, valid_email, valid_url
@@ -1836,29 +1836,21 @@ def favorites():
 def download_page():
     apps = {r["platform"]: r for r in get_db().all("SELECT * FROM apps")}
     meta = build_meta("Sur Music Apps — Android App & Chrome Extension",
-                      "Sur Music for Android (free with ads; Pro without ads: free trial, then US$5 per year; download from this website) and the Chrome extension (7-day free "
+                      "Sur Music for Android (free with ads; Pro without ads: free trial, then US$5 per year; on Google Play) and the Chrome extension (7-day free "
                       "trial, then US$1/month), and how to install Sur Music on iPhone and iPad: 15 player themes, equalizer, voice commands, sleep timer, live news radio (HLS, AAC, MP3), background play, lock-screen controls and favourites.", page="download")
-    return render_template("download.html", meta=meta, apps=apps, apk=apk_file(),
+    return render_template("download.html", meta=meta, apps=apps,
                            ld=[breadcrumb_ld([("Home", "/"), ("Download", "/download")]), android_app_ld()])
 
 
-APK_NAME = "SurMusic.apk"
-APK_DIR = os.path.join(os.path.dirname(__file__), "static", "downloads")
-
-
-def apk_file():
-    """The Android app file shipped with the website (app/static/downloads/SurMusic.apk), or None."""
-    return os.path.isfile(os.path.join(APK_DIR, APK_NAME))
+PLAY_URL = "https://play.google.com/store/apps/details?id=com.mousainternational.surmusic"
 
 
 @bp.route("/download/<any(android, chrome):platform>")
 def download_file(platform):
-    if platform == "android" and apk_file():
-        # The app itself is not secret: it only works after signing in with a paid account (one phone per account).
+    if platform == "android":                       # the app is published on Google Play
         u = current_user()
-        analytics.record("download", u["id"] if u else None, detail="android (apk)")
-        return send_from_directory(APK_DIR, APK_NAME, as_attachment=True, download_name=APK_NAME,
-                                   mimetype="application/vnd.android.package-archive", max_age=300)
+        analytics.record("download", u["id"] if u else None, detail="android (Google Play)")
+        return redirect(PLAY_URL, code=302)
     app_row = get_db().one("SELECT * FROM apps WHERE platform = ?", (platform,))
     if not app_row:
         abort(404)
@@ -1872,10 +1864,9 @@ def download_file(platform):
 
 @bp.route("/donate")
 def donate():
-    methods = {m: donation_method(m) for m in ("jazzcash", "nayapay", "wise")}
     meta = build_meta("Support Sur Music — Keep Free Radio Free", "Support Sur Music and Mousa International "
-                      "Software House with JazzCash, NayaPay or an international transfer.", page="donate")
-    return render_template("donate.html", meta=meta, methods=methods,
+                      "Software House: get the app on Google Play, rate it and share it with friends.", page="donate")
+    return render_template("donate.html", meta=meta, play_url=PLAY_URL,
                            ld=[page_ld("WebPage", "Support Sur Music", meta["description"])])
 
 

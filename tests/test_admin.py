@@ -59,11 +59,13 @@ def test_sponsored_station(client, app):
     assert "City FM 89" not in app.test_client().get("/hollywood").get_data(as_text=True)
 
 
-def test_app_downloads(client, app, tmp_path, monkeypatch):
-    from app import public
-    monkeypatch.setattr(public, "APK_DIR", str(tmp_path))        # no shipped APK in this test: only the uploaded-file rules
+def test_app_downloads(client, app):
     anon = app.test_client()
-    assert b"Coming soon" in anon.get("/download").data
+    page = anon.get("/download").get_data(as_text=True)
+    assert "Get it on Google Play" in page and "transaction ID" not in page and "(APK)</a>" not in page
+    assert anon.get("/download/android").headers["Location"] == (
+        "https://play.google.com/store/apps/details?id=com.mousainternational.surmusic")
+    assert "Get it on Google Play" in anon.get("/").get_data(as_text=True)
     login(client)
     r = post(client, "/admin/apps", {"platform": "android", "version": "1.0.0",
                                      "file": (io.BytesIO(b"not an apk"), "SurMusic.apk")},
@@ -73,24 +75,13 @@ def test_app_downloads(client, app, tmp_path, monkeypatch):
                                      "file": (io.BytesIO(apk_bytes()), "evil.exe")},
              page="/admin/apps", content_type="multipart/form-data", follow_redirects=True)
     assert b"upload a .apk file" in r.data
-    post(client, "/admin/apps", {"platform": "android", "version": "1.0.0",
-                                 "file": (io.BytesIO(apk_bytes()), "SurMusic-1.0.0.apk")},
-         page="/admin/apps", content_type="multipart/form-data")
-    page = anon.get("/download").get_data(as_text=True)
-    assert "transaction ID" not in page and "Download the Android app" not in page
-    assert anon.get("/download/android").status_code == 404              # the file is never given away
-    post(client, "/admin/apps", {"platform": "android",
-                                 "external_url": "https://play.google.com/store/apps/details?id=com.mousainternational.surmusic"},
-         page="/admin/apps")
-    assert "Get the Android app" in anon.get("/download").get_data(as_text=True)
-    assert anon.get("/download/android").headers["Location"].startswith("https://play.google.com/")
     post(client, "/admin/apps", {"platform": "chrome", "external_url": "https://chromewebstore.google.com/detail/x"},
          page="/admin/apps")
     r = anon.get("/download/chrome")
     assert r.status_code == 302 and r.headers["Location"].startswith("https://chromewebstore.google.com/")
 
 
-def test_donations_hidden_until_verified(client, app):
+def test_donation_methods_are_not_on_the_public_page(client, app):
     assert "03217913507" not in app.test_client().get("/donate").get_data(as_text=True)
     login(client)
     post(client, "/admin/donations", {"method": "jazzcash", "jazzcash_holder": "Owner Name",
@@ -98,7 +89,7 @@ def test_donations_hidden_until_verified(client, app):
                                       "jazzcash_verified": "1", "qr": (io.BytesIO(png_bytes((400, 400))), "qr.png")},
          page="/admin/donations", content_type="multipart/form-data")
     html = app.test_client().get("/donate").get_data(as_text=True)
-    assert "Owner Name" in html and "03217913507" in html and "JazzCash QR code" in html
+    assert "03217913507" not in html and "JazzCash" not in html and "NayaPay" not in html and "Wise" not in html.split("<main")[-1].split("</main>")[0]
 
 
 def test_contact_email_validation(client):
@@ -147,7 +138,7 @@ def test_free_hosting_images_survive_and_uploads_become_links(client, app):
                                       "nayapay_number": "03217913507", "nayapay_enabled": "1",
                                       "nayapay_verified": "1", "qr": (io.BytesIO(png_bytes((300, 300))), "qr.png")},
          page="/admin/donations", content_type="multipart/form-data")
-    html = app.test_client().get("/donate").get_data(as_text=True)
+    html = client.get("/admin/donations").get_data(as_text=True)
     name = re.search(r"/media/([0-9a-f]{32}\.\w+)", html).group(1)
     os.remove(os.path.join(app.config["STORAGE_DIR"], "media", name))   # disk wiped by a restart
     r = app.test_client().get("/media/" + name)
@@ -198,19 +189,6 @@ def test_station_owner_removal_request_page(client):
     html = client.get("/contact?topic=removal&station=Radio%20X").get_data(as_text=True)
     assert "Station owners: removal request" in html and 'value="Station removal request: Radio X"' in html
     assert "Station owners: remove a station" in client.get("/").get_data(as_text=True)
-
-
-def test_apk_button_appears_when_the_file_is_shipped(app, tmp_path, monkeypatch):
-    from app import public
-    apk = tmp_path / "SurMusic.apk"
-    apk.write_bytes(apk_bytes())
-    monkeypatch.setattr(public, "APK_DIR", str(tmp_path))
-    anon = app.test_client()
-    page = anon.get("/download").get_data(as_text=True)
-    assert "Download the Android app (APK)" in page and "Create a free account" in page
-    r = anon.get("/download/android")
-    assert r.status_code == 200 and r.mimetype == "application/vnd.android.package-archive"
-    assert "attachment" in r.headers["Content-Disposition"] and r.data == apk_bytes()
 
 
 def test_admin_can_make_a_one_time_password_reset_link(client, app):
