@@ -1,13 +1,11 @@
-"""Paid Sur Music app, sold directly: a free trial, then one payment for one year, one account, one phone.
+"""Sur Music app accounts: free trial, subscription state and the one-phone rule.
 
-How it works
-* A new account on a new phone gets a free trial (Admin sets the days, default 7). The trial is counted here on the
-  server and tied to the phone, so reinstalling the app or opening another account on the same phone does not restart it.
-* After the trial the person pays once for a whole year (no monthly payments) by JazzCash / NayaPay / Wise to the verified
-  details set in Admin -> Donations, then sends the transaction ID on /app/subscribe.
-* The owner checks the payment in the real payment app and presses Approve (Admin -> App subscriptions).
+Pro is sold only through Google Play, inside the app. This website takes no payments.
+* A new account on a new phone gets a free trial (Admin sets the days). The trial is counted here on the server and tied
+  to the phone, so reinstalling the app or opening another account on the same phone does not restart it.
+* Earlier subscriptions stay valid until they end; the owner can still approve, grant or revoke them in Admin.
 * The app asks /api/app/status with the sign-in cookie: active subscription + the phone it is bound to.
-  A second phone is refused (it may take over after 7 idle days), so sharing the APK does nothing.
+  A second phone is refused (it may take over after 7 idle days).
 Nothing here stores a card, PIN, password or OTP. Only hashes of phone IDs are kept.
 """
 import hashlib
@@ -20,7 +18,7 @@ from flask import Blueprint, abort, flash, jsonify, redirect, render_template, r
 from .db import get_db, utcnow
 from .security import admin_required, audit, current_user, login_required, rate_limited
 from .seo import build_meta
-from .settings import donation_method, get_settings, save_settings
+from .settings import get_settings, save_settings
 from .util import valid_email
 
 bp = Blueprint("subs", __name__)
@@ -29,7 +27,6 @@ PRICE_TEXT = "$5 per year"
 PERIOD_DAYS = 365                  # one payment = one year of the app (not monthly)
 MAX_TRIAL_DAYS = 60
 IDLE_DAYS = 7                      # a second phone may take over after this many silent days
-METHODS = (("jazzcash", "JazzCash"), ("nayapay", "NayaPay"), ("wise", "Wise (international)"))
 
 
 def _now():
@@ -236,38 +233,17 @@ def _trial_until(db, uid):
     return _iso(end) if end > _now() else ""
 
 
-@bp.route("/app/subscribe", methods=["GET", "POST"])
+@bp.route("/app/subscribe")
 @login_required
 def subscribe():
+    """Pro is sold only through Google Play, inside the app. This page shows what the account already has."""
     db, user = get_db(), current_user()
-    methods = [(k, label, donation_method(k)) for k, label in METHODS if donation_method(k)]
-    errors = {}
-    if request.method == "POST":
-        method = request.form.get("method", "")
-        ref = " ".join((request.form.get("reference") or "").split())[:80]
-        note = " ".join((request.form.get("note") or "").split())[:200]
-        if method not in {k for k, _, _ in methods}:
-            errors["method"] = "Please choose how you paid."
-        if len(ref) < 4:
-            errors["reference"] = "Enter the transaction ID from your payment receipt (at least 4 characters)."
-        pending = db.one("SELECT COUNT(*) AS n FROM app_subscriptions WHERE user_id = ? AND status = 'pending'",
-                         (user["id"],))["n"]
-        if pending >= 3:
-            errors["reference"] = "You already have requests waiting. Please wait for them to be checked."
-        if not errors and rate_limited("subreq", 10, 3600):
-            errors["reference"] = "Too many requests. Please try again later."
-        if not errors:
-            db.insert("app_subscriptions", {"user_id": user["id"], "status": "pending", "method": method,
-                                            "reference": ref, "note": note, "created_at": utcnow()})
-            db.commit()
-            flash("Thank you. We will check your payment and switch the app on for your account.", "ok")
-            return redirect(url_for("subs.subscribe"))
     mine = db.all("SELECT id, status, method, reference, created_at, expires_at FROM app_subscriptions "
                   "WHERE user_id = ? ORDER BY id DESC LIMIT 10", (user["id"],))
-    meta = build_meta("Sur Music app subscription", "Subscribe to the Sur Music Android app.", noindex=True)
-    return render_template("app_subscribe.html", meta=meta, methods=methods, errors=errors, mine=mine,
-                           price=PRICE_TEXT, until=active_until(db, user["id"]), ld=[], trial_until=_trial_until(db, user["id"]),
-                           form=request.form if request.method == "POST" else {})
+    meta = build_meta("Sur Music app subscription", "Sur Music Pro is bought inside the Android app with Google Play.",
+                      noindex=True)
+    return render_template("app_subscribe.html", meta=meta, mine=mine, until=active_until(db, user["id"]), ld=[],
+                           trial_until=_trial_until(db, user["id"]))
 
 
 # ---------------------------------------------------------------- admin

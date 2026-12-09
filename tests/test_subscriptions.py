@@ -126,7 +126,8 @@ def test_subscribe_page_needs_login_and_is_private(client, app):
     assert r.status_code == 302 and "/login" in r.headers["Location"]
     buyer = paying_user(app)
     html = buyer.web.get("/app/subscribe").get_data(as_text=True)
-    assert "$5 per year" in html and "noindex" in html
+    assert "Google Play" in html and "noindex" in html
+    assert "JazzCash" not in html and "NayaPay" not in html and "Transaction ID" not in html and "I have paid" not in html
     assert "/app/subscribe" not in client.get("/sitemap.xml").get_data(as_text=True)
 
 
