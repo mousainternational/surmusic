@@ -6,6 +6,64 @@
 {% import "_offers.html" as partner with context %}
 {% block body_class %}page-home{% endblock %}
 {% block content %}
+<section class="gb-wrap"><div class="wrap">
+  <div class="gbanner" id="gbanner">
+    <div class="gb-text">
+      <h2 class="gb-h"><span data-h="night" hidden>Late night vibes 🌙</span><span data-h="morning" hidden>Good morning ☀️</span><span data-h="afternoon" hidden>Good afternoon 🌤️</span><span data-h="evening" hidden>Good evening 🌆</span><span data-h="late" hidden>Good night 🌙</span></h2>
+      <p class="gb-p"><span data-h="night" hidden>Soft sounds for the quiet hours</span><span data-h="morning" hidden>Start the day with your favourite radio</span><span data-h="afternoon" hidden>Music, news and podcasts from the world</span><span data-h="evening" hidden>Unwind with live radio from every country</span><span data-h="late" hidden>Calm sounds to end the day</span></p>
+    </div>
+    <svg class="gb-disc" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#14101f"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2b2442" stroke-width="1.5"/><circle cx="50" cy="50" r="33" fill="none" stroke="#2b2442" stroke-width="1.5"/><circle cx="50" cy="50" r="26" fill="none" stroke="#2b2442" stroke-width="1.5"/><circle cx="50" cy="50" r="15" fill="#ff4f8b"/><circle cx="50" cy="50" r="4" fill="#14101f"/><path d="M50 2a48 48 0 0 1 34 14" stroke="rgba(255,255,255,.3)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <div class="gb-notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span><span>♬</span><span>♫</span><span>♪</span><span>♬</span><span>♪</span></div>
+    <div class="gb-bars" aria-hidden="true">{% for i in range(64) %}<i></i>{% endfor %}</div>
+  </div>
+</div></section>
+<script nonce="{{ csp_nonce() }}">(function(){var h=new Date().getHours(),k=h<5?"night":h<12?"morning":h<17?"afternoon":h<21?"evening":"late";document.querySelectorAll("#gbanner [data-h=" + k + "]").forEach(function(e){e.hidden=false;});})();</script>
+<section class="section neon-sec" aria-label="Discover">
+  <div class="wrap">
+    <h2 class="neon-h">Discover all your favourite radio stations</h2>
+    <div class="neon-row">
+      <a class="neon neon-1" href="/radio-stations"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="42" r="30"/><ellipse cx="60" cy="42" rx="12" ry="30"/><path d="M30 42h60M35 28h50M35 56h50"/></svg></span><b>All stations</b></a>
+      <a class="neon neon-2" href="/podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="42" rx="12"/><path d="M36 42a24 24 0 0 0 48 0M60 66v14M46 80h28"/></svg></span><b>Podcasts</b></a>
+      <a class="neon neon-3" href="/markets"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 72V40M44 72V24M68 72V48M92 72V14"/><path d="M14 76h92"/></svg></span><b>Markets</b></a>
+      <a class="neon neon-4" href="/trending"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 70l24-26 18 14 38-40"/><path d="M80 18h20v20"/></svg></span><b>Trending now</b></a>
+      <a class="neon neon-5" href="/near-me"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 80S32 54 32 34a28 28 0 0 1 56 0c0 20-28 46-28 46z"/><circle cx="60" cy="34" r="10"/></svg></span><b>Near me</b></a>
+      <a class="neon neon-6" href="/my-music"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 66V22l44-10v44"/><circle cx="34" cy="66" r="10"/><circle cx="78" cy="56" r="10"/></svg></span><b>My music</b></a>
+    </div>
+  </div>
+</section>
+<section class="section moods-sec" aria-label="Moods">
+  <div class="wrap">
+    <div class="moods">
+      <button class="mood mood-rel mood-c1" type="button" id="rel-tab" aria-expanded="false" aria-controls="rel-row"><span aria-hidden="true">🕌</span><b>Religious</b></button>
+      <a class="mood mood-c2" href="/genre/lofi"><span aria-hidden="true">😌</span><b>Chill</b></a>
+      <a class="mood mood-c3" href="/genre/dance"><span aria-hidden="true">🎉</span><b>Party</b></a>
+      <a class="mood mood-c4" href="/genre/old-songs"><span aria-hidden="true">📻</span><b>Old songs</b></a>
+      <a class="mood mood-c5" href="/genre/ghazal"><span aria-hidden="true">❤️</span><b>Ghazal</b></a>
+      <a class="mood mood-c6" href="/genre/jazz"><span aria-hidden="true">🎷</span><b>Jazz</b></a>
+      <a class="mood mood-c7" href="/genre/pop"><span aria-hidden="true">🎤</span><b>Pop hits</b></a>
+      <button class="mood mood-rand mood-c8" type="button" id="surprise"><span aria-hidden="true">🎲</span><b>Surprise me</b></button>
+    </div>
+    <div class="rel-row" id="rel-row" hidden>
+      <a href="/genre/religious" data-rel>All religious</a><a href="/genre/islamic" data-rel>Islamic</a><a href="/genre/christian" data-rel>Christian</a><a href="/genre/bhajan" data-rel>Bhajan</a><a href="/genre/gurbani" data-rel>Gurbani</a><a href="/genre/jewish" data-rel>Jewish &amp; Hebrew</a>
+    </div>
+    <div class="rel-list" id="rel-list" hidden aria-live="polite"></div>
+  </div>
+</section>
+<script nonce="{{ csp_nonce() }}">(function(){
+  var t=document.getElementById("rel-tab"),r=document.getElementById("rel-row"),box=document.getElementById("rel-list");if(!t||!r||!box)return;
+  function load(a){
+    r.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a);});
+    fetch(a.getAttribute("href"),{credentials:"same-origin"}).then(function(x){return x.text();}).then(function(h){
+      var d=new DOMParser().parseFromString(h,"text/html"),ul=d.querySelector("main ul.stations");
+      if(!ul){location.href=a.getAttribute("href");return;}
+      box.textContent="";var more=document.createElement("p");more.className="rel-more";var l=document.createElement("a");l.href=a.getAttribute("href");l.textContent=a.textContent+" →";more.appendChild(l);
+      box.appendChild(ul);box.appendChild(more);box.hidden=false;
+    }).catch(function(){location.href=a.getAttribute("href");});
+  }
+  t.addEventListener("click",function(){var o=r.hidden;r.hidden=!o;t.setAttribute("aria-expanded",o?"true":"false");if(o){if(!box.childNodes.length)load(r.querySelector("a"));else box.hidden=false;}else box.hidden=true;});
+  r.addEventListener("click",function(e){var a=e.target.closest("a[data-rel]");if(a){e.preventDefault();load(a);}});
+})();</script>
+<script nonce="{{ csp_nonce() }}">(function(){var b=document.getElementById("surprise");if(!b)return;b.addEventListener("click",function(){var a=document.querySelectorAll("#top-stations .logo-row a, .stations li.st a");if(!a.length)return;var h=a[Math.floor(Math.random()*a.length)].getAttribute("href");if(h){if(window.SurNav)window.SurNav(h);else location.href=h;}});})();</script>
 <section class="hero hero2">
   <div class="wrap hero2-grid">
     <div class="hero2-copy">
@@ -32,10 +90,12 @@
       <p class="small"><a href="{{ url_for('public.category', cat='bollywood') }}">All Bollywood stations →</a></p>
     </div>
       {{ ui.flag_box() }}
+      <div class="hero-ad">{{ ads.ad('side') }}</div>
     </div>
     <div class="hero2-strip">{{ ui.find_bar() }}</div>
   </div>
 </section>
+
 
 {{ ads.ad('top') }}
 

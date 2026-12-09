@@ -84,9 +84,14 @@
         </div>
       </details>
       <span class="hd-sep" aria-hidden="true"></span>
+      <div class="side-cats" aria-label="Categories">
+        <p class="side-cats-h">Categories</p>
+        {%- for label, target in find_filters()[2] if label not in ('Accessibility', 'Religious') %}<a class="side-cat{{ ' on' if here == target }}" href="{{ target }}">{{ label }}</a>{% endfor %}
+      </div>
+      <span class="hd-sep side-cats-sep" aria-hidden="true"></span>
       <a class="hd-pill hd-fav hue-amber mb-dup" href="{{ url_for('public.favorites') }}" {% if here == '/favorites' %}aria-current="page"{% endif %}>★ Favourites</a>
       <a class="hd-pill hue-violet" href="/blog" {% if here.startswith('/blog') %}aria-current="page"{% endif %}>Guides</a>
-      <a class="hd-pill hue-teal" href="{{ url_for('public.download_page') }}" {% if here == '/download' %}aria-current="page"{% endif %}>Get app</a>
+      <a class="hd-pill hue-teal side-hide" href="{{ url_for('public.download_page') }}" {% if here == '/download' %}aria-current="page"{% endif %}>Get app</a>
       <a class="hd-pill hue-green" href="{{ url_for('public.contact') }}" {% if here == '/contact' %}aria-current="page"{% endif %}>Support</a>
       {%- if user %}
       <details class="hd-dd hd-acct hue-blue mb-dup">
@@ -241,6 +246,7 @@
       <div class="pl-text">
         <div id="pl-name" class="pl-name">Pick a station to start listening</div>
         <div id="pl-status" class="pl-status" aria-live="polite"></div>
+        <div class="pl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </div>
     <div class="pl-ctrl">
