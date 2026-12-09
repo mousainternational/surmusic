@@ -944,7 +944,6 @@ def home():
     stations, error = _stations_for("bollywood")
     meta = build_meta(page="home", canonical_path="/")
     return render_template("home.html", meta=meta, stations=protect(stations[:60]), error=error, cat="bollywood",
-                           quran=protect(without_blocked(radio.quran_translations())),
                            popular=_popular(), home_faq=islam_data.HOME_FAQ, market_sections=markets.view(),
                            guides=blog_data.posts_sorted()[:3],
                            pod_cats=sorted(((k, v[0]) for k, v in podcasts.CATEGORIES.items() if not k.startswith("top-")), key=lambda x: x[1].lower()),

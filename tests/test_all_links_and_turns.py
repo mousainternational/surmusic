@@ -8,9 +8,11 @@ def _home_all_links(html):
 
 def test_all_link_of_every_podcast_row_opens_that_row_not_the_list_of_categories(client):
     links = _home_all_links(client.get("/").get_data(as_text=True))
-    assert set(links) == {"top-world", "near", "faith", "technology", "ai", "business"}
+    assert set(links) == {"top-world", "faith", "technology", "ai", "business"}          # the second row is Quran translation (no heading)
     assert "/podcasts" not in links.values()                                    # "/podcasts" is the page with all categories
-    assert links["near"] == "/podcasts/c/top-world" and links["faith"] == "/podcasts/c/faiths"
+    assert links["faith"] == "/podcasts/c/faiths"
+    home = client.get("/").get_data(as_text=True)
+    assert 'data-slug="near"' not in home and 'data-slug="quran-translation"' in home and 'href="/quran-translations"' in home
     for slug, href in links.items():
         assert href.startswith("/podcasts/c/")
         assert client.get(href).status_code == 200

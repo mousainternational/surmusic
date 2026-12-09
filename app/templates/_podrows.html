@@ -2,12 +2,22 @@
 <section class="section pr-rows" aria-label="Podcasts">
   <div class="wrap">
     <p class="pr-cats"><label for="pr-cat-sel">All podcast categories: </label><select id="pr-cat-sel" aria-label="Choose a podcast category"><option value="">Choose a category…</option>{% for slug, title in pod_cats or [] %}<option value="{{ slug }}">{{ title }}</option>{% endfor %}</select></p>
-    {%- for slug, title in [("top-world", "Top podcasts in the world"), ("near", "Top podcasts in your country"), ("faith", "Religious podcasts"), ("technology", "Technology"), ("ai", "Artificial intelligence"), ("business", "Business")] %}
+    {%- for slug, title in [("top-world", "Top podcasts in the world"), ("quran-translation", ""), ("faith", "Religious podcasts"), ("technology", "Technology"), ("ai", "Artificial intelligence"), ("business", "Business")] %}
+    {%- if slug == 'quran-translation' %}
+    {#- Quran translation: podcasts, plus a card for the live channels; no heading (owner's wish) #}
+    <div class="pr-row quran-row" data-slug="quran-translation">
+      <div class="pr-scroll" role="list" aria-label="Quran translation channels and podcasts">
+        <a class="pr-card" role="listitem" href="/quran-translations"><span class="pr-pic quran-live" aria-hidden="true">▶</span><span class="pr-name">Quran translation — live channels</span></a>
+      </div>
+      <p class="quran-more"><a href="/podcasts/c/quran-translation" aria-label="All Quran translation podcasts">All →</a></p>
+    </div>
+    {%- else %}
     <div class="pr-row" data-slug="{{ slug }}" hidden>
-      <div class="section-head"><h2 class="h3">{{ title }}</h2><a href="{{ '/podcasts/c/top-world' if slug == 'near' else '/podcasts/c/faiths' if slug == 'faith' else '/podcasts/c/' ~ slug }}">All →</a></div>
+      <div class="section-head"><h2 class="h3">{{ title }}</h2><a href="{{ '/podcasts/c/faiths' if slug == 'faith' else '/podcasts/c/' ~ slug }}">All →</a></div>
       {%- if slug == 'faith' %}<p class="pr-faith"><label for="pr-faith-sel">Show: </label><select id="pr-faith-sel"></select></p>{% endif %}
       <div class="pr-scroll" role="list"></div>
     </div>
+    {%- endif %}
     {%- endfor %}
   </div>
 </section>
