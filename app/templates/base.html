@@ -63,6 +63,8 @@
       <img src="{{ url_for('static', filename='img/surmusic-logo.svg') }}" alt="" width="38" height="38">
       <span class="brand-text"><strong>{{ S.site_name }}</strong><small>by {{ S.owner_brand }}</small></span>
     </a>
+    {%- from "_macros.html" import play_badge %}
+    <span class="hd-play">{{ play_badge(url_for('public.download_file', platform='android')) }}</span>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span><span></span></button>
     <nav id="menu" class="menu" aria-label="Main">
       {%- set here = request.path %}
@@ -219,7 +221,7 @@
   {%- import "_ad.html" as ads with context %}
   {%- if ad_slot_id('footer') %}<div class="wrap">{{ ads.ad('footer') }}</div>{% endif %}
   <div class="wrap footer-bottom">
-    <span>© {{ now_year }} {{ S.owner_name }}. All rights reserved. All music belongs to its owners.</span>
+    <span>© {{ now_year }} {{ S.owner_name }}. All rights reserved. All music belongs to its owners. Google Play and the Google Play logo are trademarks of Google LLC.</span>
     {%- if geoip_on %}<a class="credit" href="https://db-ip.com" rel="noopener">IP Geolocation by DB-IP</a>{% endif %}
   </div>
 </footer>

@@ -1647,3 +1647,14 @@ p.small > a, p.tiny > a, .section-head a { display: inline-block; min-height: 24
 .btn-primary, .btn-accent { box-shadow: 0 8px 18px -8px rgba(255, 110, 40, .75), inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .14); transition: transform .16s ease, filter .16s ease; }
 .btn-primary:hover, .btn-accent:hover { filter: brightness(1.07); transform: translateY(-2px); }
 .btn-primary:active, .btn-accent:active { transform: scale(.97); }
+
+/* Google Play badge: shown exactly as Google supplies it (its own image already has clear space around it) */
+.play-badge { display: inline-block; max-width: 100%; margin: 0 0 0 -12px; }
+.play-badge img { display: block; width: 220px; max-width: 100%; height: auto; }
+
+/* the same badge in the header, visible on phone and computer without opening the menu */
+.hd-play { flex: none; margin-left: auto; line-height: 0; }
+.hd-play .play-badge { margin: 0; }
+.hd-play .play-badge img { width: clamp(104px, 31vw, 132px); font-size: .7rem; line-height: 1.2; color: var(--text); }
+.hd-play + .nav-toggle { margin-left: 4px; }
+@media (min-width: 1200px) { .hd-play { margin-left: 0; } .hd-play ~ .menu { margin-left: 10px; } .hd-play .play-badge img { width: 118px; } }

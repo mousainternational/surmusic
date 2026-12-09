@@ -17,7 +17,7 @@
 
   <div class="card">
     <p>Install Sur Music, open it and choose Pro. Google Play shows the price before you pay.</p>
-    <p><a class="btn btn-primary" href="{{ url_for('public.download_file', platform='android') }}" rel="nofollow noopener" data-no-pjax>▶ Get it on Google Play</a></p>
+    <p>{{ ui.play_badge(url_for('public.download_file', platform='android')) }}</p>
   </div>
 
   {% if mine %}

@@ -20,7 +20,7 @@
       <p>{{ desc }}</p>
       <p class="price-line"><strong>{{ howto }}</strong></p>
       {% if key == 'android' %}
-        <a class="btn btn-primary btn-block" href="{{ url_for('public.download_file', platform='android') }}" rel="nofollow noopener" data-no-pjax>▶ Get it on Google Play</a>
+        {{ ui.play_badge(url_for('public.download_file', platform='android')) }}
         <ol class="small app-steps">
           <li>Press the button above, then press <strong>Install</strong> on Google Play.</li>
           <li>Open the app and listen right away. The free version shows small ad banners (top and bottom) and has 3 themes.</li>
