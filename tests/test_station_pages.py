@@ -370,9 +370,9 @@ def test_team_note_replaces_flag_grid(client):
     import re
     html = client.get("/genre/qawwali").get_data(as_text=True)
     href = re.findall(r'data-href="(/station/[^"]+)"', html)[0]
-    assert html.count("notice-card") == 2 and 'class="flag-tile"' not in html and 'href="/reviews"' in html
+    assert html.count("notice-card") == 1 and 'class="flag-tile"' not in html and 'href="/reviews"' in html
     station = client.get(href).get_data(as_text=True)
-    assert station.count("notice-card") == 2 and 'class="flag-tile"' not in station
+    assert station.count("notice-card") == 1 and 'class="flag-tile"' not in station
     assert client.get("/menu/flags").get_data(as_text=True).count('class="flag-tile"') > 100
 
 

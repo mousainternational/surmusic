@@ -81,15 +81,14 @@ def test_app_downloads(client, app):
     assert r.status_code == 302 and r.headers["Location"].startswith("https://chromewebstore.google.com/")
 
 
-def test_donation_methods_are_not_on_the_public_page(client, app):
-    assert "03217913507" not in app.test_client().get("/donate").get_data(as_text=True)
+def test_only_bank_support_is_offered(client, app):
+    """JazzCash, NayaPay and Wise are gone; only the bank account (QR in the side panel) is set up from Admin."""
     login(client)
-    post(client, "/admin/donations", {"method": "jazzcash", "jazzcash_holder": "Owner Name",
-                                      "jazzcash_number": "03217913507", "jazzcash_enabled": "1",
-                                      "jazzcash_verified": "1", "qr": (io.BytesIO(png_bytes((400, 400))), "qr.png")},
-         page="/admin/donations", content_type="multipart/form-data")
-    html = app.test_client().get("/donate").get_data(as_text=True)
-    assert "03217913507" not in html and "JazzCash" not in html and "NayaPay" not in html and "Wise" not in html.split("<main")[-1].split("</main>")[0]
+    page = client.get("/admin/donations").get_data(as_text=True)
+    assert 'id="bank"' in page and "JazzCash" not in page and "NayaPay" not in page and "Wise" not in page
+    r = client.post("/admin/donations", data={"method": "jazzcash", "_csrf": "x"})
+    assert r.status_code in (400, 403)
+    assert "JazzCash" not in app.test_client().get("/donate").get_data(as_text=True)
 
 
 def test_contact_email_validation(client):
@@ -134,9 +133,9 @@ def test_upload_never_trusts_filename(client, app):
 def test_free_hosting_images_survive_and_uploads_become_links(client, app):
     """Render free has no permanent disk: QR images come back from the database; app files must be links."""
     login(client)
-    post(client, "/admin/donations", {"method": "nayapay", "nayapay_holder": "Owner Name",
-                                      "nayapay_number": "03217913507", "nayapay_enabled": "1",
-                                      "nayapay_verified": "1", "qr": (io.BytesIO(png_bytes((300, 300))), "qr.png")},
+    post(client, "/admin/donations", {"method": "bank", "bank_holder": "Owner Name",
+                                      "bank_details": "PK00TEST0000000000000000", "bank_enabled": "1",
+                                      "bank_verified": "1", "qr": (io.BytesIO(png_bytes((300, 300))), "qr.png")},
          page="/admin/donations", content_type="multipart/form-data")
     html = client.get("/admin/donations").get_data(as_text=True)
     name = re.search(r"/media/([0-9a-f]{32}\.\w+)", html).group(1)

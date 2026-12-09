@@ -1581,7 +1581,7 @@ def stations_az(letter):
 @bp.route("/radio-stations")
 def all_topics():
     """One page that links to every type, continent and country — helps visitors and Google find them all."""
-    meta = build_meta("All Radio Stations — World Radio by Country, Naat, Quran, News & Music",
+    meta = build_meta("Live Radio Stations from Every Country",
                       "Live radio from every continent: Europe, America, Africa, Asia, the Middle East and Oceania, "
                       "plus Naat, Quran, qawwali, news, pop, rock, jazz and more — free in your browser.",
                       page="radio-stations")
@@ -1818,7 +1818,7 @@ def _offers_for(place, limit=3):
 def deals():
     items = affiliate_offers(True) if get_settings().get("affiliate_enabled") == "1" else []
     meta = build_meta("Deals & recommendations — headphones, speakers and more",
-                      "Hand-picked headphones, speakers and gadgets for better listening. Affiliate links.", page="deals")
+                      "Hand-picked headphones, speakers and gadgets for better listening to live radio, Quran, music and podcasts. Sponsored links.", page="deals")
     return render_template("deals.html", meta=meta, items=items,
                            ld=[page_ld("CollectionPage", "Deals & recommendations", meta["description"]),
                                breadcrumb_ld([("Home", "/"), ("Deals", "/deals")])])
@@ -1923,7 +1923,9 @@ def for_stations():
 
 @bp.route("/about")
 def about():
-    meta = build_meta("About Sur Music — Free Online Radio by MISH", get_settings()["about_md"], page="about")
+    meta = build_meta("About Sur Music — Free Online Radio by MISH",
+                      "Sur Music is a free website and Android app for live radio, Quran, Naat, news and podcasts from over 200 countries, made by Mousa International Software House.",
+                      page="about")
     return render_template("about.html", meta=meta, ld=[organization_ld()])
 
 

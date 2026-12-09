@@ -29,9 +29,9 @@
     {% if trending %}{{ tr.strip(trending, 'Trending now: live commentary and news') }}
     {% elif stations %}<div class="card now-card"><h2 class="h3">Top stations right now</h2>{{ ui.station_list(stations[:4], cat) }}</div>{% endif %}
   </div>
-  {{ ui.flag_box('flag-top') }}
   <div class="hero2-strip">{{ ui.find_bar() }}{% if rel_chips %}<div class="rel-under rel-desktop">{{ rel_chips }}</div>{% endif %}</div>
   </div>
+  <div class="page-note">{{ ui.flag_box('notice-wide') }}</div>
   {{ ads.ad('top') }}
   <div class="with-side">
     <div>
@@ -89,7 +89,6 @@
       </section>{% endif %}
     </div>
     <aside class="side">
-      {{ ui.flag_box('flag-aside', lazy=True) }}
       {{ ads.ad('side') }}
       {{ partner.offers('lists') }}
       <div class="card">

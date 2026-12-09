@@ -2015,3 +2015,42 @@ html { scroll-padding-top: 16px; }
   .site-header .menu .side-more .side-cat:not(summary) { padding-left: 21px; }
   .site-header .menu .side-more > summary::after { color: var(--muted); }
 }
+
+/* famous voices: endless belt – no snapping while it runs */
+.vc-track.vc-run { scroll-snap-type: none; scroll-behavior: auto; }
+.vc-track.vc-run .vc-card { scroll-snap-align: none; }
+
+/* List and station pages: title | top stations on one row, then the famous-voices / team note as one wide card (same as home) */
+.page-note { margin: 14px 0 6px; }
+.page-note .notice-card { margin: 0; }
+@media (min-width: 1000px) {
+  .page-top { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .page-top-mid { contain: none; overflow: visible; display: block; align-self: start; min-height: 0; }
+  .page-top-mid > .card { overflow: visible; }
+  .page-note .notice-wide.notice-card { display: block; padding: 22px 26px; }
+  .page-note .notice-wide .vc { padding: 0 0 18px; margin: 0 0 18px; border: 0; border-bottom: 1px solid #ecd9a4; }
+}
+
+/* An ad box (and its "Advertisement" label) takes no room until Google has really filled it */
+.ad:not(:has(ins.adsbygoogle[data-ad-status="filled"])) { display: none; }
+
+/* Sponsored items: long product names are cut after two lines, never one word per line or running out of the box */
+.offer-text strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; word-break: normal; line-height: 1.3; }
+.side .offer img, .side .offer-ph { width: 56px; height: 56px; }
+
+/* Footer: five tidy columns on a wide screen (brand + four lists), brand on its own row on a medium one, all lists top-aligned */
+.footer-grid { align-items: start; }
+@media (min-width: 900px) { .footer-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .footer-brand { grid-column: 1 / -1; } }
+@media (min-width: 1200px) { .footer-grid { grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr)); } .footer-brand { grid-column: auto; } }
+.site-footer nav h2 { margin: 0 0 8px; }
+.site-footer nav h2 ~ h2 { margin-top: 22px; }
+
+/* Station lists: every row is full – a last row with fewer boxes stretches them across instead of leaving a hole; boxes in one row are equally tall */
+.stations { --cols: 1; --gap: 8px; display: flex; flex-wrap: wrap; gap: var(--gap); align-items: stretch; }
+.stations > li { flex: 1 1 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); max-width: 100%; min-width: 0; }
+.stations > li.st-ad { flex: 0 0 100%; }
+.stations > li.st { display: flex; }
+.stations > li.st > * { min-width: 0; }
+@media (min-width: 760px) { .stations, .with-side .stations { --cols: 2; } }
+@media (min-width: 1180px) { .page-home .stations { --cols: 3; } }
+.stations.compact, .now-card .stations { --cols: 1; }

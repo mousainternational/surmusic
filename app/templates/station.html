@@ -31,10 +31,10 @@
   <div class="page-top-mid">
     {% if similar %}<div class="card now-card"><h2 class="h3">Top stations right now</h2>{{ ui.station_list(similar[:4], cat) }}</div>{% endif %}
   </div>
-  {{ ui.flag_box('flag-top', lazy=True) }}
   <div class="hero2-strip">{{ ui.find_bar() }}</div>
   </div>
 
+  <div class="page-note">{{ ui.flag_box('notice-wide') }}</div>
   {{ ads.ad('top') }}
   <div class="with-side">
     <div>
@@ -106,7 +106,6 @@
       {% endif %}
     </div>
     <aside class="side">
-      {{ ui.flag_box('flag-aside', lazy=True) }}
       {{ ads.ad('side') }}
       {{ partner.offers('station') }}
       <details class="more-types"><summary>All radio types</summary>{{ ui.genre_chips() }}</details>

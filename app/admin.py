@@ -397,12 +397,7 @@ def ads():
 # ---------------------------------------------------------------- donations
 
 DONATION_KEYS = {
-    "jazzcash": ["jazzcash_enabled", "jazzcash_verified", "jazzcash_holder", "jazzcash_number", "jazzcash_title",
-                 "jazzcash_instructions"],
-    "nayapay": ["nayapay_enabled", "nayapay_verified", "nayapay_holder", "nayapay_details", "nayapay_instructions"],
     "bank": ["bank_enabled", "bank_verified", "bank_holder", "bank_name", "bank_details", "bank_instructions"],
-    "wise": ["wise_enabled", "wise_verified", "wise_holder", "wise_link", "wise_details", "wise_currencies",
-             "wise_instructions", "wise_fee_note"],
     "general": ["donation_purpose_md", "refund_policy_md"],
 }
 
@@ -420,12 +415,8 @@ def donations():
                 values[key] = "1" if request.form.get(key) else "0"
                 continue
             val = (request.form.get(key) or "").strip()[:5000]
-            if key == "wise_link" and val and not valid_url(val, https_only=True):
-                errors.append("Wise payment link must be an https:// link.")
-            if key == "jazzcash_number" and val and not all(ch.isdigit() or ch in " +-" for ch in val):
-                errors.append("JazzCash number may contain only digits, spaces, + and -.")
             values[key] = val
-        if method in ("jazzcash", "nayapay", "bank"):
+        if method in ("bank",):
             if request.form.get("remove_qr"):
                 delete_media(get_settings().get(f"{method}_qr"))
                 values[f"{method}_qr"] = ""
@@ -445,7 +436,7 @@ def donations():
             audit("donation_update", method)
             flash("Donation settings saved.", "success")
         return redirect(url_for("admin.donations") + f"#{method}")
-    status = {m: donation_method(m) is not None for m in ("jazzcash", "nayapay", "bank", "wise")}
+    status = {m: donation_method(m) is not None for m in ("bank",)}
     return render_template("admin/donations.html", meta=META, status=status)
 
 

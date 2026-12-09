@@ -828,21 +828,39 @@ document.addEventListener("error", function (e) {
 })();
 
 
-/* Famous voices cards: slide to the next card every few seconds; stop while the pointer, finger or focus is on them */
+/* Famous voices cards: a smooth, endless belt (like a ticker). Pauses while the pointer, finger or focus is on it; the visitor can still swipe by hand */
 (function () {
   function start(box) {
-    var track = box.querySelector(".vc-track"), hold = false;
-    if (!track || track.children.length < 2) return;
-    function step() {
-      var c = track.children[0], w = c.getBoundingClientRect().width + 14;
-      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) track.scrollTo({ left: 0, behavior: "smooth" });
-      else track.scrollBy({ left: w, behavior: "smooth" });
+    var track = box.querySelector(".vc-track");
+    if (!track || track.children.length < 3) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+    var n = track.children.length, i, c;
+    for (i = 0; i < n; i++) {               /* second copy makes the belt endless */
+      c = track.children[i].cloneNode(true);
+      c.setAttribute("aria-hidden", "true"); c.setAttribute("tabindex", "-1");
+      track.appendChild(c);
     }
-    ["mouseenter", "focusin", "touchstart"].forEach(function (e) { box.addEventListener(e, function () { hold = true; }, { passive: true }); });
-    ["mouseleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { hold = false; }); });
-    box.addEventListener("touchend", function () { setTimeout(function () { hold = false; }, 4000); }, { passive: true });
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setInterval(function () { if (!hold && !document.hidden) step(); }, 3500);
+    track.classList.add("vc-run");
+    var pos = track.scrollLeft, hold = false, last = 0, resume = 0;
+    function pause() { hold = true; clearTimeout(resume); }
+    function later(ms) { clearTimeout(resume); resume = setTimeout(function () { hold = false; pos = track.scrollLeft; }, ms); }
+    ["mouseenter", "focusin", "touchstart", "pointerdown"].forEach(function (e) { box.addEventListener(e, pause, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (e) { box.addEventListener(e, function () { later(300); }); });
+    ["touchend", "touchcancel"].forEach(function (e) { box.addEventListener(e, function () { later(2500); }, { passive: true }); });
+    track.addEventListener("wheel", function () { pause(); later(2500); }, { passive: true });
+    function tick(t) {
+      if (!last) last = t;
+      var dt = Math.min(t - last, 60); last = t;
+      if (!hold && !document.hidden) {
+        var half = (track.scrollWidth + 14) / 2;
+        pos += dt * 0.04;                      /* about 40 px per second */
+        if (pos >= half) pos -= half;
+        track.scrollLeft = pos;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
   function go() { document.querySelectorAll("[data-vc]").forEach(function (b) { if (!b.getAttribute("data-on")) { b.setAttribute("data-on", "1"); start(b); } }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
