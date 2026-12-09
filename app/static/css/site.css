@@ -1662,3 +1662,9 @@ p.small > a, p.tiny > a, .section-head a { display: inline-block; min-height: 24
 /* Quran translation row among the podcast rows */
 .quran-live { display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: #fff; background: linear-gradient(145deg, #059669, #064e3b); }
 .quran-more { margin: 4px 0 0; text-align: right; font-weight: 700; }
+
+/* language picker in the header; right-to-left languages (Urdu, Arabic, Persian) mirror the page */
+.hd-lang .hd-panel { min-width: 190px; max-height: 70vh; overflow-y: auto; }
+.hd-lang li a[aria-current="true"] { font-weight: 800; color: var(--brand); }
+html[dir="rtl"] .hd-lang .hd-panel { right: auto; left: 0; }
+html[dir="rtl"] body { text-align: right; }

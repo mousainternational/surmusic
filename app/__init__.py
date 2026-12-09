@@ -112,6 +112,8 @@ def create_app(overrides=None):
     app.before_request(_to_main_address)
     app.before_request(_lowdb_touch)
     app.before_request(csrf_protect)
+    from . import i18n
+    i18n.init(app)
 
     @app.after_request
     def _headers(resp):
