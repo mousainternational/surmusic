@@ -356,12 +356,12 @@ def test_reviews_submit_approve_show(client, app):
 def test_home_filters_are_a_to_z_and_category_has_only_big_names(client):
     import re
     html = client.get("/").get_data(as_text=True)
-    assert "<select" not in html.split('class="cat-row"', 1)[1].split("</nav>", 1)[0]       # Country and Language are in the header menus
-    row = html.split('class="cat-row"', 1)[1].split("</nav>", 1)[0]
-    assert re.findall(r'class="cat-box[^"]*" href="([^"]+)"', row) == [
-        "/genre/religious", "/genre/music", "/genre/news", "/genre/business", "/genre/daily-life",
-        "/genre/kids", "/genre/cooking", "/genre/technology", "/genre/relax-sleep", "/accessibility"]
-    assert "<select" not in row                                    # six plain boxes; Religious types are shown on its own page
+    menu = html.split('<div class="side-cats" aria-label="Categories">', 1)[1].split("</div>", 1)[0]       # categories live in the side menu
+    assert "<select" not in menu                                  # Country and Language are in the menus
+    assert re.findall(r'class="side-cat[^"]*" href="([^"]+)"', menu) == [
+        "/genre/music", "/genre/business", "/genre/daily-life", "/genre/kids", "/genre/cooking", "/genre/technology", "/genre/relax-sleep"]
+    for card in ("/genre/news", "/podcasts", "/near-me", "/my-music", 'id="rel-tab"', 'id="surprise"'):      # Religious, News and the rest are cards on the home page
+        assert card in html, card
     rel = client.get("/genre/religious").get_data(as_text=True)
     assert 'class="chip' in rel and "/genre/islamic" in rel and "/genre/christian" in rel and "data-filter-list" in rel
     for url in ("/genre/music", "/genre/sports", "/genre/daily-life", "/genre/business", "/genre/talk", "/genre/religious", "/genre/islamic", "/genre/news", "/accessibility"):

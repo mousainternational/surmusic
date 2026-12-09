@@ -166,3 +166,8 @@ Pop hits || پاپ ہٹس | पॉप हिट्स | أغاني البوب | 
 Categories || زمرے | श्रेणियाँ | الفئات | Kategorien | Categorie | Categorías | Kategoriler | دسته‌ها | Catégories | Kategori | বিভাগ | Категории
 Markets || مارکیٹس | बाज़ार | الأسواق | Märkte | Mercati | Mercados | Piyasalar | بازارها | Marchés | Pasar | বাজার | Рынки
 All religious || تمام مذہبی | सभी धार्मिक | كل الدينية | Alle religiösen | Tutte le religiose | Todas las religiosas | Tüm dini | همه مذهبی | Toutes les religieuses | Semua religi | সব ধর্মীয় | Вся религия
+Moods || موڈ | मूड | الأجواء | Stimmungen | Atmosfere | Ánimos | Ruh halleri | حال‌وهواها | Ambiances | Suasana | মেজাজ | Настроения
+News channels || خبروں کے چینل | समाचार चैनल | قنوات الأخبار | Nachrichtensender | Canali di notizie | Canales de noticias | Haber kanalları | کانال‌های خبری | Chaînes d'info | Saluran berita | সংবাদ চ্যানেল | Новостные каналы
+Trending channels || رجحان ساز چینل | ट्रेंडिंग चैनल | القنوات الرائجة | Trend-Sender | Canali di tendenza | Canales en tendencia | Gündemdeki kanallar | کانال‌های پرطرفدار | Chaînes tendance | Saluran tren | ট্রেন্ডিং চ্যানেল | Популярные каналы
+Trending podcasts || رجحان ساز پوڈکاسٹس | ट्रेंडिंग पॉडकास्ट | البودكاست الرائج | Trend-Podcasts | Podcast di tendenza | Pódcast en tendencia | Gündemdeki podcast'ler | پادکست‌های پرطرفدار | Podcasts tendance | Podcast tren | ট্রেন্ডিং পডকাস্ট | Популярные подкасты
+Music player || میوزک پلیئر | म्यूज़िक प्लेयर | مشغل الموسيقى | Musikplayer | Lettore musicale | Reproductor de música | Müzik çalar | پخش‌کننده موسیقی | Lecteur de musique | Pemutar musik | মিউজিক প্লেয়ার | Музыкальный плеер

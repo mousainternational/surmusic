@@ -1,5 +1,5 @@
 {#- Rows of podcast covers (picture + name) on a page, like a podcast app. Filled by podrows.js from /api/podcasts/c/<slug> when the row is near the screen. -#}
-<section class="section pr-rows" aria-label="Podcasts">
+<section class="section pr-rows" id="top-podcasts" aria-label="Podcasts">
   <div class="wrap">
     <p class="pr-cats"><label for="pr-cat-sel">All podcast categories: </label><select id="pr-cat-sel" aria-label="Choose a podcast category"><option value="">Choose a category…</option>{% for slug, title in pod_cats or [] %}<option value="{{ slug }}">{{ title }}</option>{% endfor %}</select></p>
     {%- for slug, title in [("top-world", "Top podcasts in the world"), ("quran-translation", ""), ("faith", "Religious podcasts"), ("technology", "Technology"), ("ai", "Artificial intelligence"), ("business", "Business")] %}

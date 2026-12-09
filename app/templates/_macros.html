@@ -70,10 +70,10 @@
   '/accessibility': '<circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.500 8-1.500M12 10v5M12 15l-4 6M12 15l4 6"/>'
 } %}
 
-{% macro find_bar() -%}
+{% macro find_bar(skip=()) -%}
 {%- set filters = find_filters() %}
 <nav class="cat-row" aria-label="Categories">
-  {% for label, target in filters[2] %}{%- set here = request.path == target or (label == 'Religious' and request.path in ('/genre/islamic', '/genre/christian', '/genre/bhajan', '/genre/gurbani', '/genre/jewish')) -%}
+  {% for label, target in filters[2] if label not in skip %}{%- set here = request.path == target or (label == 'Religious' and request.path in ('/genre/islamic', '/genre/christian', '/genre/bhajan', '/genre/gurbani', '/genre/jewish')) -%}
 <a class="cat-box{{ ' has-sub' if label == 'Religious' }}{{ ' on' if here }}" href="{{ target }}"{% if here %} aria-current="page"{% endif %}><svg class="cat-ic" viewBox="0 0 24 24" aria-hidden="true">{{ cat_icons.get(target, '<circle cx="12" cy="12" r="8"/>')|safe }}</svg><span>{{ label }}</span></a>{% endfor %}
 </nav>
 {%- endmacro %}

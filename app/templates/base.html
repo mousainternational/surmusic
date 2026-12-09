@@ -86,7 +86,11 @@
       <span class="hd-sep" aria-hidden="true"></span>
       <div class="side-cats" aria-label="Categories">
         <p class="side-cats-h">Categories</p>
-        {%- for label, target in find_filters()[2] if label not in ('Accessibility', 'Religious') %}<a class="side-cat{{ ' on' if here == target }}" href="{{ target }}">{{ label }}</a>{% endfor %}
+        {%- for label, target in find_filters()[2] if label not in ('Accessibility', 'Religious', 'News') %}<a class="side-cat{{ ' on' if here == target }}" href="{{ target }}">{{ label }}</a>{% endfor %}
+      </div>
+      <div class="side-cats side-moods" aria-label="Moods">
+        <p class="side-cats-h">Moods</p>
+        <a class="side-cat" href="/genre/lofi">Chill</a><a class="side-cat" href="/genre/dance">Party</a><a class="side-cat" href="/genre/old-songs">Old songs</a><a class="side-cat" href="/genre/ghazal">Ghazal</a><a class="side-cat" href="/genre/jazz">Jazz</a><a class="side-cat" href="/genre/pop">Pop hits</a>
       </div>
       <span class="hd-sep side-cats-sep" aria-hidden="true"></span>
       <a class="hd-pill hd-fav hue-amber mb-dup" href="{{ url_for('public.favorites') }}" {% if here == '/favorites' %}aria-current="page"{% endif %}>★ Favourites</a>

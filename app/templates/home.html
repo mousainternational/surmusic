@@ -18,30 +18,31 @@
   </div>
 </div></section>
 <script nonce="{{ csp_nonce() }}">(function(){var h=new Date().getHours(),k=h<5?"night":h<12?"morning":h<17?"afternoon":h<21?"evening":"late";document.querySelectorAll("#gbanner [data-h=" + k + "]").forEach(function(e){e.hidden=false;});})();</script>
+<section class="section home-search"><div class="wrap">
+  <form class="hero-search hero-search-big" action="{{ url_for('public.search') }}" method="get" role="search">
+    <label for="hero-q" class="sr">Search radio stations</label>
+    <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="hero-q" name="q" type="search" placeholder="Search: BBC, jazz, Tokyo, news, FM 100…" maxlength="60">
+    <button class="btn btn-primary">Search</button>
+  </form>
+  <div class="hero-actions">
+    <button class="btn btn-accent" type="button" data-play-first>▶ Play Bollywood now</button>
+    <button class="btn btn-ghost" type="button" id="a2hs" hidden>Add to home screen</button>
+  </div>
+  <p class="small muted" id="a2hs-help" hidden>On iPhone: tap the Share button in Safari, then “Add to Home Screen”.</p>
+</div></section>
 <section class="section neon-sec" aria-label="Discover">
   <div class="wrap">
-    <h2 class="neon-h">Discover all your favourite radio stations</h2>
     <div class="neon-row">
-      <a class="neon neon-1" href="/radio-stations"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="42" r="30"/><ellipse cx="60" cy="42" rx="12" ry="30"/><path d="M30 42h60M35 28h50M35 56h50"/></svg></span><b>All stations</b></a>
-      <a class="neon neon-2" href="/podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="42" rx="12"/><path d="M36 42a24 24 0 0 0 48 0M60 66v14M46 80h28"/></svg></span><b>Podcasts</b></a>
-      <a class="neon neon-3" href="/markets"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 72V40M44 72V24M68 72V48M92 72V14"/><path d="M14 76h92"/></svg></span><b>Markets</b></a>
-      <a class="neon neon-4" href="/trending"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 70l24-26 18 14 38-40"/><path d="M80 18h20v20"/></svg></span><b>Trending now</b></a>
-      <a class="neon neon-5" href="/near-me"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 80S32 54 32 34a28 28 0 0 1 56 0c0 20-28 46-28 46z"/><circle cx="60" cy="34" r="10"/></svg></span><b>Near me</b></a>
-      <a class="neon neon-6" href="/my-music"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 66V22l44-10v44"/><circle cx="34" cy="66" r="10"/><circle cx="78" cy="56" r="10"/></svg></span><b>My music</b></a>
-    </div>
-  </div>
-</section>
-<section class="section moods-sec" aria-label="Moods">
-  <div class="wrap">
-    <div class="moods">
-      <button class="mood mood-rel mood-c1" type="button" id="rel-tab" aria-expanded="false" aria-controls="rel-row"><span aria-hidden="true">🕌</span><b>Religious</b></button>
-      <a class="mood mood-c2" href="/genre/lofi"><span aria-hidden="true">😌</span><b>Chill</b></a>
-      <a class="mood mood-c3" href="/genre/dance"><span aria-hidden="true">🎉</span><b>Party</b></a>
-      <a class="mood mood-c4" href="/genre/old-songs"><span aria-hidden="true">📻</span><b>Old songs</b></a>
-      <a class="mood mood-c5" href="/genre/ghazal"><span aria-hidden="true">❤️</span><b>Ghazal</b></a>
-      <a class="mood mood-c6" href="/genre/jazz"><span aria-hidden="true">🎷</span><b>Jazz</b></a>
-      <a class="mood mood-c7" href="/genre/pop"><span aria-hidden="true">🎤</span><b>Pop hits</b></a>
-      <button class="mood mood-rand mood-c8" type="button" id="surprise"><span aria-hidden="true">🎲</span><b>Surprise me</b></button>
+      <button class="neon neon-1" type="button" id="rel-tab" aria-expanded="false" aria-controls="rel-row"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M26 78V50h68v28M34 50a26 26 0 0 1 52 0M60 12v12M16 78h88M46 78V64a14 14 0 0 1 28 0v14"/></svg></span><b>Religious</b></button>
+      <a class="neon neon-2" href="/radio-stations"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="42" r="30"/><ellipse cx="60" cy="42" rx="12" ry="30"/><path d="M30 42h60M35 28h50M35 56h50"/></svg></span><b>All stations</b></a>
+      <a class="neon neon-3" href="/podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="42" rx="12"/><path d="M36 42a24 24 0 0 0 48 0M60 66v14M46 80h28"/></svg></span><b>Podcasts</b></a>
+      <a class="neon neon-4" href="/genre/news"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="14" width="76" height="54" rx="8"/><path d="M34 28h28v18H34zM70 28h20M70 38h20M34 56h56"/></svg></span><b>News channels</b></a>
+      <a class="neon neon-5" href="#top-stations"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 70l24-26 18 14 38-40"/><path d="M80 18h20v20"/></svg></span><b>Trending channels</b></a>
+      <a class="neon neon-6" href="#top-podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M24 58V46a36 36 0 0 1 72 0v12"/><rect x="18" y="54" width="16" height="26" rx="7"/><rect x="86" y="54" width="16" height="26" rx="7"/></svg></span><b>Trending podcasts</b></a>
+      <a class="neon neon-7" href="/near-me"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 80S32 54 32 34a28 28 0 0 1 56 0c0 20-28 46-28 46z"/><circle cx="60" cy="34" r="10"/></svg></span><b>Near me</b></a>
+      <a class="neon neon-8" href="/my-music"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 66V22l44-10v44"/><circle cx="34" cy="66" r="10"/><circle cx="78" cy="56" r="10"/></svg></span><b>Music player</b></a>
+      <button class="neon neon-9" type="button" id="surprise"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="30" y="16" width="60" height="60" rx="12"/><circle cx="46" cy="32" r="4"/><circle cx="74" cy="60" r="4"/><circle cx="60" cy="46" r="4"/></svg></span><b>Surprise me</b></button>
     </div>
     <div class="rel-row" id="rel-row" hidden>
       <a href="/genre/religious" data-rel>All religious</a><a href="/genre/islamic" data-rel>Islamic</a><a href="/genre/christian" data-rel>Christian</a><a href="/genre/bhajan" data-rel>Bhajan</a><a href="/genre/gurbani" data-rel>Gurbani</a><a href="/genre/jewish" data-rel>Jewish &amp; Hebrew</a>
@@ -64,37 +65,15 @@
   r.addEventListener("click",function(e){var a=e.target.closest("a[data-rel]");if(a){e.preventDefault();load(a);}});
 })();</script>
 <script nonce="{{ csp_nonce() }}">(function(){var b=document.getElementById("surprise");if(!b)return;b.addEventListener("click",function(){var a=document.querySelectorAll("#top-stations .logo-row a, .stations li.st a");if(!a.length)return;var h=a[Math.floor(Math.random()*a.length)].getAttribute("href");if(h){if(window.SurNav)window.SurNav(h);else location.href=h;}});})();</script>
-<section class="hero hero2">
-  <div class="wrap hero2-grid">
-    <div class="hero2-copy">
-      <p class="hero-app">{{ ui.play_badge(url_for('public.download_file', platform='android')) }}</p>
-      <h1><span class="hero-brand">Sur Music Radio</span> {{ S.hero_title }}</h1>
-      <p class="lead">{{ S.hero_subtitle }}</p>
-      <form class="hero-search hero-search-big" action="{{ url_for('public.search') }}" method="get" role="search">
-        <label for="hero-q" class="sr">Search radio stations</label>
-        <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="hero-q" name="q" type="search" placeholder="Search: BBC, jazz, Tokyo, news, FM 100…" maxlength="60">
-        <button class="btn btn-primary">Search</button>
-      </form>
-      <div class="strip-in-copy">{{ ui.find_bar() }}</div>
-      <div class="hero-actions">
-        <button class="btn btn-accent" type="button" data-play-first>▶ Play Bollywood now</button>
-        <button class="btn btn-ghost" type="button" id="a2hs" hidden>Add to home screen</button>
-      </div>
-      <p class="small muted" id="a2hs-help" hidden>On iPhone: tap the Share button in Safari, then “Add to Home Screen”.</p>
-    </div>
-    <div class="hero2-side">
-    <div class="card now-card">
-      <h2 class="h3">Top stations right now</h2>
-      {% if stations %}{{ ui.station_list(stations[:4], cat) }}{% else %}<p class="muted">Stations are loading. Please try again in a minute.</p>{% endif %}
-      <p class="small"><a href="{{ url_for('public.category', cat='bollywood') }}">All Bollywood stations →</a></p>
-    </div>
-      {{ ui.flag_box() }}
-      <div class="hero-ad">{{ ads.ad('side') }}</div>
-    </div>
-    <div class="hero2-strip">{{ ui.find_bar() }}</div>
+<section class="section home-top"><div class="wrap home-duo">
+  <div class="card now-card">
+    <h2 class="h3">Top stations right now</h2>
+    {% if stations %}{{ ui.station_list(stations[:4], cat) }}{% else %}<p class="muted">Stations are loading. Please try again in a minute.</p>{% endif %}
+    <p class="small"><a href="{{ url_for('public.category', cat='bollywood') }}">All Bollywood stations →</a></p>
+    <div class="hero-ad">{{ ads.ad('side') }}</div>
   </div>
-</section>
+  {{ ui.flag_box() }}
+</div></section>
 
 
 {{ ads.ad('top') }}
@@ -235,4 +214,8 @@
    </details>
   </div>
 </section>
+<section class="section home-intro"><div class="wrap">
+  <h1><span class="hero-brand">Sur Music Radio</span> {{ S.hero_title }}</h1>
+  <p class="lead">{{ S.hero_subtitle }}</p>
+</div></section>
 {% endblock %}
