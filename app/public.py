@@ -3073,39 +3073,6 @@ def header_menu(which):
     return resp
 
 
-@bp.route("/api/globe/points")
-def api_globe_points():
-    """Every place with radio, for the globe on every page (one small list, kept by the browser for an hour)."""
-    try:
-        pts = radio.globe_points()
-    except radio.RadioError:
-        pts = []
-    resp = make_response(json.dumps({"p": pts}, separators=(",", ":")))
-    resp.headers["Content-Type"] = "application/json"
-    resp.headers["Cache-Control"] = "public, max-age=3600" if pts else "no-store"
-    return resp
-
-
-@bp.route("/globe/stations")
-def globe_stations():
-    """The stations of one dot of the globe as a normal station list (so the usual play buttons work)."""
-    try:
-        lat, lon = float(request.args.get("lat", "")), float(request.args.get("lon", ""))
-    except ValueError:
-        abort(400)
-    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        abort(400)
-    try:
-        stations = protect(without_blocked(radio.globe_cell(lat, lon)))
-    except radio.RadioError:
-        stations = []
-    resp = make_response(render_template("menus/globe_stations.html", stations=stations))
-    resp.headers["Content-Type"] = "text/html; charset=utf-8"
-    resp.headers["Cache-Control"] = "no-store"
-    resp.headers["X-Robots-Tag"] = "noindex"
-    return resp
-
-
 @bp.route("/favicon.ico")
 def favicon():
     return redirect(url_for("static", filename="img/favicon-32.png"), code=301)

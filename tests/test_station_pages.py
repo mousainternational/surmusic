@@ -366,16 +366,14 @@ def test_welcome_flag_api_gives_the_visitors_own_country(client):
     assert 'id="wlc"' in html and "hidden" in html.split('id="wlc"')[1][:60]
 
 
-def test_country_globe_replaces_flag_grid(client):
+def test_team_note_replaces_flag_grid(client):
     import re
     html = client.get("/genre/qawwali").get_data(as_text=True)
     href = re.findall(r'data-href="(/station/[^"]+)"', html)[0]
-    assert html.count("data-globe") == 2 and 'class="flag-tile"' not in html   # the globe, not 240 flags, rides in the page
+    assert html.count("notice-card") == 2 and 'class="flag-tile"' not in html and 'href="/reviews"' in html
     station = client.get(href).get_data(as_text=True)
-    assert station.count("data-globe") == 2 and 'class="flag-tile"' not in station
-    tiles = client.get("/menu/flags").get_data(as_text=True)
-    assert 100 < tiles.count('class="flag-tile"') < 400 and 'data-code="PK"' in tiles   # the list the globe reads
-    assert client.get("/static/js/world.json").status_code == 200 and client.get("/static/js/globe.js").status_code == 200
+    assert station.count("notice-card") == 2 and 'class="flag-tile"' not in station
+    assert client.get("/menu/flags").get_data(as_text=True).count('class="flag-tile"') > 100
 
 
 def test_station_owner_corrections(client):
@@ -633,14 +631,3 @@ def test_station_snippet_uses_its_own_details_and_show_page_has_podcast_schema(c
     monkeypatch.setattr(podcasts, "show", lambda sid, demo=False: (row, eps))
     html = client.get("/podcasts/555").get_data(as_text=True)
     assert '"PodcastSeries"' in html and '"PodcastEpisode"' in html and "https://a.example/1.mp3" in html
-
-
-def test_globe_points_and_city_stations(client):
-    pts = client.get("/api/globe/points").get_json()["p"]
-    assert len(pts) >= 5 and all(len(x) == 3 for x in pts)
-    lat, lon, n = pts[0]
-    html = client.get(f"/globe/stations?lat={lat}&lon={lon}").get_data(as_text=True)
-    assert html.count('class="st"') == n and "data-station" in html
-    assert client.get("/globe/stations?lat=abc&lon=1").status_code == 400
-    assert client.get("/globe/stations?lat=99&lon=1").status_code == 400
-

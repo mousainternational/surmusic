@@ -1893,39 +1893,55 @@ html { scroll-padding-top: 16px; }
 @media (min-width: 1100px) { .menu .hd-panel { width: 300px; max-height: min(460px, calc(100vh - 140px)); } .menu .hd-lang .hd-panel { width: 210px; } }
 .neon b { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 52px; }
 
-/* Radio by country: a turning globe with a green dot on every country (replaces the flag grid) */
-.globe-box { padding: 14px; background: radial-gradient(120% 90% at 50% 0%, #14265c 0%, #0a1230 60%, #070c22 100%); color: #eaf1ff; border: 1px solid rgba(120,160,255,.25); }
-.globe-box .h3 { color: #fff; margin: 0 0 6px; }
-.flag-top.globe-box, .flag-aside.globe-box { contain: none; min-height: 0; align-self: start; }
-@media (min-width: 1000px) { .flag-top.globe-box { display: flex; flex-direction: column; } }
-.globe-stage { position: relative; width: 100%; max-width: 520px; aspect-ratio: 1; margin: 0 auto; touch-action: pan-y; cursor: grab; user-select: none; }
-.globe-stage:active { cursor: grabbing; }
-.globe-cv { display: block; margin: 0 auto; }
-.globe-zoom { position: absolute; right: 2px; top: 4px; display: flex; flex-direction: column; gap: 4px; }
-.globe-zoom button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(10,18,48,.7); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; }
-.globe-zoom button:hover { background: var(--brand); }
-.globe-info { margin-top: 8px; border-radius: 14px; background: rgba(8,14,38,.88); border: 1px solid rgba(120,160,255,.35); padding: 8px; }
-.globe-info[hidden] { display: none; }
-.globe-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; font-size: .9rem; }
-.globe-head .globe-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.globe-flag img { display: block; border-radius: 3px; }
-.globe-open { padding: 5px 12px; border-radius: 999px; background: #37d67a; color: #062b16; font-weight: 700; text-decoration: none; font-size: .8rem; }
-.globe-open[hidden] { display: none; }
-.globe-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.globe-list ul.stations { margin: 0; }
-.globe-list .st { background: rgba(255,255,255,.96); color: #14182b; }
-.globe-list .muted { color: #9db4e6; margin: 6px; }
-.globe-hint { margin: 6px 0; text-align: center; font-size: .76rem; color: #9db4e6; }
-.globe-pick { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(120,160,255,.35); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: .85rem; }
-.globe-pick option { color: #111; }
-.home-duo .globe-box { align-self: start; }
-.globe-list ul.stations { display: grid; grid-template-columns: 1fr; gap: 6px; }
-/* the two cards of the home row are always the same size */
-.home-duo { align-items: stretch; }
-.home-duo > .card, .home-duo > .globe-box, .home-duo > .now-card { align-self: stretch; }
-.home-duo .globe-box { display: flex; flex-direction: column; }
-.home-duo .globe-box .globe-stage { flex: 0 0 auto; }
+/* A note from the team, in the place the flag box used to be */
+.notice-card { padding: 20px; background: linear-gradient(150deg, #1b2a6b 0%, #5b2a86 55%, #c2410c 140%); color: #fff; border: 0; box-shadow: var(--shadow); }
+.notice-card .h3 { color: #fff; margin: 10px 0 8px; font-size: 1.15rem; }
+.notice-card p { margin: 0 0 10px; color: rgba(255,255,255,.92); line-height: 1.55; font-size: .95rem; }
+.notice-art { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,.16); }
+.notice-art svg { width: 26px; height: 26px; fill: #ffd166; }
+.notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.notice-link { color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.flag-top.notice-card, .flag-aside.notice-card { contain: none; min-height: 0; align-self: start; }
+@media (min-width: 1000px) { .flag-top.notice-card { display: block; } }
 .home-duo > #countries { display: flex; flex-direction: column; }
-.home-duo > #countries > .globe-box { flex: 1 1 auto; }
+.home-duo > #countries > .notice-card { flex: 1 1 auto; width: 100%; max-width: none; margin: 0; align-self: stretch; }
 @media (min-width: 900px) { .home-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.home-duo .globe-box { width: 100%; max-width: none; margin: 0; }
+.home-duo { align-items: stretch; }
+
+/* Side panel: one tidy order (search, country, categories, moods, then Guides, Support, Accessibility, account) with one left edge */
+@media (min-width: 1100px) {
+  .menu .a11y-btn { order: 0; }
+  .menu .hd-pill, .menu a.hd-pill:not(.btn), .menu .hd-dd > summary.hd-pill, .menu .a11y-btn { padding: 8px 14px; min-height: 40px; font-weight: 500; font-size: .95rem; gap: 10px; }
+  .menu .side-cat { padding: 8px 14px; }
+  .menu .side-cats-h { margin: 8px 14px 2px; }
+  .menu .a11y-btn svg { width: 18px; height: 18px; }
+}
+@media (min-width: 1100px) {
+  .menu .hd-pill, .menu a.hd-pill:not(.btn), .menu .hd-dd > summary.hd-pill, .menu .a11y-btn { padding-left: 7px; font-weight: 600; }
+  .menu .side-cat { font-weight: 600; }
+}
+
+/* Famous voices: cards that change by themselves, inside the team-note card */
+.vc { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.2); }
+.vc .h3 { margin: 0 0 10px; }
+.vc-track { position: relative; min-height: 108px; }
+.vc-card { display: none; align-items: center; gap: 14px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.12); color: #fff; text-decoration: none; animation: vc-in .5s ease; }
+.vc-card.on { display: flex; }
+.vc-card img { width: 84px; height: 84px; border-radius: 14px; object-fit: cover; background: rgba(255,255,255,.2); flex: none; }
+.vc-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vc-name { font-size: 1.05rem; line-height: 1.25; }
+.vc-go { font-size: .85rem; color: #ffd166; font-weight: 600; }
+.vc-dots { display: flex; gap: 6px; margin: 10px 0 0; flex-wrap: wrap; }
+.vc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); }
+.vc-dots i.on { background: #ffd166; width: 18px; border-radius: 4px; }
+.vc-all { display: inline-block; margin-top: 8px; font-size: .85rem; }
+@keyframes vc-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .vc-card { animation: none; } }
+
+/* Home: the team-note card is one wide card; Top stations is the neon card above */
+.home-duo { grid-template-columns: minmax(0, 1fr) !important; }
+@media (min-width: 900px) {
+  .notice-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .notice-wide .vc { margin: 0; padding: 0 28px 0 0; border: 0; border-right: 1px solid rgba(255,255,255,.2); }
+}
+.home-duo > #countries > .notice-card { flex: 0 0 auto; }

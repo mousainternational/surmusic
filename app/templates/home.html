@@ -74,13 +74,8 @@
     fetch(u,{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(h){var l=links(new DOMParser().parseFromString(h,"text/html"));go(l.length?l[Math.floor(Math.random()*l.length)]:u);}).catch(function(){go(u);});
   });})();</script>
 <section class="section home-top"><div class="wrap home-duo">
-  <div class="card now-card">
-    <h2 class="h3">Top stations right now</h2>
-    {% if stations %}{{ ui.station_list(stations[:4], cat) }}{% else %}<p class="muted">Stations are loading. Please try again in a minute.</p>{% endif %}
-    <p class="small"><a href="{{ url_for('public.category', cat='bollywood') }}">All Bollywood stations →</a></p>
-    <div class="hero-ad">{{ ads.ad('side') }}</div>
-  </div>
-  <div id="countries">{{ ui.flag_box() }}</div>
+  <div id="countries">{{ ui.flag_box('notice-wide') }}</div>
+  <div class="hero-ad">{{ ads.ad('side') }}</div>
 </div></section>
 
 
@@ -102,15 +97,7 @@
   </div>
 </section>
 {% endif %}
-{% set voices = famous_voices() %}
-{% if voices %}
-<section class="section" id="famous-voices">
-  <div class="wrap">
-    <div class="section-head"><h2>Famous voices — podcasts, talks &amp; speeches</h2><a href="/voices">All voices →</a></div>
-    <ul class="logo-row">{% for href, label, pic in voices %}<li><a href="{{ href }}" title="Listen to {{ label }}"><img src="{{ pic }}" alt="{{ label }} podcast cover" width="76" height="76" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>{{ label }}</span></a></li>{% endfor %}</ul>
-  </div>
-</section>
-{% endif %}
+
 
 {% include "_podrows.html" %}
 

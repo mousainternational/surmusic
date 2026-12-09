@@ -826,3 +826,24 @@ document.addEventListener("error", function (e) {
   function init() { load(true); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+
+/* Famous voices cards: change every few seconds; stop while the pointer or focus is on them */
+(function () {
+  function start(box) {
+    var cards = box.querySelectorAll(".vc-card"), dots = box.querySelector(".vc-dots"), i = 0, hold = false;
+    if (cards.length < 2) return;
+    for (var k = 0; k < cards.length && k < 12; k++) dots.appendChild(document.createElement("i"));
+    function show(n) {
+      cards[i].classList.remove("on"); i = n % cards.length; cards[i].classList.add("on");
+      for (var d = 0; d < dots.children.length; d++) dots.children[d].classList.toggle("on", d === i);
+    }
+    show(0);
+    box.addEventListener("mouseenter", function () { hold = true; }); box.addEventListener("mouseleave", function () { hold = false; });
+    box.addEventListener("focusin", function () { hold = true; }); box.addEventListener("focusout", function () { hold = false; });
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setInterval(function () { if (!hold && !document.hidden) show(i + 1); }, 4500);
+  }
+  function go() { document.querySelectorAll("[data-vc]").forEach(function (b) { if (!b.getAttribute("data-on")) { b.setAttribute("data-on", "1"); start(b); } }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
