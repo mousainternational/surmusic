@@ -1874,9 +1874,17 @@ def search():
                 stations = without_blocked(radio.search_stations(q))
             except radio.RadioError as exc:
                 error = str(exc)
-    meta = build_meta(f"Search: {q}" if q else "Search radio stations", "Search live radio stations by name, "
+    shows = []
+    if q and not error:                                 # the same box also finds podcasts (Apple's directory has millions of shows)
+        try:
+            from . import podcasts
+            demo = bool(current_app.config.get("TESTING") or current_app.config.get("RADIO_DEMO"))
+            shows = podcasts.search(q, demo)[:8]
+        except Exception:                               # a slow or failing podcast directory must never break station search
+            shows = []
+    meta = build_meta(f"Search: {q}" if q else "Search radio stations and podcasts", "Search live radio stations and podcasts by name, "
                       "singer, city or genre.", page="search", noindex=bool(q))
-    return render_template("search.html", meta=meta, q=q, stations=protect(stations), error=error)
+    return render_template("search.html", meta=meta, q=q, stations=protect(stations), error=error, shows=shows)
 
 
 @bp.route("/favorites")
