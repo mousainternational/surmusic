@@ -633,3 +633,14 @@ def test_station_snippet_uses_its_own_details_and_show_page_has_podcast_schema(c
     monkeypatch.setattr(podcasts, "show", lambda sid, demo=False: (row, eps))
     html = client.get("/podcasts/555").get_data(as_text=True)
     assert '"PodcastSeries"' in html and '"PodcastEpisode"' in html and "https://a.example/1.mp3" in html
+
+
+def test_globe_points_and_city_stations(client):
+    pts = client.get("/api/globe/points").get_json()["p"]
+    assert len(pts) >= 5 and all(len(x) == 3 for x in pts)
+    lat, lon, n = pts[0]
+    html = client.get(f"/globe/stations?lat={lat}&lon={lon}").get_data(as_text=True)
+    assert html.count('class="st"') == n and "data-station" in html
+    assert client.get("/globe/stations?lat=abc&lon=1").status_code == 400
+    assert client.get("/globe/stations?lat=99&lon=1").status_code == 400
+

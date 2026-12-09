@@ -50,14 +50,12 @@
   <div class="globe-stage">
     <canvas class="globe-cv" role="img" aria-label="Globe of radio stations"></canvas>
     <div class="globe-zoom"><button type="button" class="globe-in" aria-label="Zoom in">+</button><button type="button" class="globe-out" aria-label="Zoom out">&minus;</button></div>
-    <div class="globe-info" hidden>
-      <span class="globe-flag" aria-hidden="true"></span>
-      <b class="globe-name"></b>
-      <a class="globe-open" href="/">Open radio</a>
-      <ul class="globe-top"></ul>
     </div>
+  <p class="globe-hint">Drag to turn the globe, tap a green dot to hear it</p>
+  <div class="globe-info" hidden>
+    <div class="globe-head"><span class="globe-flag" aria-hidden="true"></span><b class="globe-name"></b><a class="globe-open" href="/">Open radio</a></div>
+    <div class="globe-list" aria-live="polite"></div>
   </div>
-  <p class="globe-hint">Drag to turn the globe, tap a green dot</p>
   <select class="globe-pick" aria-label="Choose a country"><option value="">Choose a country</option></select>
 </section>
 {%- endmacro %}

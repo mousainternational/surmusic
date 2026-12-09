@@ -1898,22 +1898,34 @@ html { scroll-padding-top: 16px; }
 .globe-box .h3 { color: #fff; margin: 0 0 6px; }
 .flag-top.globe-box, .flag-aside.globe-box { contain: none; min-height: 0; align-self: start; }
 @media (min-width: 1000px) { .flag-top.globe-box { display: flex; flex-direction: column; } }
-.globe-stage { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1; margin: 0 auto; touch-action: pan-y; cursor: grab; user-select: none; }
+.globe-stage { position: relative; width: 100%; max-width: 520px; aspect-ratio: 1; margin: 0 auto; touch-action: pan-y; cursor: grab; user-select: none; }
 .globe-stage:active { cursor: grabbing; }
 .globe-cv { display: block; margin: 0 auto; }
 .globe-zoom { position: absolute; right: 2px; top: 4px; display: flex; flex-direction: column; gap: 4px; }
 .globe-zoom button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(10,18,48,.7); color: #fff; font-size: 1.1rem; line-height: 1; cursor: pointer; }
 .globe-zoom button:hover { background: var(--brand); }
-.globe-info { position: absolute; left: 4px; right: 4px; bottom: 2px; padding: 8px 10px; border-radius: 14px; background: rgba(8,14,38,.88); border: 1px solid rgba(120,160,255,.35); backdrop-filter: blur(6px); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 8px; font-size: .85rem; }
+.globe-info { margin-top: 8px; border-radius: 14px; background: rgba(8,14,38,.88); border: 1px solid rgba(120,160,255,.35); padding: 8px; }
 .globe-info[hidden] { display: none; }
+.globe-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; font-size: .9rem; }
+.globe-head .globe-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .globe-flag img { display: block; border-radius: 3px; }
-.globe-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .globe-open { padding: 5px 12px; border-radius: 999px; background: #37d67a; color: #062b16; font-weight: 700; text-decoration: none; font-size: .8rem; }
-.globe-top { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-.globe-top:empty { display: none; }
-.globe-top a { color: #bcd2ff; font-size: .76rem; text-decoration: none; }
-.globe-top a:hover { text-decoration: underline; }
+.globe-open[hidden] { display: none; }
+.globe-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.globe-list ul.stations { margin: 0; }
+.globe-list .st { background: rgba(255,255,255,.96); color: #14182b; }
+.globe-list .muted { color: #9db4e6; margin: 6px; }
 .globe-hint { margin: 6px 0; text-align: center; font-size: .76rem; color: #9db4e6; }
 .globe-pick { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(120,160,255,.35); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: .85rem; }
 .globe-pick option { color: #111; }
 .home-duo .globe-box { align-self: start; }
+.globe-list ul.stations { display: grid; grid-template-columns: 1fr; gap: 6px; }
+/* the two cards of the home row are always the same size */
+.home-duo { align-items: stretch; }
+.home-duo > .card, .home-duo > .globe-box, .home-duo > .now-card { align-self: stretch; }
+.home-duo .globe-box { display: flex; flex-direction: column; }
+.home-duo .globe-box .globe-stage { flex: 0 0 auto; }
+.home-duo > #countries { display: flex; flex-direction: column; }
+.home-duo > #countries > .globe-box { flex: 1 1 auto; }
+@media (min-width: 900px) { .home-duo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.home-duo .globe-box { width: 100%; max-width: none; margin: 0; }
