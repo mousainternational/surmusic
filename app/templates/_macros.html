@@ -45,14 +45,20 @@
 {% macro cat_tabs(active) -%}{%- endmacro %}
 
 {% macro flag_box(cls='', lazy=False) -%}
-<section class="card flag-box {{ cls }}" aria-label="Radio by country">
+<section class="card flag-box globe-box {{ cls }}" aria-label="Radio by country" data-globe>
   <h2 class="h3">Radio by country</h2>
-  {%- if lazy %}
-  {#- the same 240 flags are already in this page's other box (only one box shows at a time): fetched only when shown #}
-  <div class="flag-grid" data-lazy-grid="/menu/flags"></div>
-  {%- else %}
-  <div class="flag-grid">{% for letter, items in country_az() %}{% for href, name, fl in items %}<a class="flag-tile" href="{{ href }}"><span class="flag-big" aria-hidden="true">{{ flag_img(fl) }}</span><span class="flag-name">{{ name }}</span></a>{% endfor %}{% endfor %}</div>
-  {%- endif %}
+  <div class="globe-stage">
+    <canvas class="globe-cv" role="img" aria-label="Globe of radio stations"></canvas>
+    <div class="globe-zoom"><button type="button" class="globe-in" aria-label="Zoom in">+</button><button type="button" class="globe-out" aria-label="Zoom out">&minus;</button></div>
+    <div class="globe-info" hidden>
+      <span class="globe-flag" aria-hidden="true"></span>
+      <b class="globe-name"></b>
+      <a class="globe-open" href="/">Open radio</a>
+      <ul class="globe-top"></ul>
+    </div>
+  </div>
+  <p class="globe-hint">Drag to turn the globe, tap a green dot</p>
+  <select class="globe-pick" aria-label="Choose a country"><option value="">Choose a country</option></select>
 </section>
 {%- endmacro %}
 

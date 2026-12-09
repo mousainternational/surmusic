@@ -17,8 +17,8 @@ def test_genre_pages(client):
     strip = home.split("data-nav-tabs", 1)[1].split("</nav>", 1)[0]                             # the category tabs
     assert "/genre/naat" not in strip and "/genre/quran" not in strip
     header = home.split('<nav id="menu"', 1)[1].split("</nav>", 1)[0]                           # the header menu
-    assert header.count("<details") == 3 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
-    assert 'data-lazy="/menu/types"' in header and 'data-filter-menu' in header and 'placeholder="Type to find a country…"' in header
+    assert header.count("<details") == 2 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
+    assert 'data-filter-menu' in header and 'placeholder="Type to find a country…"' in header
     types_menu = client.get("/menu/types").get_data(as_text=True)                                # loaded when opened
     country_menu = client.get("/menu/country").get_data(as_text=True)
     assert client.get("/menu/types").headers["Cache-Control"] == "public, max-age=86400"
@@ -366,16 +366,16 @@ def test_welcome_flag_api_gives_the_visitors_own_country(client):
     assert 'id="wlc"' in html and "hidden" in html.split('id="wlc"')[1][:60]
 
 
-def test_country_flags_are_sent_once_per_page(client):
+def test_country_globe_replaces_flag_grid(client):
     import re
     html = client.get("/genre/qawwali").get_data(as_text=True)
     href = re.findall(r'data-href="(/station/[^"]+)"', html)[0]
-    assert html.count('class="flag-grid"') == 2 and html.count('data-lazy-grid="/menu/flags"') == 1
-    tiles = html.count('class="flag-tile"')
-    assert 100 < tiles < 400                          # one full set of flags, not two
-    station = client.get(href).get_data(as_text=True)  # a station page keeps its own text in front: flags load only when shown
-    assert station.count('data-lazy-grid="/menu/flags"') == 2 and station.count('class="flag-tile"') == 0
-    assert client.get("/menu/flags").get_data(as_text=True).count('class="flag-tile"') == tiles
+    assert html.count("data-globe") == 2 and 'class="flag-tile"' not in html   # the globe, not 240 flags, rides in the page
+    station = client.get(href).get_data(as_text=True)
+    assert station.count("data-globe") == 2 and 'class="flag-tile"' not in station
+    tiles = client.get("/menu/flags").get_data(as_text=True)
+    assert 100 < tiles.count('class="flag-tile"') < 400 and 'data-code="PK"' in tiles   # the list the globe reads
+    assert client.get("/static/js/world.json").status_code == 200 and client.get("/static/js/globe.js").status_code == 200
 
 
 def test_station_owner_corrections(client):
