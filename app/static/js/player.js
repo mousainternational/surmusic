@@ -504,7 +504,7 @@
     }
   });
   // "Listen" buttons on pages that name a station (e.g. the Pakistan FM table) but are not a station list:
-  // look the station up and start it right here, without leaving the page.
+  // look the station up, start it, and open its own page.
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-play-q]");
     if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -524,7 +524,12 @@
           if (cc && (st.country || "").toLowerCase().indexOf(cc) !== -1) pts += 3;
           if (pts > top) { top = pts; best = st; }
         });
-        if (best) play(best, [best], "");
+        if (best) {
+          var href = best.href; delete best.href;
+          play(best, [best], "");
+          // like the station lists: start it, then open its own page (in-site, so the music keeps playing)
+          if (href && !state.locked && location.pathname !== href && window.SurNav) window.SurNav(href);
+        }
         else location.href = a.getAttribute("href") || "/search?q=" + encodeURIComponent(q);
       })
       .catch(function () { location.href = a.getAttribute("href") || "/search?q=" + encodeURIComponent(q); })

@@ -2103,7 +2103,8 @@ def api_search():
     if rate_limited("search", 60, 300):
         return jsonify({"stations": [], "error": "Too many searches. Please wait a moment."}), 429
     try:
-        return jsonify({"stations": protect(without_blocked(radio.search_stations(q))), "error": None})
+        found = protect(without_blocked(radio.search_stations(q)))
+        return jsonify({"stations": [dict(st, href=station_href(st)) for st in found], "error": None})
     except radio.RadioError as exc:
         return jsonify({"stations": [], "error": str(exc)}), 503
 
