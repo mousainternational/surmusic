@@ -503,6 +503,33 @@
       if (li2) play(stationFrom(li2), listStations(ul2), ul2.getAttribute("data-cat"));
     }
   });
+  // "Listen" buttons on pages that name a station (e.g. the Pakistan FM table) but are not a station list:
+  // look the station up and start it right here, without leaving the page.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-play-q]");
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (a.getAttribute("aria-busy") === "true") return;
+    var q = a.getAttribute("data-play-q"), cc = (a.getAttribute("data-play-country") || "").toLowerCase();
+    var words = (a.getAttribute("data-play-match") || q).toLowerCase().replace(/[^a-z0-9. ]+/g, " ").split(/\s+/).filter(Boolean);
+    a.setAttribute("aria-busy", "true");
+    fetch("/api/search?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        var list = (data && data.stations) || [], best = null, top = -1;
+        list.forEach(function (st) {
+          if (!st || !st.url) return;
+          var name = (st.name || "").toLowerCase(), pts = 0;
+          words.forEach(function (w) { if (name.indexOf(w) !== -1) pts += 2; });
+          if (cc && (st.country || "").toLowerCase().indexOf(cc) !== -1) pts += 3;
+          if (pts > top) { top = pts; best = st; }
+        });
+        if (best) play(best, [best], "");
+        else location.href = a.getAttribute("href") || "/search?q=" + encodeURIComponent(q);
+      })
+      .catch(function () { location.href = a.getAttribute("href") || "/search?q=" + encodeURIComponent(q); })
+      .then(function () { a.removeAttribute("aria-busy"); });
+  }, true);
   // broken station logos → show the coloured letter instead
   document.addEventListener("error", function (e) {
     var t = e.target;

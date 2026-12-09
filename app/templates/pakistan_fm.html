@@ -12,7 +12,7 @@
       <thead><tr><th scope="col">Station</th><th scope="col">FM</th><th scope="col">Cities</th><th scope="col">Plays</th><th scope="col">Listen</th></tr></thead>
       <tbody>{% for name, mhz, cities, kind in rows %}
         <tr><th scope="row">{{ name }}</th><td>{{ mhz }} MHz</td><td>{{ cities }}</td><td>{{ kind }}</td>
-        <td><a class="btn btn-sm btn-primary" href="/search?q={{ name.split(' FM')[0].split(' (')[0] | urlencode }}" aria-label="Listen to {{ name }}">Listen</a></td></tr>{% endfor %}
+        <td><a class="btn btn-sm btn-primary" href="/search?q={{ name.split(' FM')[0].split(' (')[0] | urlencode }}" data-play-q="{{ name.split(' FM')[0].split(' (')[0] }}" data-play-match="{{ name }}" data-play-country="Pakistan" role="button" aria-label="Listen to {{ name }}">Listen</a></td></tr>{% endfor %}
       </tbody>
     </table>
   </div>
