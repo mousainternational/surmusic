@@ -3,7 +3,8 @@
 {% block content %}
 <div class="wrap page">
   {{ ui.breadcrumbs([('Home', '/'), ('Quran translations', '/quran-translations')]) }}
-  <header class="page-head"><h1>Quran translations — live radio</h1></header>
+  <header class="page-head"><h1>Quran translation in {{ count if count else 'many' }} languages — live radio</h1>
+    <p class="muted">Hear the meaning of the Quran in your own language. Every channel below plays one translation of the Quran, live and free, with no sign-up: Urdu, English, Hindi, Punjabi, Pashto, Bengali, Farsi and more. Press a channel to listen.</p></header>
   {% if stations %}{{ ui.station_list(stations) }}{% else %}<p class="muted">Channels are loading. Please try again in a minute.</p>{% endif %}
   <p><a href="/podcasts/c/quran-translation">Quran translation podcasts →</a></p>
 </div>

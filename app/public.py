@@ -2891,10 +2891,17 @@ def api_markets():
 @bp.route("/quran-translations")
 def quran_translations_page():
     """Every Quran translation channel; the home page shows a few and links here with "All"."""
-    meta = build_meta("Quran Translation Radio in Many Languages — Listen Live", "Live Quran translation radio channels in Urdu, "
-                      "English, Hindi, Pashto, Bengali and many more languages. Free in your browser.", page="quran-translations")
-    return render_template("quran_translations.html", meta=meta, stations=protect(without_blocked(radio.quran_translations())),
-                           ld=[breadcrumb_ld([("Home", "/"), ("Quran translations", "/quran-translations")])])
+    stations = protect(without_blocked(radio.quran_translations()))
+    n = len(stations)
+    many = f"{n} languages" if n else "many languages"
+    meta = build_meta(f"Quran Translation in {many}: Live Radio, Urdu, English, Hindi", f"Listen to the Quran with translation in {many}, live and free: "
+                      "Urdu, English, Hindi, Punjabi, Pashto, Bengali, Farsi, French, Turkish and more. One channel for every language, no sign-up.",
+                      page="quran-translations")
+    ld = [breadcrumb_ld([("Home", "/"), ("Quran translations", "/quran-translations")])]
+    if n:
+        ld.append({"@context": "https://schema.org", "@type": "ItemList", "name": f"Quran translation radio in {many}", "numberOfItems": n,
+                   "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": st["name"]} for i, st in enumerate(stations[:50])]})
+    return render_template("quran_translations.html", meta=meta, stations=stations, count=n, ld=ld)
 
 
 @bp.route("/islam")

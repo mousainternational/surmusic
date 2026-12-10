@@ -75,6 +75,7 @@
   }, { passive: true });
 
   var navToken = 0;
+  var curPage = location.pathname + location.search;      // the page the content on screen belongs to
   function navigate(href, push, restoreY) {
     var token = ++navToken;
     if (push) rememberScroll();
@@ -100,6 +101,7 @@
         if (csrf && cur) cur.content = csrf.content;
         replaceHead(doc);
         if (push) history.pushState({ sm: 1, y: 0 }, "", res.url);
+        curPage = location.pathname + location.search;
         closeMenu();
         window.scrollTo({ top: restoreY || 0, left: 0, behavior: "instant" });
         newMain.focus({ preventScroll: true });
@@ -131,6 +133,11 @@
   });
   window.SurNav = function (href) { var u = new URL(href, location.href); if (swappable(u)) navigate(u.href, true); };
   window.addEventListener("popstate", function (e) {
+    if (location.pathname + location.search === curPage) {   // only the #part changed (a link like #countries): stay on this page and scroll there
+      var el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (el) el.scrollIntoView(); else if (!location.hash) window.scrollTo({ top: e.state && typeof e.state.y === "number" ? e.state.y : 0, behavior: "instant" });
+      return;
+    }
     navigate(location.href, false, e.state && typeof e.state.y === "number" ? e.state.y : 0);
   });
 

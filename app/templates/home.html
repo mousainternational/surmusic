@@ -31,6 +31,7 @@
   </div>
   <p class="small muted" id="a2hs-help" hidden>On iPhone: tap the Share button in Safari, then “Add to Home Screen”.</p>
 </div></section>
+{% set top = top_stations() %}
 <section class="section neon-sec" aria-label="Discover">
   <div class="wrap">
     <div class="neon-row">
@@ -38,7 +39,7 @@
       <a class="neon neon-2" href="#countries"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="42" r="30"/><ellipse cx="60" cy="42" rx="12" ry="30"/><path d="M30 42h60M35 28h50M35 56h50"/></svg></span><b>All stations</b></a>
       <a class="neon neon-3" href="/podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="42" rx="12"/><path d="M36 42a24 24 0 0 0 48 0M60 66v14M46 80h28"/></svg></span><b>Podcasts</b></a>
       <a class="neon neon-4" href="/genre/news"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="14" width="76" height="54" rx="8"/><path d="M34 28h28v18H34zM70 28h20M70 38h20M34 56h56"/></svg></span><b>News channels</b></a>
-      <a class="neon neon-5" href="#top-stations"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 70l24-26 18 14 38-40"/><path d="M80 18h20v20"/></svg></span><b>Trending channels</b></a>
+      <a class="neon neon-5" href="{{ '#top-stations' if top else '/top-100' }}"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 70l24-26 18 14 38-40"/><path d="M80 18h20v20"/></svg></span><b>Trending channels</b></a>
       <a class="neon neon-6" href="#top-podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M24 58V46a36 36 0 0 1 72 0v12"/><rect x="18" y="54" width="16" height="26" rx="7"/><rect x="86" y="54" width="16" height="26" rx="7"/></svg></span><b>Trending podcasts</b></a>
       <a class="neon neon-7" href="/near-me"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 80S32 54 32 34a28 28 0 0 1 56 0c0 20-28 46-28 46z"/><circle cx="60" cy="34" r="10"/></svg></span><b>Near me</b></a>
       <a class="neon neon-8" href="/my-music"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 66V22l44-10v44"/><circle cx="34" cy="66" r="10"/><circle cx="78" cy="56" r="10"/></svg></span><b>Music player</b></a>
