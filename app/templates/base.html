@@ -175,6 +175,14 @@
 {% include "_podbar.html" %}
 
 <div id="sr-announce" class="sr" aria-live="polite" aria-atomic="true"></div>
+<div class="toplayer" id="toplayer" role="region" aria-label="Radio player"><div class="wrap">
+  <div class="gb-player" data-state="idle">
+    <button type="button" class="gb-b" data-gb="prev" aria-label="Previous channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+    <button type="button" class="gb-b gb-main" data-gb="play" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+    <button type="button" class="gb-b" data-gb="next" aria-label="Next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    <div class="tp-info"><div class="gb-now tp-name">Press play to listen</div><div class="tp-status" id="tp-status"></div></div>
+  </div>
+</div></div>
 <main id="main" tabindex="-1" data-page="{{ request.endpoint }}">
   {% with msgs = get_flashed_messages(with_categories=true) %}
     {% if msgs %}<div class="wrap flashes" role="status">{% for cat, msg in msgs %}<div class="flash flash-{{ cat }}">{{ msg }}</div>{% endfor %}</div>{% endif %}

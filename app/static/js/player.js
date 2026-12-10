@@ -73,10 +73,22 @@
   });
 
   // ---------- UI ----------
+  // The banner player (home) and the strip at the top of every other page: same buttons, same state
+  function setNow(t) { document.querySelectorAll(".gb-now").forEach(function (n) { n.textContent = t; }); }
+  function syncTop(s) {
+    s = s || bar.getAttribute("data-state") || "idle";
+    document.querySelectorAll(".gb-player").forEach(function (g) {
+      g.setAttribute("data-state", s);
+      var m = g.querySelector(".gb-main"); if (m) m.setAttribute("aria-label", (s === "playing" || s === "loading") ? "Pause" : "Play");
+    });
+    var ts = document.getElementById("tp-status"); if (ts) ts.textContent = (s === "idle" || s === "playing") ? "" : (STATUS[s] || "");
+  }
+  function fitTop() { var h = document.querySelector(".site-header"); if (h) document.documentElement.style.setProperty("--hdr-h", (h.offsetWidth > window.innerWidth * 0.6 ? h.offsetHeight : 0) + "px"); }
+  window.addEventListener("resize", fitTop); fitTop();
+  document.addEventListener("page:load", function () { fitTop(); syncTop(); setNow(state.station ? "♪ " + state.station.name : "Press play to listen"); });
   function setState(s) {
     bar.setAttribute("data-state", s);
-    var gp = document.getElementById("gb-player");
-    if (gp) { gp.setAttribute("data-state", s); var gpb = document.getElementById("gb-play"); if (gpb) gpb.setAttribute("aria-label", (s === "playing" || s === "loading") ? "Pause" : "Play"); }
+    syncTop(s);
     if (s === "loading") { if (!dogSlow && !dogGive) startDog(); } else { clearDog(); }
     var st = $("pl-status");
     st.textContent = "";
@@ -129,7 +141,7 @@
   }
   function renderNow() {
     var s = state.station;
-    var gn = document.getElementById("gb-now"); if (gn) gn.textContent = s ? "♪ " + s.name : "";
+    setNow(s ? "♪ " + s.name : "Press play to listen");
     $("pl-name").textContent = s ? s.name : "Pick a station to start listening";
     var t = $("pl-thumb");
     t.innerHTML = "";
@@ -340,17 +352,17 @@
   var localList = null;
   function withLocal(go) {
     if (localList && localList.length) { go(localList); return; }
-    var gn = document.getElementById("gb-now"); if (gn) gn.textContent = "Finding channels…";
+    setNow("Finding channels…");
     fetch("/api/local-top", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
       localList = (d && d.stations) || [];
-      if (!localList.length) { if (gn) gn.textContent = "No channel found right now. Please try again."; return; }
+      if (!localList.length) { setNow("No channel found right now. Please try again."); return; }
       go(localList);
-    }, function () { if (gn) gn.textContent = "No internet. Please try again."; });
+    }, function () { setNow("No internet. Please try again."); });
   }
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("#gb-play, #gb-next, #gb-prev");
+    var b = e.target.closest("[data-gb]");
     if (!b) return;
-    var dir = b.id === "gb-next" ? 1 : b.id === "gb-prev" ? -1 : 0;
+    var dir = b.getAttribute("data-gb") === "next" ? 1 : b.getAttribute("data-gb") === "prev" ? -1 : 0;
     if (state.station) { if (dir) step(dir); else toggle(); return; }
     withLocal(function (list) { var i = dir < 0 ? list.length - 1 : 0; play(list[i], list, ""); });
   });

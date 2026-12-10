@@ -12,9 +12,9 @@
       <h2 class="gb-h"><span data-h="night" hidden>Late night vibes 🌙</span><span data-h="morning" hidden>Good morning ☀️</span><span data-h="afternoon" hidden>Good afternoon 🌤️</span><span data-h="evening" hidden>Good evening 🌆</span><span data-h="late" hidden>Good night 🌙</span></h2>
       <p class="gb-p"><span data-h="night" hidden>Soft sounds for the quiet hours</span><span data-h="morning" hidden>Start the day with your favourite radio</span><span data-h="afternoon" hidden>Music, news and podcasts from the world</span><span data-h="evening" hidden>Unwind with live radio from every country</span><span data-h="late" hidden>Calm sounds to end the day</span></p>
       <div class="gb-player" id="gb-player" data-state="idle">
-        <button type="button" class="gb-b" id="gb-prev" aria-label="Previous channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
-        <button type="button" class="gb-b gb-main" id="gb-play" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
-        <button type="button" class="gb-b" id="gb-next" aria-label="Next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+        <button type="button" class="gb-b" id="gb-prev" data-gb="prev" aria-label="Previous channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button type="button" class="gb-b gb-main" id="gb-play" data-gb="play" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+        <button type="button" class="gb-b" id="gb-next" data-gb="next" aria-label="Next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
       </div>
       <div class="gb-now" id="gb-now" aria-live="polite"></div>
     </div>
