@@ -2202,6 +2202,62 @@ def api_app_news():
                                       for k, v in data["sections"].items()] if ready else []}, 600 if ready else 0)
 
 
+_HOME_RADIO = {   # the Android home rows: key -> (tags, name words)
+    "radio": ([""], []), "news": (["news"], []),
+    "old": (["old hindi songs", "oldies", "retro", "classic hits", "old songs"], ["purana", "old", "retro"]),
+    "film": (["bollywood", "lollywood", "filmi", "hindi", "film songs"], ["film", "bollywood"]),
+    "folk": (["folk", "folk music", "punjabi", "sindhi", "pashto", "traditional"], ["folk", "punjabi"]),
+    "islamic": (["islamic", "quran", "naat", "religion"], ["quran", "islam", "naat"]),
+}
+
+
+@bp.route("/api/app/home")
+def api_app_home():
+    """Everything the Android home needs in ONE request (radio rows of the visitor's country + podcast rows + famous voices),
+    so the phone does not ask 40 small questions. Only lists that are already ready are included; nothing here waits for Apple."""
+    from . import podcasts
+    cc = (request.args.get("cc") or request.headers.get("CF-IPCountry") or "PK").strip().upper()[:2]
+    if len(cc) != 2 or not cc.isalpha():
+        cc = "PK"
+    pods = {}
+    for ask in [x.strip()[:40] for x in (request.args.get("s") or "").split(",") if x.strip()][:40]:
+        slug = ("top-" + cc.lower() if cc.lower() in podcasts.NEAR else "top-world") if ask == "near" else ask
+        try:
+            if slug == "faiths":
+                lists = [(podcasts._cat.get(k) or (0, []))[1][:4] for k, _n in podcasts.FAITHS]
+                rows = [r for i in range(4) for rs in lists for r in rs[i:i + 1]]
+            elif podcasts.valid(slug):
+                rows = (podcasts._cat.get(slug) or (0, []))[1]
+            else:
+                rows = []
+        except Exception:
+            rows = []
+        if rows:
+            pods[ask] = [{"i": r["id"], "n": r["name"], "a": r["artist"], "m": r["img"]} for r in rows[:24]]
+    rad = {}
+    for key, (tags, words) in _HOME_RADIO.items():
+        seen, out = set(), []
+
+        def add(rows):
+            for st in rows:
+                if st.get("stationuuid") not in seen and st.get("url_resolved"):
+                    seen.add(st.get("stationuuid"))
+                    out.append(st)
+        for t in tags:
+            add(radio.app_stations(cc, tag=t, limit=30))
+        if len(out) < 8:
+            for w in words:
+                add(radio.app_stations(cc, name=w, limit=30))
+        if out:
+            rad[key] = out[:30]
+    try:
+        people = _famous_voices(2000)
+        voices = [{"slug": path.rsplit("/", 1)[-1], "n": label, "m": cover or ""} for path, label, cover in people][:30]
+    except Exception:
+        voices = []
+    return _json_cached({"cc": cc, "pods": pods, "radio": rad, "voices": voices}, 300 if (pods or rad) else 0)
+
+
 @bp.route("/api/app/voices")
 def api_app_voices():
     """Famous voices for the Android app: only people who really have podcasts or talks."""

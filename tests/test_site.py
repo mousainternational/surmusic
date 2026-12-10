@@ -436,3 +436,12 @@ def test_local_top_for_the_home_banner_player(client):
     assert r.status_code == 200 and d["country"] and d["stations"] and d["stations"][0]["url"]
     page = client.get("/").get_data(as_text=True)
     assert 'id="gb-play"' in page and 'id="gb-next"' in page and 'id="gb-prev"' in page
+
+
+def test_app_home_bundle_is_one_request(client):
+    r = client.get("/api/app/home?cc=PK&s=top-pk,faiths,cricket")
+    assert r.status_code == 200
+    d = r.get_json()
+    assert d["cc"] == "PK" and set(d) == {"cc", "pods", "radio", "voices"}
+    assert isinstance(d["pods"], dict) and isinstance(d["radio"], dict)
+    assert client.get("/api/app/home?cc=%3Cx&s=nonsense").status_code == 200
