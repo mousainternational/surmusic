@@ -2234,6 +2234,8 @@ def api_app_home():
             rows = []
         if rows:
             pods[ask] = [{"i": r["id"], "n": r["name"], "a": r["artist"], "m": r["img"]} for r in rows[:24]]
+        elif slug != "faiths" and podcasts.valid(slug) and not current_app.config.get("TESTING"):
+            threading.Thread(target=lambda sl=slug: podcasts.category(sl), daemon=True, name="home-warm").start()   # not ready yet: build it now, the next request has it
     rad = {}
     for key, (tags, words) in _HOME_RADIO.items():
         seen, out = set(), []
@@ -2255,7 +2257,7 @@ def api_app_home():
         voices = [{"slug": path.rsplit("/", 1)[-1], "n": label, "m": cover or ""} for path, label, cover in people][:30]
     except Exception:
         voices = []
-    return _json_cached({"cc": cc, "pods": pods, "radio": rad, "voices": voices}, 300 if (pods or rad) else 0)
+    return _json_cached({"cc": cc, "pods": pods, "radio": rad, "voices": voices}, 300 if (pods and rad) else (20 if (pods or rad) else 0))
 
 
 @bp.route("/api/app/voices")
