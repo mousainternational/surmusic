@@ -2072,3 +2072,7 @@ html { scroll-padding-top: 16px; }
 @keyframes gbpulse { 50% { transform: scale(.94); } }
 .gb-now { margin-top: 10px; min-height: 1.3em; font-size: .95rem; opacity: .95; text-shadow: 0 1px 6px rgba(0,0,0,.4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 700px) { .gb-b { width: 46px; height: 46px; } .gb-main { width: 64px; height: 64px; } .gb-text { max-width: 74%; } }
+
+/* Home: the banner is the player, so the bar at the bottom is not shown here (it stays on every other page) */
+body.page-home #player { display: none; }
+body.page-home { padding-bottom: env(safe-area-inset-bottom); }
