@@ -2117,6 +2117,25 @@ def api_search():
         return jsonify({"stations": [], "error": str(exc)}), 503
 
 
+@bp.route("/api/local-top")
+def api_local_top():
+    """The most popular stations of the visitor's own country (Pakistan when the country is unknown): the big Play
+    button on the home banner starts the first one, Next and Back walk through the rest."""
+    from .topics import CODE_TO_COUNTRY
+    slug = CODE_TO_COUNTRY.get(visitor_country())
+    if slug not in TOPICS or TOPICS[slug].get("kind") != "country":
+        slug = "pakistan"
+    try:
+        found = protect(without_blocked(radio.genre_stations(slug)))[:30]
+        err = None
+    except radio.RadioError as exc:
+        found, err = [], str(exc)
+    resp = jsonify({"country": TOPICS[slug].get("label", slug.title()), "stations": [dict(st, href=station_href(st)) for st in found], "error": err})
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["Vary"] = "CF-IPCountry"
+    return resp
+
+
 @bp.route("/api/me")
 def api_me():
     u = current_user()

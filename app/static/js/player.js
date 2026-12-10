@@ -75,6 +75,8 @@
   // ---------- UI ----------
   function setState(s) {
     bar.setAttribute("data-state", s);
+    var gp = document.getElementById("gb-player");
+    if (gp) { gp.setAttribute("data-state", s); var gpb = document.getElementById("gb-play"); if (gpb) gpb.setAttribute("aria-label", (s === "playing" || s === "loading") ? "Pause" : "Play"); }
     if (s === "loading") { if (!dogSlow && !dogGive) startDog(); } else { clearDog(); }
     var st = $("pl-status");
     st.textContent = "";
@@ -127,6 +129,7 @@
   }
   function renderNow() {
     var s = state.station;
+    var gn = document.getElementById("gb-now"); if (gn) gn.textContent = s ? "♪ " + s.name : "";
     $("pl-name").textContent = s ? s.name : "Pick a station to start listening";
     var t = $("pl-thumb");
     t.innerHTML = "";
@@ -333,6 +336,24 @@
     pause: function () { pause(); }
   };
   $("pl-play").addEventListener("click", toggle);
+  // Home banner: one big Play (starts the top channel of the visitor's own country), Back and Next
+  var localList = null;
+  function withLocal(go) {
+    if (localList && localList.length) { go(localList); return; }
+    var gn = document.getElementById("gb-now"); if (gn) gn.textContent = "Finding channels…";
+    fetch("/api/local-top", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
+      localList = (d && d.stations) || [];
+      if (!localList.length) { if (gn) gn.textContent = "No channel found right now. Please try again."; return; }
+      go(localList);
+    }, function () { if (gn) gn.textContent = "No internet. Please try again."; });
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("#gb-play, #gb-next, #gb-prev");
+    if (!b) return;
+    var dir = b.id === "gb-next" ? 1 : b.id === "gb-prev" ? -1 : 0;
+    if (state.station) { if (dir) step(dir); else toggle(); return; }
+    withLocal(function (list) { var i = dir < 0 ? list.length - 1 : 0; play(list[i], list, ""); });
+  });
   $("pl-next").addEventListener("click", function () { step(1); });
   $("pl-prev").addEventListener("click", function () { step(-1); });
   $("pl-vol").addEventListener("input", function (e) { audio.volume = Number(e.target.value); local("sm-volume", audio.volume); });

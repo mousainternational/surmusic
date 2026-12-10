@@ -2054,3 +2054,21 @@ html { scroll-padding-top: 16px; }
 @media (min-width: 760px) { .stations, .with-side .stations { --cols: 2; } }
 @media (min-width: 1180px) { .page-home .stations { --cols: 3; } }
 .stations.compact, .now-card .stations { --cols: 1; }
+
+/* home banner player: one big Play with Back and Next, the banner's look is unchanged */
+.gb-player { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.gb-b { width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: #fff;
+  background: rgba(255,255,255,.22); backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(0,0,0,.25); transition: transform .15s, background .15s; }
+.gb-b svg { width: 26px; height: 26px; fill: currentColor; }
+.gb-b:hover { background: rgba(255,255,255,.34); transform: scale(1.06); }
+.gb-b:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.gb-main { width: 76px; height: 76px; background: #fff; color: #c2307a; }
+.gb-main:hover { background: #fff; }
+.gb-main svg { width: 38px; height: 38px; }
+.gb-main .i-pause { display: none; }
+.gb-player[data-state="playing"] .gb-main .i-play, .gb-player[data-state="loading"] .gb-main .i-play { display: none; }
+.gb-player[data-state="playing"] .gb-main .i-pause, .gb-player[data-state="loading"] .gb-main .i-pause { display: block; }
+.gb-player[data-state="loading"] .gb-main { animation: gbpulse 1s infinite; }
+@keyframes gbpulse { 50% { transform: scale(.94); } }
+.gb-now { margin-top: 10px; min-height: 1.3em; font-size: .95rem; opacity: .95; text-shadow: 0 1px 6px rgba(0,0,0,.4); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 700px) { .gb-b { width: 46px; height: 46px; } .gb-main { width: 64px; height: 64px; } .gb-text { max-width: 74%; } }

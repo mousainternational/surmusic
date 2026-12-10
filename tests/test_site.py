@@ -427,3 +427,12 @@ def test_footer_social_icons(client, app):
     sprite = client.get("/static/img/social.svg").get_data(as_text=True)
     for key in ("social_facebook", "social_youtube", "social_x", "social_instagram", "social_tiktok"):
         assert f'id="{key}"' in sprite
+
+
+def test_local_top_for_the_home_banner_player(client):
+    """The big Play button on the home banner asks for the visitor's own country (Pakistan when unknown)."""
+    r = client.get("/api/local-top")
+    d = r.get_json()
+    assert r.status_code == 200 and d["country"] and d["stations"] and d["stations"][0]["url"]
+    page = client.get("/").get_data(as_text=True)
+    assert 'id="gb-play"' in page and 'id="gb-next"' in page and 'id="gb-prev"' in page
