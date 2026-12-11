@@ -48,14 +48,12 @@ def test_pages_ask_for_more_shows_from_both_directories_and_the_app_gets_up_to_2
     assert len(client.get("/api/podcasts/c/urdu").get_json()["items"]) == 600
 
 
-def test_a_category_page_shows_its_podcasts_first_and_keeps_the_category_list_folded(client):
+def test_a_category_page_shows_its_podcasts_first_and_has_no_category_chips(client):
     html = client.get("/podcasts/c/islamic-scholars").get_data(as_text=True)
-    box = html.split('<details class="pod-cats-box">', 1)[1].split("</details>", 1)[0]
-    assert 'class="chip' in box and html.index("pod-cats-box") < html.index('class="pod-grid"')
-    assert "<details class=\"pod-cats-box\" open" not in html                 # folded: the shows are the first thing seen
+    assert "pod-cats" not in html and 'class="chip' not in html                      # no tab strip, folded or open
     assert "podcasts on this page" in html or "podcast on this page" in html
     index = client.get("/podcasts").get_data(as_text=True)
-    assert "<details class=\"pod-cats-box\" open" not in index and 'class="chip active" href="/podcasts"' in index   # no tab strip is shown: the category links sit in a folded box (crawlable)
+    assert "pod-cats" not in index
     assert 'cur === "islamic-scholars" ? "islamic"' in client.get("/static/js/podrows.js").data.decode()
 
 
