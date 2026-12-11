@@ -20,7 +20,7 @@ API = "https://itunes.apple.com"
 UA = "SurMusicRadio/1.0 (+https://www.surmusicradio.com)"
 # Pakistani and well-known Islamic scholars: (search words, a word that must be in the show or podcaster name).
 # Only the ones that really have a podcast in the Apple directory are shown; the others are skipped by themselves.
-SCHOLARS = [("Dr Israr Ahmed", "israr"), ("Engineer Muhammad Ali Mirza", "mirza"), ("Mufti Tariq Masood", "masood"),
+SCHOLARS = [("Dr Israr Ahmed", "israr"), ("Engineer Muhammad Ali Mirza", "ali mirza"), ("Mufti Tariq Masood", "masood"),
             ("Maulana Tariq Jameel", "jameel"), ("Javed Ahmad Ghamidi", "ghamidi"), ("Mufti Taqi Usmani", "usmani"),
             ("Molana Ilyas Qadri", "qadri"), ("Maulana Ishaq", "ishaq"), ("Mufti Menk", "menk"), ("Nouman Ali Khan", "nouman"),
             ("Yasir Qadhi", "qadhi"), ("Dr Zakir Naik", "zakir"), ("Molana Tariq Jamil bayan", "jamil"),
@@ -33,7 +33,8 @@ TAKE_TURNS = {"islamic"}      # pages whose searches are different kinds of show
 # slug -> (page title, [recipe steps]). A step is ("scholars",), ("chart", country) or ("search", words, country).
 CATEGORIES = {
     "islamic-scholars": ("Islamic scholars", [("scholars",), ("search", "urdu islamic bayan", "PK"), ("search", "islamic lectures urdu", "PK"),
-                                                  ("search", "shia majlis urdu", "PK"), ("search", "ahlulbayt lectures", "US")]),
+                                                  ("search", "naat sharif", "PK"), ("search", "qawwali", "PK"), ("search", "noha manqabat", "PK"),
+                                                  ("search", "qasida", "US"), ("search", "majlis urdu", "PK")]),
     "urdu": ("Urdu podcasts", [("search", "urdu podcast", "PK"), ("search", "pakistan podcast", "PK")]),
     "islamic": ("Islamic lectures & Quran", [("search", "islamic lectures", "US"), ("search", "quran tafseer", "US"), ("search", "seerah", "US"),
                                               ("search", "ahlulbayt majlis podcast", "US"), ("search", "shia islam podcast", "US")]),
@@ -166,9 +167,13 @@ def _https(url):
 _ADULT = re.compile(r"\b(sex|sexy|sexual|erotic|erotica|porn|xxx|nsfw|18\+|adult|kamasutra|hot stor|nude|fetish|dirty)", re.I)
 
 
+_NOT_LISTED = re.compile(r"ahmadi|ahmadiyy|qadiani|qadiyani|mirza ghulam|masroor|alislam|review of religions|lajna|khuddam|\bmta\b", re.I)
+
+
 def _family_ok(name, artist):
-    """Family-friendly lists only: adult shows are never listed."""
-    return not _ADULT.search(f"{name} {artist}")
+    """Family-friendly lists only: adult shows are never listed. Ahmadiyya (Qadiani) shows are not listed on this site."""
+    text = f"{name} {artist}"
+    return not (_ADULT.search(text) or _NOT_LISTED.search(text))
 
 
 def _row(r, strict=True):
