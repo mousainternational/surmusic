@@ -31,7 +31,7 @@
     var menu = document.getElementById("menu"), tg = document.querySelector(".nav-toggle");
     if (menu && tg && !menu.classList.contains("open")) tg.click();
     var d = menu && menu.querySelector(b.getAttribute("data-menu-open"));
-    if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ block: "start" }); }, 30); }
+    if (d) setTimeout(function () { d.open = true; d.scrollIntoView({ block: "start" }); }, 80);      // after the page's own "tap outside closes" handlers have run
   });
   // ---------- phone side strip: the arrow hides and shows it (remembered)
   (function () {
@@ -53,7 +53,7 @@
     var menu = document.getElementById("menu");
     if (!t) {
       // tap outside the open menu closes it
-      if (menu && menu.classList.contains("open") && !e.target.closest("#menu")) closeMenu();
+      if (menu && menu.classList.contains("open") && !e.target.closest("#menu, [data-menu-open]")) closeMenu();
       return;
     }
     var open = menu.classList.toggle("open");

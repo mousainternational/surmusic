@@ -1,0 +1,16 @@
+{#- Rows of big station cards, one moving strip per category, like the app (used on the home page and on /radio) -#}
+{%- for label, href, slug, stations in rows %}
+  <section class="rc-sec" aria-label="{{ label }}">
+    <div class="section-head"><h2 class="h3">{{ label }}</h2><a href="{{ href }}">All →</a></div>
+    <ul class="stations rc-row" data-cat="{{ slug }}">
+      {%- for st in stations %}
+      <li class="st rc-card" data-station="{{ station_json(st) }}" data-uuid="{{ st.uuid }}"{% if station_href(st) %} data-href="{{ station_href(st) }}"{% endif %}>
+        <button class="st-play" type="button" aria-label="Play {{ st.name }}">
+          <span class="thumb rc-logo {{ thumb_class(st.name) }}" data-letter="{{ (st.name or '?')[:1] | upper }}">{% if st.favicon %}<img src="{{ st.favicon }}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="150" height="150">{% endif %}</span>
+          <span class="rc-name">{{ st.name }}</span>
+        </button>
+      </li>
+    {%- endfor %}
+    </ul>
+  </section>
+{%- endfor %}

@@ -984,7 +984,7 @@ def home():
                            popular=_popular(), home_faq=islam_data.HOME_FAQ, market_sections=markets.view(),
                            guides=blog_data.posts_sorted()[:3],
                            pod_cats=sorted(((k, v[0]) for k, v in podcasts.CATEGORIES.items() if not k.startswith("top-")), key=lambda x: x[1].lower()),
-                           filters=_home_filters(),
+                           filters=_home_filters(), radio_rows=_radio_rows(RADIO_ROWS[:5]),
                            trending=_trend_rows(trends.top(6)),
                            ld=[website_ld(), webapp_ld(), organization_ld(), faq_ld(islam_data.HOME_FAQ)])
 
@@ -1581,11 +1581,10 @@ def stations_az(letter):
 RADIO_ROWS = ["pakistan", "india", "news", "relax-sleep", "old-songs", "islamic", "quran", "naat", "ghazal", "qawwali", "sufi", "pop", "lofi", "dance", "jazz", "rock", "hip-hop", "kids", "sports"]
 
 
-@bp.route("/radio")
-def radio_page():
-    """Radio like the app: one moving strip of big station cards for every category."""
+def _radio_rows(slugs):
+    """[(label, href, slug, stations)] for the moving strips of big cards (home page and /radio)."""
     rows = []
-    for slug in RADIO_ROWS:
+    for slug in slugs:
         if slug not in TOPICS:
             continue
         try:
@@ -1594,6 +1593,13 @@ def radio_page():
             found = []
         if found:
             rows.append((TOPICS[slug].get("label", slug.title()), topic_path(slug), slug, found))
+    return rows
+
+
+@bp.route("/radio")
+def radio_page():
+    """Radio like the app: one moving strip of big station cards for every category."""
+    rows = _radio_rows(RADIO_ROWS)
     meta = build_meta("Live Radio — Free Radio Stations by Category",
                       "Free live radio by category: Pakistan, India, news, old songs, Islamic, Quran, Naat, Ghazal, Qawwali, Sufi, pop, lo-fi, jazz and more. Press a card and it plays.",
                       page="radio")

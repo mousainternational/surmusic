@@ -2,6 +2,6 @@
 (function () {
   try {
     var t = localStorage.getItem("sm-theme");
-    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+    document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");   // dark like the app unless the visitor chose light
   } catch (e) { /* storage blocked: follow the system setting */ }
 })();

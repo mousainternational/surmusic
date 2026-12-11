@@ -2095,7 +2095,7 @@ body.page-home #toplayer { display: none; }
 }
 
 /* ===== phones: a thin scrolling side strip with small text (hide / show with the arrow); computers keep the big side panel ===== */
-:root { --rail-w: 84px; }
+:root { --rail-w: 96px; }
 .rail, .rail-arrow { display: none; }
 @media (max-width: 1099px) {
   body:not(.admin) .rail { display: block; position: fixed; z-index: 62; top: 0; bottom: 0; left: 0; width: var(--rail-w); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -2103,7 +2103,7 @@ body.page-home #toplayer { display: none; }
   .rail::-webkit-scrollbar { display: none; }
   .rail h4 { margin: 12px 0 3px; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #ff9d5c; font-weight: 700; }
   .rail h4:first-child { margin-top: 2px; }
-  .rail a, .rail button { display: block; width: 100%; padding: 5px 4px; border: 0; border-radius: 6px; background: none; color: #e9e4f5; font: inherit; font-size: .74rem; font-weight: 500; line-height: 1.25;
+  .rail a, .rail button { display: block; width: 100%; padding: 6px 4px; border: 0; border-radius: 6px; background: none; color: #e9e4f5; font: inherit; font-size: .72rem; letter-spacing: -.01em; font-weight: 500; line-height: 1.25;
     text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
   .rail a.on { background: linear-gradient(90deg, rgba(255,95,126,.35), transparent); color: #fff; font-weight: 700; }
   body:not(.admin) .rail-arrow { display: grid; place-items: center; position: fixed; z-index: 63; top: 50%; left: var(--rail-w); width: 20px; height: 54px; margin-top: -27px; padding: 0; border: 0;
