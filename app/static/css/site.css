@@ -2201,3 +2201,17 @@ body.page-home #toplayer { display: none; }
 /* small "no stations here yet" card */
 .no-station { padding: 16px 18px; margin: 14px 0; border: 1px dashed var(--line, #d9d2ea); }
 .no-station .ns-en { font-size: .98rem; line-height: 1.6; margin: 0; }
+
+/* prettier Play: glowing white button with a soft halo, glass Back / Next, smooth press */
+.gb-b { background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(40,0,60,.22); transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.gb-b:active { transform: scale(.94); }
+.gb-main { position: relative; border: 0; background: radial-gradient(circle at 30% 25%, #fff 0%, #fff 45%, #ffe1f0 100%); color: #e0307f;
+  box-shadow: 0 10px 26px rgba(50,0,70,.38), 0 0 0 7px rgba(255,255,255,.24), inset 0 -3px 6px rgba(224,48,127,.18); }
+.gb-main:hover { background: radial-gradient(circle at 30% 25%, #fff 0%, #fff 50%, #ffd2e8 100%); box-shadow: 0 12px 30px rgba(50,0,70,.45), 0 0 0 9px rgba(255,255,255,.3), inset 0 -3px 6px rgba(224,48,127,.2); }
+.gb-main .i-play { transform: translateX(2px); filter: drop-shadow(0 2px 3px rgba(224,48,127,.35)); }
+.gb-main::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); opacity: 0; pointer-events: none; }
+.gb-player[data-state="idle"] .gb-main::after, .gb-player[data-state="paused"] .gb-main::after { animation: gb-halo 2.4s ease-out infinite; }
+.gb-player[data-state="playing"] .gb-main::after { opacity: .9; border-color: rgba(255,255,255,.85); animation: gb-halo 1.8s ease-out infinite; }
+@keyframes gb-halo { 0% { transform: scale(.92); opacity: .75; } 100% { transform: scale(1.38); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gb-main::after { animation: none !important; } }
