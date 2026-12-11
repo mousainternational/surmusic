@@ -474,6 +474,13 @@ def _podcast_cats():
     return sorted(((f"/podcasts/c/{k}", v[0]) for k, v in podcasts.CATEGORIES.items()), key=lambda x: x[1].lower())
 
 
+APPLE_CATS = ["news", "business", "comedy", "technology", "health", "kids", "education", "science", "sports", "true-crime",
+              "society", "arts", "history", "fiction", "government", "leisure", "music", "tv-film"]
+
+
+bp.add_app_template_global(APPLE_CATS, "apple_cats")
+
+
 @bp.app_template_global("religious_types")
 def _religious_types():
     from .topics import RELIGIOUS_TYPES
@@ -1578,14 +1585,15 @@ def stations_az(letter):
                            ld=[breadcrumb_ld(crumbs)])
 
 
-RADIO_ROWS = ["pakistan", "india", "news", "religious", "relax-sleep", "old-songs", "ghazal", "qawwali", "sufi", "pop", "lofi", "dance", "jazz", "rock", "hip-hop", "kids", "sports"]
+# Only radio-browser's own tags (plus Relax & sleep, first, under the player), each as a moving strip.
+RADIO_ROWS = ["relax-sleep", "news", "pop", "rock", "jazz", "classical", "dance", "hip-hop", "talk", "country-music", "80s-90s", "latin", "reggae", "metal", "christian", "sports"]
 
 
 ICON_COUNTRIES = ["pakistan", "india", "saudi-arabia", "uae", "uk", "usa", "canada", "australia", "bangladesh", "turkey", "egypt", "indonesia",
                   "malaysia", "qatar", "kuwait", "oman", "iran", "afghanistan", "nepal", "sri-lanka", "germany", "france", "spain", "italy"]
-ICON_CATEGORIES = [("news", "📰"), ("religious", "🕌"), ("old-songs", "🎞️"), ("ghazal", "🎶"), ("qawwali", "🪘"), ("pop", "🎤"),
-                   ("lofi", "🎧"), ("dance", "💃"), ("jazz", "🎷"), ("rock", "🎸"), ("hip-hop", "🎹"), ("classical", "🎻"), ("sports", "⚽"), ("kids", "🧸"),
-                   ("relax-sleep", "🌧️"), ("talk", "🎙️")]
+ICON_CATEGORIES = [("relax-sleep", "🌧️"), ("news", "📰"), ("pop", "🎤"), ("rock", "🎸"), ("jazz", "🎷"), ("classical", "🎻"), ("dance", "💃"),
+                   ("hip-hop", "🎹"), ("talk", "🎙️"), ("country-music", "🤠"), ("80s-90s", "📼"), ("latin", "💃"), ("reggae", "🌴"),
+                   ("metal", "🤘"), ("christian", "✝️"), ("sports", "⚽")]
 
 
 @bp.app_template_global("icon_countries")
