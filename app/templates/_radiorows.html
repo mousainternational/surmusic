@@ -26,7 +26,7 @@
     l.slice(0,24).forEach(function(st){var li=document.createElement("li");li.className="st rc-card";
       li.setAttribute("data-station",JSON.stringify(st));li.setAttribute("data-uuid",st.uuid);if(st.href)li.setAttribute("data-href",st.href);
       var b=document.createElement("button");b.className="st-play";b.type="button";b.setAttribute("aria-label","Play "+st.name);
-      var t=document.createElement("span");t.className="thumb rc-logo";t.setAttribute("data-letter",(st.name||"?").charAt(0).toUpperCase());
+      var t=document.createElement("span");var h=0,nm=st.name||"";for(var i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))%360;t.className="thumb rc-logo c"+(h%7);t.setAttribute("data-letter",(st.name||"?").charAt(0).toUpperCase());
       if(st.favicon){var im=document.createElement("img");im.src=st.favicon;im.alt="";im.loading="lazy";im.referrerPolicy="no-referrer";im.width=150;im.height=150;t.appendChild(im);}
       var n=document.createElement("span");n.className="rc-name";n.textContent=st.name;b.appendChild(t);b.appendChild(n);li.appendChild(b);ul.appendChild(li);});
     sec.hidden=false;}).catch(function(){});})();
