@@ -92,6 +92,16 @@
         <summary class="hd-pill">🏙️ City wise</summary>
         <div class="hd-panel hd-tall"><p class="muted">Loading…</p></div>
       </details>
+      <div class="side-cats side-disc" aria-label="Discover">
+        <p class="side-cats-h">Discover</p>
+        <a class="side-cat{{ ' on' if here == '/near-me' }}" href="/near-me">📍 Near me</a>
+        <a class="side-cat" href="/#countries">🌐 All stations</a>
+        <a class="side-cat{{ ' on' if here == '/top-100' }}" href="/top-100">📈 Trending channels</a>
+        <a class="side-cat" href="/#top-podcasts">🎧 Trending podcasts</a>
+        <a class="side-cat{{ ' on' if here == '/genre/news' }}" href="/genre/news">📰 News channels</a>
+        <a class="side-cat{{ ' on' if here.startswith('/genre/religious') }}" href="/genre/religious">🕌 Religious</a>
+        <button type="button" class="side-cat side-surprise" data-surprise>🎲 Surprise me</button>
+      </div>
       <div class="side-cats side-pod" aria-label="Podcasts">
         <details class="side-more">
           <summary class="side-cat">🎙️ Podcasts</summary>

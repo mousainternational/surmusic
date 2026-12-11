@@ -22,7 +22,7 @@ def test_links_on_islam_page_and_questions_are_real(client):
         hrefs |= set(re.findall(r'href="(/[^"#?]*)"', t)) | set(re.findall(r"\]\((/[^)#?]*)\)", t))
     assert len(hrefs) > 20
     for h in hrefs:
-        want = 302 if h == "/download/android" else 200          # the header badge forwards to Google Play
+        want = 302 if h in ("/download/android", "/near-me") else 200          # the header badge forwards to Google Play
         assert client.get(h).status_code == want, h
 
 

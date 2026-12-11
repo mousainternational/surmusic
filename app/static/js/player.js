@@ -312,6 +312,7 @@
     if (state.station) { play(state.station); return; }
     var first = document.querySelector("ul.stations li.st");
     if (first) play(stationFrom(first), listStations(first.parentElement), first.parentElement.dataset.cat);
+    else withLocal(function (list) { play(list[0], list, ""); });      // nothing on this page: the top channel of the visitor's own country
   }
   function step(dir) {
     if (!state.list.length) { toggle(); return; }       // nothing chosen yet: start the first station on the page
@@ -359,6 +360,10 @@
       go(localList);
     }, function () { setNow("No internet. Please try again."); });
   }
+  document.addEventListener("click", function (e) {                    // side menu "Surprise me": a random channel of the visitor's country
+    if (!e.target.closest("[data-surprise]")) return;
+    withLocal(function (list) { var i = Math.floor(Math.random() * list.length); play(list[i], list, ""); });
+  });
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-gb]");
     if (!b) return;
