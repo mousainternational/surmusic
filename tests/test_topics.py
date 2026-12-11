@@ -86,30 +86,11 @@ def test_accessibility_page_and_world_links(client):
         assert client.get(f"/genre/{slug}").status_code == 200
 
 
-def test_category_tabs(client):
-    def parts(path):
+def test_category_pages_have_no_tab_strip(client):
+    for path in ("/bollywood", "/genre/quran", "/country/pakistan", "/genre/news"):
         html = client.get(path).get_data(as_text=True)
-        nav = html.split("data-nav-tabs", 1)[1].split("</nav>", 1)[0]
-        tabs = re.findall(r'<a class="nt-tab( on)?"[^>]*data-tab="([^"]+)"', nav)
-        return nav, tabs
-    nav, tabs = parts("/bollywood")
-    assert [t for _, t in tabs] == ["music", "news", "sports", "talk", "religious", "accessibility", "az"]
-    assert [t for on, t in tabs if on] == ["music"]
-    for href in ("/bollywood", "/lollywood", "/hollywood", "/genre/ghazal", "/genre/news", "/genre/cricket",
-                 "/genre/islamic", "/genre/christian", "/genre/bhajan"):
-        assert f'href="{href}"' in nav, href
-    # nothing in the buttons points at one school of thought, and Quran / Naat have no tab of their own
-    for word in ("madani", "majlis", "hadith", "Dawat", "/genre/quran", "/genre/naat"):
-        assert word not in nav, word
-    nav, tabs = parts("/genre/quran")                     # Quran lives under Religious → Islamic
-    assert [t for on, t in tabs if on] == ["religious"]
-    assert ">All Islamic<" not in nav and "Naat &amp; Hamd" not in nav      # no small Islamic tabs
-    assert [t for on, t in parts("/country/pakistan")[1] if on] == []          # countries live in the header menu
-    assert 'data-tab="languages"' not in nav and 'data-tab="countries"' not in nav
-    assert [t for on, t in parts("/genre/news")[1] if on] == ["news"]
-    # the pages that hold those stations are still there for Google
-    xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert client.get("/genre/madani").status_code == 200
+        assert "data-nav-tabs" not in html and 'class="cat-row"' not in html, path
+    assert client.get("/genre/madani").status_code == 200          # the pages that hold those stations are still there for Google
 
 
 def test_popular_list_merges_duplicates_and_never_links_to_a_missing_page(client, app):
@@ -257,8 +238,7 @@ def test_city_pages_near_me_and_station_faq(client):
     assert 'href="/genre/lahore"' in client.get("/radio-stations").get_data(as_text=True)
     assert client.get("/near-me").status_code == 302
     html = client.get("/genre/quran").get_data(as_text=True)
-    listing = html.split("data-nav-tabs", 1)[1].split("</nav>", 1)[1]     # the station list, not the News tab chips
-    href = re.search(r'href="(/station/[^"]+)"', listing).group(1)
+    href = re.search(r'href="(/station/[^"]+)"', html).group(1)
     page = client.get(href).get_data(as_text=True)
     assert "FAQPage" in page and "stops playing" in page
 
@@ -322,7 +302,7 @@ def test_song_name_is_clean_text():
 
 def test_accessibility_tab_and_seo(client):
     home = client.get("/bollywood").get_data(as_text=True)
-    assert 'data-tab="accessibility"' in home and 'data-sub="accessibility"' in home
+    assert 'data-tab="accessibility"' not in home
     page = client.get("/accessibility").get_data(as_text=True)
     assert 'id="keyboard-shortcuts"' in page
     assert "FAQPage" in page and "radio for blind people" in page and "نابینا" in page

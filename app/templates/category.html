@@ -23,7 +23,6 @@
   </header>
   <div class="strip-in-copy">{{ ui.find_bar() }}</div>
   {% if rel_chips %}<div class="rel-under rel-mobile">{{ rel_chips }}</div>{% endif %}
-  <details class="more-types"><summary>All radio types</summary>{{ ui.genre_chips(genre or cat) }}</details>
   </div>
   <div class="page-top-mid">
     {% if trending %}{{ tr.strip(trending, 'Trending now: live commentary and news') }}

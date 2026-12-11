@@ -78,41 +78,9 @@
   '/accessibility': '<circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.500 8-1.500M12 10v5M12 15l-4 6M12 15l4 6"/>'
 } %}
 
-{% macro find_bar(skip=()) -%}
-{%- set filters = find_filters() %}
-<nav class="cat-row" aria-label="Categories">
-  {% for label, target in filters[2] if label not in skip %}{%- set here = request.path == target or (label == 'Religious' and request.path in ('/genre/islamic', '/genre/christian', '/genre/bhajan', '/genre/gurbani', '/genre/jewish')) -%}
-<a class="cat-box{{ ' has-sub' if label == 'Religious' }}{{ ' on' if here }}" href="{{ target }}"{% if here %} aria-current="page"{% endif %}><svg class="cat-ic" viewBox="0 0 24 24" aria-hidden="true">{{ cat_icons.get(target, '<circle cx="12" cy="12" r="8"/>')|safe }}</svg><span>{{ label }}</span></a>{% endfor %}
-</nav>
-{%- endmacro %}
+{% macro find_bar(skip=()) -%}{#- the big colour category boxes were removed from every page; categories live in the side panel and on /radio -#}{%- endmacro %}
 
-{% macro genre_chips(active='') -%}
-<nav class="nav-tabs" aria-label="Radio categories" data-nav-tabs>
-  <div class="nt-main" role="tablist">
-  {%- for t in nav_tabs(active) %}
-    <a class="nt-tab{{ ' on' if t.on }}" href="/radio-stations" role="tab" data-tab="{{ t.key }}" aria-selected="{{ 'true' if t.on else 'false' }}">{{ t.label }}</a>
-  {%- endfor %}
-  </div>
-  {%- for t in nav_tabs(active) %}
-  <div class="nt-sub chips" data-sub="{{ t.key }}" role="tabpanel" aria-label="{{ t.label }}"{% if not t.on %} hidden{% endif %}>
-    {%- set cut = 40 if t.key == 'az' else 12 %}
-    {%- for href, label, on in t.subs[:cut] %}
-    <a class="chip{{ ' active' if on }}" href="{{ href }}"{% if on %} aria-current="page"{% endif %}>{{ label }}</a>
-    {%- endfor %}
-    {%- if t.subs | length > cut %}
-    <details class="nt-more"><summary class="chip chip-more">More</summary>
-      <div class="chips">
-      {%- for href, label, on in t.subs[cut:] %}
-        <a class="chip{{ ' active' if on }}" href="{{ href }}"{% if on %} aria-current="page"{% endif %}>{{ label }}</a>
-      {%- endfor %}
-      </div>
-    </details>
-    {%- endif %}
-    <a class="chip chip-more" href="/radio-stations">All types &amp; countries →</a>
-  </div>
-  {%- endfor %}
-</nav>
-{%- endmacro %}
+{% macro genre_chips(active='') -%}{#- the "All radio types" tab strip was removed from every page -#}{%- endmacro %}
 
 
 {#- Google's official badge, served by Google and used unchanged (their badge rules: do not redraw or recolour it) #}

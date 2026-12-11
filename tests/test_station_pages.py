@@ -10,12 +10,10 @@ def test_genre_pages(client):
         r = client.get(f"/genre/{slug}")
         assert r.status_code == 200, slug
         html = r.get_data(as_text=True)
-        assert 'rel="canonical"' in html and "Radio categories" in html and 'aria-current="page"' in html
+        assert 'rel="canonical"' in html and "data-nav-tabs" not in html and 'class="cat-row"' not in html      # no tab strips or colour boxes on pages
     assert "Naat Radio" in client.get("/genre/naat").get_data(as_text=True)
     assert client.get("/genre/nothing").status_code == 404
     home = client.get("/bollywood").get_data(as_text=True)
-    strip = home.split("data-nav-tabs", 1)[1].split("</nav>", 1)[0]                             # the category tabs
-    assert "/genre/naat" not in strip and "/genre/quran" not in strip
     header = home.split('<nav id="menu"', 1)[1].split("</nav>", 1)[0]                           # the header menu
     assert header.count("<details") == 3 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
     assert 'data-lazy-menu="/menu/country"' in header                                           # the long country list is loaded when opened (lighter pages)
@@ -108,12 +106,10 @@ def test_station_details_from_radio_browser():
     assert bad["homepage"] == ""
 
 
-def test_az_tab_next_to_categories_and_not_in_footer(client):
+def test_no_tab_strips_and_no_country_lists_in_footer(client):
     html = client.get("/bollywood").get_data(as_text=True)
-    tabs = html.split("data-nav-tabs", 1)[1].split("</nav>", 1)[0]
-    assert 'data-tab="az"' in tabs and 'href="/stations/a"' in tabs and 'href="/stations/z"' in tabs and 'href="/top-100"' in tabs
+    assert "data-nav-tabs" not in html and 'class="cat-row"' not in html and "All radio types</summary>" not in html
     footer = html.split('<footer', 1)[1]
-    assert "A–Z stations" not in footer
     assert "Radio by country" not in footer and "Radio by state &amp; province" not in footer      # the country lists are gone from the bottom
 
 
@@ -162,21 +158,14 @@ def test_llms_txt_lists_provinces_directory_and_popular_stations(client):
     assert "Sindh radio" in txt and "Popular stations" in txt and "/station/" in txt
 
 
-def test_news_tab_lists_channels_not_another_news_button(client):
-    client.get("/genre/news")                       # fills the news list (demo data in tests)
-    html = client.get("/bollywood").get_data(as_text=True)
-    panel = html.split('data-sub="news"', 1)[1].split("</div>", 1)[0]
-    assert "/station/" in panel                     # the channels themselves
-    assert ">News<" not in panel                    # no second "News" button inside News
-    assert "All news channels" in panel
+def test_news_page_has_no_tab_strip(client):
+    html = client.get("/genre/news").get_data(as_text=True)
+    assert "data-nav-tabs" not in html and "/station/" in html
 
 
-def test_islamic_page_shows_only_islamic_topics(client):
+def test_islamic_page_has_no_tab_strip(client):
     html = client.get("/genre/islamic").get_data(as_text=True)
-    panel = html.split('data-sub="religious"', 1)[1].split("</div>", 1)[0]
-    assert "Islamic" in panel
-    for sub in ("All Islamic", "Naat &amp; Hamd", "Bayan", "Pakistan Islamic", "Noha"):
-        assert sub not in panel                     # no small Islamic tabs: everything is on the one Islamic page
+    assert "data-nav-tabs" not in html and 'data-sub="religious"' not in html
 
 
 def test_each_list_keeps_its_own_kind():
@@ -226,10 +215,7 @@ def test_directory_refresh_saves_only_browser_playable_stations(app, monkeypatch
     assert len(calls) == 2
 
 
-def test_pakistan_fm_is_on_pakistan_pages_not_in_a_to_z(client):
-    home = client.get("/bollywood").get_data(as_text=True)
-    az = home.split('data-sub="az"', 1)[1].split("</div>", 1)[0]
-    assert "Pakistan FM" not in az and "Top 100" in az
+def test_pakistan_fm_link_is_on_pakistan_pages(client):
     assert 'href="/pakistan-fm-radio"' in client.get("/country/pakistan").get_data(as_text=True)
 
 
