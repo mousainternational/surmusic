@@ -1607,6 +1607,15 @@ def _icon_categories(n=18):
     return [(topic_path(k), TOPICS[k]["label"], ic) for k, ic in ICON_CATEGORIES if k in TOPICS][:n]
 
 
+@bp.app_template_global("quran_count")
+def _quran_count():
+    """How many Quran translation channels there are (for the title of the Quran strip); 0 when the list is not ready."""
+    try:
+        return len(protect(without_blocked(radio.quran_translations())))
+    except Exception:
+        return 0
+
+
 def _radio_rows(slugs):
     """[(label, href, slug, stations)] for the moving strips of big cards (home page and /radio)."""
     rows = []

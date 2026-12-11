@@ -636,7 +636,8 @@
   var vol = local("sm-volume");
   if (typeof vol === "number") { $("pl-vol").value = vol; audio.volume = vol; }
   var last = local("sm-last");
-  if (last && last.station) { state.station = last.station; state.category = last.category || ""; }
+  // Home and Radio start fresh: Play fetches the most popular channel of the visitor's own country, not the last one heard
+  if (last && last.station && !document.querySelector("#gbanner, .rc-sec")) { state.station = last.station; state.category = last.category || ""; }
   var pending = state.locked ? null : local("sm-pending");
   if (pending && pending.station) {
     state.station = pending.station; state.category = pending.category || "";
