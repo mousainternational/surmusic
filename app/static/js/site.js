@@ -888,3 +888,42 @@ document.addEventListener("toggle", function (e) {
     .then(function (h) { var b = d.querySelector(".hd-panel"); if (b) b.innerHTML = h; })
     .catch(function () { d.removeAttribute("data-loaded"); });
 }, true);
+
+
+/* Every strip (radio categories, Near me, podcast rows) moves by itself like the Famous voices belt: slow and endless.
+   It pauses while a finger, the pointer or the keyboard is on it, and stays still for people who ask for less motion.
+   Strips that are filled later (Near me, podcasts) join as soon as they have cards. */
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var belts = [], last = 0;
+  function join(el) {
+    var kids = el.children, n = kids.length, i, c;
+    if (n < 2 || el.offsetWidth === 0) return;
+    el.setAttribute("data-belt", "1");
+    var one = el.scrollWidth + 14, copies = Math.max(1, Math.ceil(el.clientWidth / one)) + 1, k, orig = Array.prototype.slice.call(kids);
+    for (k = 0; k < copies; k++) orig.forEach(function (o) { c = o.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.setAttribute("data-clone", "1");
+      c.querySelectorAll("button,a").forEach(function (b) { b.tabIndex = -1; }); el.appendChild(c); });
+    var b = { el: el, pos: el.scrollLeft, hold: false, t: 0, one: one };
+    function pause() { b.hold = true; clearTimeout(b.t); }
+    function later(ms) { clearTimeout(b.t); b.t = setTimeout(function () { b.hold = false; b.pos = el.scrollLeft; }, ms); }
+    ["mouseenter", "focusin", "touchstart", "pointerdown"].forEach(function (e) { el.addEventListener(e, pause, { passive: true }); });
+    ["mouseleave", "focusout"].forEach(function (e) { el.addEventListener(e, function () { later(400); }); });
+    ["touchend", "touchcancel"].forEach(function (e) { el.addEventListener(e, function () { later(3000); }, { passive: true }); });
+    el.addEventListener("wheel", function () { pause(); later(3000); }, { passive: true });
+    belts.push(b);
+  }
+  function scan() { document.querySelectorAll(".rc-row:not([data-belt]), .pr-scroll:not([data-belt])").forEach(join); }
+  function tick(t) {
+    if (!last) last = t;
+    var dt = Math.min(t - last, 60); last = t;
+    if (!document.hidden) belts.forEach(function (b) {
+      if (b.hold) return;
+      var half = b.one;
+      b.pos += dt * 0.035; if (b.pos >= half) b.pos -= half;
+      b.el.scrollLeft = b.pos;
+    });
+    requestAnimationFrame(tick);
+  }
+  function go() { scan(); setInterval(scan, 1500); requestAnimationFrame(tick); }
+  if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+})();
