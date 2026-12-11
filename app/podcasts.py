@@ -170,6 +170,21 @@ _ADULT = re.compile(r"\b(sex|sexy|sexual|erotic|erotica|porn|xxx|nsfw|18\+|adult
 _NOT_LISTED = re.compile(r"ahmadi|ahmadiyy|qadiani|qadiyani|mirza ghulam|masroor|alislam|review of religions|lajna|khuddam|\bmta\b", re.I)
 
 
+_OTHER_FAITH = re.compile(r"hindu|bhajan|kirtan|aarti|gita\b|bhagavad|krishna|\bram\b|hanuman|shiv|\bdevi\b|mantra|gurbani|sikh|gurdwara|waheguru|christian|bible|jesus|church|gospel|catholic|buddh|dharma|jain\b|torah|jewish|rabbi|\bsatsang|pooja|puja|astrolog|yoga", re.I)
+_ISLAMIC = re.compile(r"islam|muslim|quran|qur.an|tafs[ei]r|hadith|seerah|sirah|naat|nasheed|noha|nauha|majlis|qawwali|qawali|qasida|bayan|\bdars\b|sufi|ahlul|ahl.e|shia|sunni|allah|prophet|muhammad|hussain|hasan|imam|ramadan|mufti|maulana|molana|mawlana|allama|sheikh|shaykh|dawah|dawat|deen|khutba|khutbah|hamd|manqabat|marsiya|salam|madani|[\u0600-\u06ff]", re.I)
+
+
+def _islamic_only(rows, strict):
+    """Islamic pages: shows of other faiths never appear; word searches (naat, qawwali…) keep only shows that read as Islamic."""
+    out = []
+    for r in rows:
+        text = f"{r['name']} {r['artist']} {r.get('genre', '')}"
+        if _OTHER_FAITH.search(text) or (strict and not _ISLAMIC.search(text)):
+            continue
+        out.append(r)
+    return out
+
+
 def _family_ok(name, artist):
     """Family-friendly lists only: adult shows are never listed. Ahmadiyya (Qadiani) shows are not listed on this site."""
     text = f"{name} {artist}"
@@ -371,6 +386,8 @@ def _build(slug):
         except Exception as e:
             _errors[slug] = f"{step[0]}: {type(e).__name__}: {str(e)[:150]}"
             continue
+        if slug in ("islamic-scholars", "islamic"):           # never a Hindu, bhajan, Sikh or Christian show on an Islamic page
+            rows = _islamic_only(rows, step[0] == "search")
         if slug in TAKE_TURNS:                                # the page mixes several kinds: each kind gets a place near the top
             turns.append(rows)
             continue

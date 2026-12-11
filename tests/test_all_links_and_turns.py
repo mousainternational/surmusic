@@ -25,7 +25,7 @@ def test_islamic_page_mixes_every_kind_near_the_top(monkeypatch):
     kinds = {"islamic lectures": "L", "quran tafseer": "T", "seerah": "S", "ahlulbayt majlis podcast": "M", "shia islam podcast": "H"}
     def fake_api(path, **k):
         tag = kinds[k["term"]]
-        return {"results": [{"collectionId": f"{ord(tag)}{i}", "collectionName": f"{tag} show {i}", "artistName": f"{tag}{i}",
+        return {"results": [{"collectionId": f"{ord(tag)}{i}", "collectionName": f"{tag} islam show {i}", "artistName": f"{tag}{i}",
                              "artworkUrl100": "https://example.com/100x100.jpg"} for i in range(6)]}
     monkeypatch.setattr(podcasts, "_api", fake_api)
     monkeypatch.setattr(podcasts, "index_search", lambda term, limit=20: [])
