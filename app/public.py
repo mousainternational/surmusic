@@ -1157,7 +1157,7 @@ def _topic_page(slug, region_slug=None):
         own = []
     description = f"Free live {info['label']} radio. {own[0]}" if own and not info.get("desc_fixed") else info["description"]   # own text: a description no other page has
     meta = build_meta(info["seo_title"], description, page=None if region_page else f"genre-{slug}",
-                      noindex=(not stations and not shows and not news) or page_no > 1 or bool(region and not region_page)
+                      noindex=(not stations and not shows and not news) or page_no > 1 or bool(region and not region_page) or (info["kind"] != "country" and not info.get("people"))      # only country pages (and the home page) are for Google; categories open from the side panel
                       or (info.get("group") in _THIN_GROUPS and total < THIN_LIST)        # too few stations: little for Google
 )      # an empty page (or page 2, 3, or one region) is not shown in Google
     meta["keywords"] = topic_keywords(info)
@@ -1196,7 +1196,7 @@ def _topic_page(slug, region_slug=None):
                            active_region=region,
                            info=info, genre=slug, crumbs=crumbs, ld=ld, trending=trending, faqs=faqs if page_no == 1 else [], popular=popular if page_no == 1 else [],
                            total=total, page_no=page_no, pages=pages, page_base=request.path,
-                           own_text=own_text, related=_related_links(slug) if not region_page else ("", []))
+                           own_text=own_text, related=_related_links(slug) if not region_page and info["kind"] != "country" else ("", []))
 
 
 def _listed_countries(continent, minimum=3):
@@ -1415,7 +1415,7 @@ def _podcast_list(slug, q, rows):
     else:
         label = podcasts.label(slug)
         title = f"{label} Podcasts — Listen Free" if not label.lower().startswith("top") else f"{label} — Listen Free"
-    meta = build_meta(title, desc, page="podcasts" if not slug else f"podcasts-{slug}", noindex=bool(q) or not rows)
+    meta = build_meta(title, desc, page="podcasts" if not slug else f"podcasts-{slug}", noindex=bool(q) or not rows or bool(slug))
     heading = (podcasts.label(slug) if slug else "Podcasts — Urdu, Islamic, Hindi, Cricket & News")
     crumbs = [("Home", "/"), ("Podcasts", "/podcasts")] + ([(podcasts.label(slug), f"/podcasts/c/{slug}")] if slug else [])
     ld = [breadcrumb_ld(crumbs)] + ([_podcast_ld(rows, heading)] if rows and not q else []) + ([faq_items_ld(faqs)] if faqs else [])
@@ -3172,10 +3172,9 @@ def sitemap():
     pages = ["/", "/bollywood", "/lollywood", "/hollywood", "/download", "/donate", "/about", "/contact", "/faq",
              "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies"]
     pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
-    pages += [topic_path(k) for _, items in _listed_types() for k, _ in items]
+    pages += ["/radio"]                                     # category pages are opened from the side panel / Radio page: they are not listed for Google
     pages += [topic_path(k) for c in CONTINENTS for k, _, _ in _listed_countries(c)] + ["/deals"]
     from . import podcasts as _pod
-    pages += [f"/podcasts/c/{k}" for k in _pod.CATEGORIES]
     seen, thin = set(), set()
     keys = {"cat:" + c for c in radio.CATEGORIES} | {"genre:" + g for g in radio.LISTED_GENRES}
     db = get_db()

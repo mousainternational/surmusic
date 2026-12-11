@@ -15,7 +15,7 @@ def test_every_apple_podcast_category_has_a_page_a_chart_and_a_country_form():
 def test_new_category_pages_open_and_are_in_the_sitemap(client):
     sm = client.get("/sitemap.xml").get_data(as_text=True)
     for slug in APPLE_TOP_LEVEL:
-        assert f"/podcasts/c/{slug}" in sm
+        assert f"/podcasts/c/{slug}" not in sm          # category pages open from the Podcasts page, not from Google
         assert client.get(f"/podcasts/c/{slug}").status_code == 200
     assert client.get("/podcasts/c/religion").status_code == 404          # faiths stay on their own neutral pages
 

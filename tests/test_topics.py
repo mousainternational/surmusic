@@ -42,7 +42,7 @@ def test_all_radio_page_links_everything(client):
 
 def test_sitemap_lists_all_pages(client):
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/radio-stations</loc>" in xml and "/country/pakistan</loc>" in xml and "/genre/pashto</loc>" in xml
+    assert "/radio-stations</loc>" in xml and "/country/pakistan</loc>" in xml and "/genre/pashto</loc>" not in xml
 
 
 def test_station_found_from_saved_list_with_one_query(client, app):
@@ -207,7 +207,7 @@ def test_long_lists_are_paged(client, monkeypatch):
     monkeypatch.setattr(radio, "genre_stations", lambda slug: fake)
     p1 = client.get("/genre/ghazal").get_data(as_text=True)
     assert p1.split('class="with-side"', 1)[1].count('<li class="st') == 100 and "?page=2" in p1 and "230 live stations" in p1
-    assert "noindex" not in p1.split("</head>")[0]
+    assert "noindex" in p1.split("</head>")[0]          # category pages are for visitors, not Google
     p3 = client.get("/genre/ghazal?page=3").get_data(as_text=True)
     assert p3.split('class="with-side"', 1)[1].count('<li class="st') == 30 and "noindex" in p3.split("</head>")[0]
     assert client.get("/genre/ghazal?page=99").status_code == 200       # too high a page → the last one
@@ -425,7 +425,7 @@ def test_podcast_seo_titles_sitemap_and_noindex(client):
         assert 'name="description"' in html and 'rel="canonical"' in html and "ItemList" in html
     assert "noindex" in client.get("/podcasts?q=zzz").get_data(as_text=True)
     sm = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/podcasts</loc>" in sm and "/podcasts/c/islamic-scholars</loc>" in sm and "/podcasts/1001" not in sm
+    assert "/podcasts</loc>" in sm and "/podcasts/c/islamic-scholars</loc>" not in sm and "/podcasts/1001" not in sm
 
 
 def test_share_picture_is_cheap_and_never_starves_pages(client, monkeypatch):

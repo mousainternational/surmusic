@@ -70,7 +70,7 @@ def test_station_page(client, app):
 def test_sitemap_lists_genres_and_station_pages(client):
     client.get("/genre/ghazal")                                           # loads (caches) that list
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/genre/naat</loc>" in xml and "/station/" in xml
+    assert "/genre/naat</loc>" not in xml and "/station/" in xml and "/radio</loc>" in xml          # categories are not listed for Google
 
 
 def test_station_page_share_embed_and_details(client):
@@ -336,7 +336,7 @@ def test_relax_and_sleep_pages_exist_with_their_own_search_words(client):
         assert r.status_code == 200
         html = r.get_data(as_text=True)
         assert words in html and "<h1" in html
-        assert f"/genre/{slug}" in sitemap                     # Google and Bing find it by themselves
+        assert f"/genre/{slug}" not in sitemap                 # category pages open from the Radio page, not from Google
     assert "/genre/rain-sounds" in client.get("/radio-stations").get_data(as_text=True)    # and a visitor finds it in the list of types
 
 
@@ -353,7 +353,7 @@ def test_relax_and_sleep_pages_show_the_same_sound_chips_as_the_app(client):
             assert want in html, (slug, want)
     assert 'aria-label="Relax and sleep sounds"' not in client.get("/genre/religious").get_data(as_text=True)
     sitemap = client.get("/sitemap.xml").get_data(as_text=True)
-    assert all(f"/genre/{s}" in sitemap for s in ("calm-piano", "ambient-music", "spa-music"))
+    assert not any(f"/genre/{s}" in sitemap for s in ("calm-piano", "ambient-music", "spa-music"))
 
 
 def test_welcome_flag_api_gives_the_visitors_own_country(client):
@@ -404,7 +404,7 @@ def test_famous_news_channel_pages_exist_keep_only_their_own_stations_and_are_on
     assert not radio._fits("cnn-live", {"name": "Radio Mirchi", "tags": "news"})
     assert not radio._fits("ary-news-live", {"name": "Mary Radio", "tags": ""})
     sitemap = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/genre/al-jazeera-live" in sitemap
+    assert "/genre/al-jazeera-live" not in sitemap
 
 
 def test_home_shows_a_row_of_top_station_logos_and_no_page_sends_visitors_to_other_sites(client, monkeypatch):
@@ -525,10 +525,10 @@ def test_thin_city_pages_get_real_facts_or_stay_out_of_google(client, monkeypatc
     html = client.get(f"/genre/{city}").get_data(as_text=True)
     head = html.split("</head>")[0]
     assert "Right now Sur Music lists 8 live" in html and "The most played right now are Station 0, Station 1 and Station 2" in html
-    assert "noindex" not in head
+    assert "noindex" in head                       # city pages are categories now: opened from the side panel, not listed for Google
     monkeypatch.setattr(radio, "genre_stations", lambda slug: many[:1])
     head = client.get(f"/genre/{city}").get_data(as_text=True).split("</head>")[0]
-    assert "noindex" not in head
+    assert "noindex" in head          # categories open from the side panel; Google does not list them
 
 
 def test_station_page_facts_and_thin_station_kept_out(client, monkeypatch):
@@ -554,7 +554,7 @@ def test_pages_link_to_their_neighbours(client, monkeypatch):
     a station links to its country, city and genre pages."""
     from app import public, radio
     html = client.get("/country/pakistan").get_data(as_text=True)
-    assert "Cities in Pakistan" in html and 'href="/genre/lahore"' in html and 'href="/genre/karachi"' in html
+    assert "Cities in Pakistan" not in html          # a country page holds only its own data: other pages are reached from the side panel
     html = client.get("/genre/lahore").get_data(as_text=True)
     assert "More cities nearby" in html and 'href="/country/pakistan"' in html and 'href="/genre/karachi"' in html
     st = {"uuid": "rel-1", "name": "Link FM", "url": "https://stream.example.com/l", "favicon": "", "country": "Pakistan",
