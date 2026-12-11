@@ -1608,15 +1608,23 @@ def _icon_categories(n=18):
 
 
 def _radio_rows(slugs):
-    """[(label, href, slug, stations)] for the moving strips of big cards (home page and /radio)."""
+    """[(label, href, slug, stations)] for the strips of big cards (home page and /radio). The lists are fetched side by side,
+    so a cold start waits for the slowest one and not for all of them one after the other."""
+    from concurrent.futures import ThreadPoolExecutor
+    slugs = [x for x in slugs if x in TOPICS]
+    app = current_app._get_current_object()
+
+    def get(slug):
+        with app.app_context():
+            try:
+                return radio.genre_stations(slug)
+            except (radio.RadioError, KeyError):
+                return []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        raw = list(pool.map(get, slugs))
     rows = []
-    for slug in slugs:
-        if slug not in TOPICS:
-            continue
-        try:
-            found = protect(without_blocked(radio.genre_stations(slug)))[:24]
-        except (radio.RadioError, KeyError):
-            found = []
+    for slug, lst in zip(slugs, raw):
+        found = protect(without_blocked(lst))[:16]
         if found:
             rows.append((TOPICS[slug].get("label", slug.title()), topic_path(slug), slug, found))
     return rows
@@ -2182,7 +2190,7 @@ def api_row(slug):
     except ValueError:
         offset = 24
     try:
-        found = protect(without_blocked(radio.genre_stations(slug)))[offset:offset + 24]
+        found = protect(without_blocked(radio.genre_stations(slug)))[offset:offset + 30]
     except (radio.RadioError, KeyError):
         found = []
     resp = jsonify({"stations": [dict(st, href=station_href(st)) for st in found]})

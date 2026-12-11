@@ -80,6 +80,15 @@
     saveTimer = setTimeout(function () { saveTimer = null; rememberScroll(); }, 200);
   }, { passive: true });
 
+  function syncTabs() {                                   // the bottom tab bar is not swapped with the page: light the right tab
+    var p = location.pathname, on = "/";
+    if (p === "/") on = "/";
+    else if (p.indexOf("/podcasts") === 0) on = "/podcasts";
+    else if (p === "/near-me") on = "/near-me";
+    else if (p === "/radio" || /^\/(genre|country|station|stations|continent|radio-stations|islam)(\/|$)/.test(p)) on = "/radio";
+    else on = "";
+    document.querySelectorAll(".tabbar a.tab").forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === on); });
+  }
   var navToken = 0;
   var curPage = location.pathname + location.search;      // the page the content on screen belongs to
   function navigate(href, push, restoreY) {
@@ -113,6 +122,7 @@
         newMain.focus({ preventScroll: true });
         var sr = document.getElementById("sr-announce");      // tell screen-reader users the page changed
         if (sr) { sr.textContent = ""; setTimeout(function () { sr.textContent = "Page: " + document.title; }, 60); }
+        syncTabs();
         document.dispatchEvent(new Event("page:load"));
       })
       .catch(function () { location.href = href; })
@@ -908,7 +918,7 @@ document.addEventListener("toggle", function (e) {
     var slug = ul.getAttribute("data-cat"), busy = false, done = false;
     if (!slug || slug === "near") return;
     function more() {
-      if (busy || done || ul.scrollWidth - ul.scrollLeft - ul.clientWidth > 700) return;
+      if (busy || done || ul.scrollWidth - ul.scrollLeft - ul.clientWidth > 1600) return;
       busy = true;
       fetch("/api/row/" + encodeURIComponent(slug) + "?offset=" + ul.children.length, { credentials: "same-origin" })
         .then(function (r) { return r.ok ? r.json() : { stations: [] }; })
@@ -917,10 +927,10 @@ document.addEventListener("toggle", function (e) {
           var add = (d.stations || []).filter(function (s) { return s && s.uuid && !have[s.uuid]; });
           if (!add.length) { done = true; return; }
           add.forEach(function (s) { ul.appendChild(card(s)); });
-        }).catch(function () { /* try again at the next swipe */ }).then(function () { busy = false; if (!done) setTimeout(more, 50); });
+        }).catch(function () { /* try again at the next swipe */ }).then(function () { busy = false; if (!done && ul.children.length < 8) setTimeout(more, 50); });
     }
     ul.addEventListener("scroll", more, { passive: true });
-    setTimeout(more, 800);                                       // a strip that is still short fills up by itself
+    if (ul.children.length < 8) setTimeout(more, 800);           // a strip that is still short fills up by itself
   }
   function init() { document.querySelectorAll("ul.rc-row[data-cat]").forEach(wire); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();

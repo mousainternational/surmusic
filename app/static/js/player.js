@@ -377,7 +377,8 @@
       if (state.station || bar.getAttribute("data-state") === "playing") return;
       withLocal(function (list) { if (state.station) return; autoStart = true; play(list[0], list, ""); });
     };
-    if (document.readyState === "complete") setTimeout(kick, 300); else window.addEventListener("load", function () { setTimeout(kick, 300); });
+    var later = function () { setTimeout(kick, 1500); };           // after the page is drawn and its pictures are loading: never slows the first view
+    if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   }
   document.addEventListener("click", function (e) {                    // side menu "Surprise me": a random channel of the visitor's country
     if (!e.target.closest("[data-surprise]")) return;

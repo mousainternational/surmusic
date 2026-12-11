@@ -50,7 +50,7 @@
           });
         }
         add(14);
-        box.addEventListener("scroll", function () { if (queue.length && box.scrollWidth - box.scrollLeft - box.clientWidth < 700) add(14); }, { passive: true });
+        box.addEventListener("scroll", function () { if (queue.length && box.scrollWidth - box.scrollLeft - box.clientWidth < 1600) add(14); }, { passive: true });
         if (n) row.hidden = false;
         else if (tries < 3) setTimeout(function () { row.removeAttribute("data-done"); fill(row, tries + 1); }, 12000);   // a list that is still being prepared: ask again
       }).catch(function () { /* the row simply stays hidden */ });
