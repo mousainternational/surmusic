@@ -42,7 +42,8 @@ def test_all_radio_page_links_everything(client):
 
 def test_sitemap_lists_all_pages(client):
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/radio-stations</loc>" in xml and "/country/pakistan</loc>" in xml and "/genre/pashto</loc>" not in xml
+    assert "/radio-stations</loc>" in xml and "/country/pakistan</loc>" in xml and "/genre/pashto</loc>" in xml   # pashto has its own text
+    assert "/genre/lahore</loc>" not in xml                                                                     # a plain city list has not
 
 
 def test_station_found_from_saved_list_with_one_query(client, app):
@@ -190,7 +191,7 @@ def test_long_lists_are_paged(client, monkeypatch):
     monkeypatch.setattr(radio, "genre_stations", lambda slug: fake)
     p1 = client.get("/genre/ghazal").get_data(as_text=True)
     assert p1.split('class="with-side"', 1)[1].count('<li class="st') == 100 and "?page=2" in p1 and "230 live stations" in p1
-    assert "noindex" in p1.split("</head>")[0]          # category pages are for visitors, not Google
+    assert "noindex" not in p1.split("</head>")[0]      # a type with its own written text (ghazal) is for Google; its page 2, 3 are not
     p3 = client.get("/genre/ghazal?page=3").get_data(as_text=True)
     assert p3.split('class="with-side"', 1)[1].count('<li class="st') == 30 and "noindex" in p3.split("</head>")[0]
     assert client.get("/genre/ghazal?page=99").status_code == 200       # too high a page → the last one
@@ -723,3 +724,17 @@ def test_pages_with_search_console_descriptions_show_them(client):
 def test_no_country_flag_tiles_on_pages(client):
     for path in ("/", "/radio"):
         assert "it-countries" not in client.get(path).get_data(as_text=True), path
+
+
+def test_types_with_written_text_are_for_google_and_plain_ones_are_followed(client):
+    # Quran, Naat, Qawwali ... have their own written text: Google lists them. Other types are left out, but
+    # "noindex, follow" lets Google reach the station pages through them.
+    import re as _re
+    from app.about_text import GENRE_ABOUT
+    assert "quran" in GENRE_ABOUT and "naat" in GENRE_ABOUT
+    head = client.get("/genre/quran").get_data(as_text=True).split("</head>")[0]
+    assert "noindex" not in head
+    plain = next(k for k, t in TOPICS.items() if t["kind"] == "genre" and not t.get("people") and k not in GENRE_ABOUT
+                 and t.get("group") != "Cities")
+    robots = _re.search(r'name="robots" content="([^"]*)"', client.get(f"/genre/{plain}").get_data(as_text=True)).group(1)
+    assert robots.startswith("noindex") and "nofollow" not in robots

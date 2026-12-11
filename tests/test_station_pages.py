@@ -68,7 +68,10 @@ def test_station_page(client, app):
 def test_sitemap_lists_genres_and_station_pages(client):
     client.get("/genre/ghazal")                                           # loads (caches) that list
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/genre/naat</loc>" not in xml and "/station/" in xml and "/radio</loc>" in xml          # categories are not listed for Google
+    assert "/genre/naat</loc>" in xml and "/station/" in xml and "/radio</loc>" in xml           # types with their own written text are listed
+    from app.topics import TOPICS
+    city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities")
+    assert f"/genre/{city}</loc>" not in xml                                                     # plain city lists are not
 
 
 def test_station_page_share_embed_and_details(client):
@@ -511,7 +514,7 @@ def test_thin_city_pages_get_real_facts_or_stay_out_of_google(client, monkeypatc
     html = client.get(f"/genre/{city}").get_data(as_text=True)
     head = html.split("</head>")[0]
     assert "Right now Sur Music lists 8 live" in html and "The most played right now are Station 0, Station 1 and Station 2" in html
-    assert "noindex" in head                       # city pages are categories now: opened from the side panel, not listed for Google
+    assert 'content="noindex, follow"' in head     # city pages are not listed for Google, but it still follows their station links
     monkeypatch.setattr(radio, "genre_stations", lambda slug: many[:1])
     head = client.get(f"/genre/{city}").get_data(as_text=True).split("</head>")[0]
     assert "noindex" in head          # categories open from the side panel; Google does not list them

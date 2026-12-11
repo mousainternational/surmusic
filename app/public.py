@@ -1164,9 +1164,11 @@ def _topic_page(slug, region_slug=None):
         own = []
     description = f"Free live {info['label']} radio. {own[0]}" if own and not info.get("desc_fixed") else info["description"]   # own text: a description no other page has
     meta = build_meta(info["seo_title"], description, page=None if region_page else f"genre-{slug}",
-                      noindex=(not stations and not shows and not news) or page_no > 1 or bool(region and not region_page) or (info["kind"] != "country" and not info.get("people"))      # only country pages (and the home page) are for Google; categories open from the side panel
+                      noindex=(not stations and not shows and not news) or page_no > 1 or bool(region and not region_page) or (info["kind"] != "country" and not info.get("people") and slug not in GENRE_ABOUT)      # country pages and the types with their own written text are for Google; other categories open from the side panel
                       or (info.get("group") in _THIN_GROUPS and total < THIN_LIST)        # too few stations: little for Google
 )      # an empty page (or page 2, 3, or one region) is not shown in Google
+    if meta["noindex"] and (stations or shows or news):
+        meta["robots"] = "noindex, follow"            # not listed itself, but Google still follows the links to the station pages
     meta["keywords"] = topic_keywords(info)
     label = info["label"]
     top = [x["name"] for x in all_stations[:3] if x.get("name")]
@@ -3231,6 +3233,7 @@ def sitemap():
              "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies"]
     pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
     pages += ["/radio"]                                     # category pages are opened from the side panel / Radio page: they are not listed for Google
+    pages += [topic_path(k) for k in GENRE_ABOUT if k in TOPICS and TOPICS[k]["kind"] == "genre"]   # except the types with their own written text
     pages += [topic_path(k) for c in CONTINENTS for k, _, _ in _listed_countries(c)] + ["/deals"]
     from . import podcasts as _pod
     seen, thin = set(), set()
