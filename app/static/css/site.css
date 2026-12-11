@@ -2147,3 +2147,19 @@ body.page-home #toplayer { display: none; }
 .rc-sec .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
 .rc-sec .section-head .h3 { margin: 0; }
 .rc-sec .section-head { flex-wrap: nowrap; align-items: center; } .rc-sec .section-head h2 { flex: 1 1 auto; min-width: 0; }
+
+/* phones: a smaller player card on the home page (it used to take half of the screen) */
+@media (max-width: 700px) {
+  .gbanner { min-height: 0; padding: 14px 16px 34px 16px; border-radius: 0 0 20px 20px; }
+  .gb-h { font-size: 1.3rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gb-p { display: none; }
+  .gb-text { max-width: 100%; }
+  .gb-disc { width: 96px; right: -20px; top: -18px; opacity: .75; }
+  .gb-player { margin-top: 10px; gap: 10px; }
+  .gb-b { width: 38px; height: 38px; } .gb-b svg { width: 20px; height: 20px; }
+  .gb-main { width: 52px; height: 52px; } .gb-main svg { width: 28px; height: 28px; }
+  .gb-now { margin-top: 6px; font-size: .85rem; }
+  .gb-bars { height: 26px; padding: 0 12px; }
+  .gb-notes { display: none; }
+}
+@media (max-width: 1099px) { body:not(.admin) .home-top { padding: 0; } body:not(.admin) .home-duo { gap: 0; } body:not(.admin) .rc-home { padding-top: 8px; } }
