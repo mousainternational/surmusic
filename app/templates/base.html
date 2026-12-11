@@ -78,11 +78,9 @@
           <ul>{% for code, name in lang_list %}<li><a href="/lang/{{ code }}?next={{ request.full_path.rstrip('?') | urlencode }}" rel="nofollow"{% if code == lang_cur %} aria-current="true"{% endif %}>{{ name }}</a></li>{% endfor %}</ul>
         </div>
       </details>
-      <details class="hd-dd hue-teal hd-country">
+      <details class="hd-dd hue-teal hd-country" data-lazy-menu="/menu/country">
         <summary class="hd-pill">🌍 Country</summary>
-        <div class="hd-panel hd-tall">
-          {% include "menus/country.html" %}
-        </div>
+        <div class="hd-panel hd-tall"><p class="muted">Loading…</p></div>
       </details>
       <details class="hd-dd hue-teal side-city" data-lazy-menu="/menu/cities">
         <summary class="hd-pill">🏙️ City wise</summary>
