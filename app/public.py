@@ -2277,6 +2277,65 @@ def api_app_voice_shows(slug):
     return _json_cached({"items": [{"i": r["id"], "n": r["name"], "a": r["artist"], "m": r["img"]} for r in rows]}, 600 if rows else 0)
 
 
+_RELAX_SHOWS = {      # app "Relax and sleep" chips -> (podcast searches, words that must be in the show's name)
+    "rain": (["rain sounds", "rain and thunder sounds", "thunderstorm sleep sounds"], ["rain", "thunder", "thunderstorm", "storm", "rainfall"]),
+    "ocean": (["ocean waves sounds", "sea waves sleep"], ["ocean", "wave", "sea", "beach", "coast"]),
+    "forest": (["forest sounds", "bird sounds nature"], ["forest", "bird", "birdsong", "jungle", "river", "woods"]),
+    "nature": (["nature sounds", "sounds of nature"], ["nature", "natural"]),
+    "fire": (["fireplace sounds", "campfire crackling fire"], ["fire", "fireplace", "campfire", "crackling"]),
+    "sleep": (["sleep music", "sleep sounds", "deep sleep"], ["sleep", "lullaby", "insomnia", "dream"]),
+    "meditation": (["guided meditation", "meditation music", "yoga music"], ["meditation", "yoga", "mindfulness", "zen"]),
+    "healing": (["binaural beats", "432 hz healing music"], ["binaural", "healing", "432", "frequency", "frequencies", "solfeggio", "chakra"]),
+    "piano": (["relaxing piano music"], ["piano"]),
+    "guitar": (["relaxing guitar music", "acoustic guitar instrumental"], ["guitar", "acoustic"]),
+    "classical": (["relaxing classical music"], ["classical", "baroque", "orchestra"]),
+    "jazz": (["smooth jazz", "lounge music", "coffee shop jazz"], ["jazz", "lounge", "cafe", "coffee"]),
+    "ambient": (["ambient music", "chillout music"], ["ambient", "chill", "chillout", "drone", "space"]),
+    "noise": (["white noise", "brown noise sleep"], ["noise"]),
+    "spa": (["spa music", "relaxing music", "calm music"], ["spa", "relax", "relaxing", "calm", "stress", "peaceful"]),
+}
+_RELAX_CACHE = {}
+
+
+def _relax_shows(slug):
+    """Podcast shows (long calm sounds and music) for one Relax chip: only shows whose NAME really says so."""
+    import re
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from . import podcasts
+    hit = _RELAX_CACHE.get(slug)
+    if hit and time.time() - hit[0] < 6 * 3600 and hit[1]:
+        return hit[1]
+    terms, words = _RELAX_SHOWS[slug]
+    pat = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")(?:s|es)?\b", re.I)
+    rows, seen = [], set()
+    try:
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            batches = list(ex.map(podcasts._search_rows, terms))
+    except Exception:
+        batches = []
+    for batch in batches:
+        for r in batch:
+            if r["id"] not in seen and pat.search(r.get("name") or ""):
+                seen.add(r["id"]); rows.append(r)
+    rows = rows[:30]
+    if rows:
+        _RELAX_CACHE[slug] = (time.time(), rows)
+    elif hit:
+        return hit[1]                                       # the directory is down right now: keep the last good answer
+    return rows
+
+
+@bp.route("/api/app/relax/<slug>")
+def api_app_relax(slug):
+    """Relax and sleep for the Android app: podcast shows of calm sounds and music for one chip (rain, ocean, sleep ...)."""
+    if slug not in _RELAX_SHOWS:
+        abort(404)
+    demo = bool(current_app.config.get("TESTING") or current_app.config.get("RADIO_DEMO"))
+    rows = [] if demo else _relax_shows(slug)
+    return _json_cached({"items": [{"i": r["id"], "n": r["name"], "a": r["artist"], "m": r["img"]} for r in rows]}, 1800 if rows else 0)
+
+
 @bp.route("/api/weather-chip")
 def api_weather_chip():
     """The small weather gadget in the header: the visitor's own city if it is in the list, else the first listed city of the visitor's country."""

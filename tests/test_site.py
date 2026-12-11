@@ -445,3 +445,8 @@ def test_app_home_bundle_is_one_request(client):
     assert d["cc"] == "PK" and set(d) == {"cc", "pods", "radio", "voices"}
     assert isinstance(d["pods"], dict) and isinstance(d["radio"], dict)
     assert client.get("/api/app/home?cc=%3Cx&s=nonsense").status_code == 200
+
+
+def test_app_relax_shows_endpoint(client):
+    assert client.get("/api/app/relax/rain").get_json() == {"items": []}      # demo mode: no network, same shape as the other app lists
+    assert client.get("/api/app/relax/nope").status_code == 404
