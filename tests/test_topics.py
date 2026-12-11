@@ -718,3 +718,8 @@ def test_pages_with_search_console_descriptions_show_them(client):
         assert desc.startswith(start), (path, desc)
     html = client.get("/country/germany").get_data(as_text=True)               # other pages keep their own about text
     assert _re.search(r'name="description" content="Free live ', html)
+
+
+def test_no_country_flag_tiles_on_pages(client):
+    for path in ("/", "/radio"):
+        assert "it-countries" not in client.get(path).get_data(as_text=True), path
