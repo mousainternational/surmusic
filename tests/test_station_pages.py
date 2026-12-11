@@ -655,4 +655,13 @@ def test_empty_place_shows_small_ask_card(client, monkeypatch):
     from app import radio
     monkeypatch.setattr(radio, "genre_stations", lambda slug: [])
     html = client.get("/country/tuvalu").get_data(as_text=True)
-    assert 'class="card no-station"' in html and "ہم معذرت خواہ ہیں" in html and 'href="/for-stations"' in html
+    assert 'class="card no-station"' in html and "there is no radio station or podcast from your country" in html and 'href="/for-stations"' in html
+
+
+def test_empty_city_card_says_city_and_empty_country_card_says_country(client, monkeypatch):
+    from app import radio
+    monkeypatch.setattr(radio, "genre_stations", lambda slug: [])
+    city = client.get("/genre/lahore").get_data(as_text=True)
+    assert "from your city on this website" in city and "from your country on this website" not in city
+    country = client.get("/country/tuvalu").get_data(as_text=True)
+    assert "from your country on this website" in country and "from your city on this website" not in country

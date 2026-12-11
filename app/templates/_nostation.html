@@ -1,5 +1,12 @@
-{#- Small card for a country, city or category that has no stations or podcasts yet: asks local stations to get listed -#}
-<aside class="card no-station" lang="ur" dir="rtl" aria-label="No stations yet">
-  <p class="ns-ur">ہم معذرت خواہ ہیں، ابھی آپ کے ملک یا شہر کا اسٹیشن / پوڈ کاسٹ اس ویب سائٹ پر موجود نہیں ہے۔ اگر آپ کے شہر میں کوئی ریڈیو اسٹیشن موجود ہے تو اسے کہیں کہ وہ ہمیں رابطہ کرے اور اپنا چینل اس ویب سائٹ پر لسٹ کروائے۔ شکریہ</p>
-  <p class="ns-en" lang="en" dir="ltr">Sorry, no stations or podcasts from here are listed yet. Know a radio station in your city? Ask it to <a href="{{ url_for('public.for_stations') }}">list its channel on Sur Music</a> or <a href="{{ url_for('public.contact') }}">contact us</a>.</p>
+{#- Small card for a country, city or category that has no stations or podcasts yet: asks local stations to get listed.
+    Set ns_kind to "city" or "country" before including it; anything else gets the general wording. -#}
+{%- set kind = ns_kind or "" %}
+<aside class="card no-station" aria-label="No stations yet">
+  {%- if kind == "city" %}
+  <p class="ns-en">We are sorry, there is no radio station or podcast from your city on this website yet. If there is a radio station in your city, please ask it to email us or <a href="{{ url_for('public.contact') }}">contact us</a> and <a href="{{ url_for('public.for_stations') }}">list its channel on Sur Music</a>. Thank you.</p>
+  {%- elif kind == "country" %}
+  <p class="ns-en">We are sorry, there is no radio station or podcast from your country on this website yet. If there is a radio station in your country, please ask it to email us or <a href="{{ url_for('public.contact') }}">contact us</a> and <a href="{{ url_for('public.for_stations') }}">list its channel on Sur Music</a>. Thank you.</p>
+  {%- else %}
+  <p class="ns-en">We are sorry, nothing is listed here yet. If you run a radio station, please <a href="{{ url_for('public.contact') }}">contact us</a> and <a href="{{ url_for('public.for_stations') }}">list your channel on Sur Music</a>. Thank you.</p>
+  {%- endif %}
 </aside>
