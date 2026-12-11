@@ -356,14 +356,14 @@ def test_reviews_submit_approve_show(client, app):
 def test_home_filters_are_a_to_z_and_category_has_only_big_names(client):
     import re
     html = client.get("/").get_data(as_text=True)
-    panel = html.split('<div class="side-cats side-rad" aria-label="Radio">', 1)[1].split("</div>", 1)[0]          # radio dropdown in the side panel
-    assert "<select" not in panel
-    quick = re.findall(r'class="side-cat[^"]*" href="([^"]+)"', panel.split('<p class="side-sub">', 1)[0])
-    assert quick == ["/genre/music", "/genre/business", "/genre/daily-life", "/genre/kids", "/genre/cooking", "/genre/technology", "/genre/relax-sleep"]
-    assert "/genre/qawwali" in panel and "/genre/pop" in panel and "/genre/lofi" in panel and "/podcasts/c/cricket" in html
-    assert 'data-lazy-menu="/menu/cities"' in html and "/menu/cities" in html
-    for card in ("/genre/news", "/podcasts", "/near-me", "/my-music", 'id="rel-tab"', 'id="surprise"'):      # Religious, News and the rest are cards on the home page
-        assert card in html, card
+    header = html.split('<nav id="menu"', 1)[1].split("</nav>", 1)[0]
+    order = [header.index(x) for x in ("hd-lang", "hd-country", "side-city", 'href="/radio"', 'href="/podcasts"', 'href="/near-me"')]
+    assert order == sorted(order)                                   # Language, Country, Cities, Radio, Podcasts, Near me
+    assert 'data-lazy-menu="/menu/cities"' in html
+    assert "neon-sec" not in html and 'id="surprise"' not in html     # the neon cards are gone
+    radio = client.get("/radio").get_data(as_text=True)
+    assert "rc-row" in radio and "/genre/pop" in radio and "/genre/news" in radio
+    assert 'class="pr-row' in client.get("/podcasts").get_data(as_text=True)
     rel = client.get("/genre/religious").get_data(as_text=True)
     assert 'class="chip' in rel and "/genre/islamic" in rel and "/genre/christian" in rel and "data-filter-list" in rel
     for url in ("/genre/music", "/genre/sports", "/genre/daily-life", "/genre/business", "/genre/talk", "/genre/religious", "/genre/islamic", "/genre/news", "/accessibility"):

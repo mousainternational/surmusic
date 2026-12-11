@@ -17,7 +17,7 @@ def test_genre_pages(client):
     strip = home.split("data-nav-tabs", 1)[1].split("</nav>", 1)[0]                             # the category tabs
     assert "/genre/naat" not in strip and "/genre/quran" not in strip
     header = home.split('<nav id="menu"', 1)[1].split("</nav>", 1)[0]                           # the header menu
-    assert header.count("<details") == 5 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
+    assert header.count("<details") == 3 and "🌐 Language" not in header and "🌍 Country" in header      # stations are found by country and category, not by language
     assert 'data-filter-menu' in header and 'placeholder="Type to find a country…"' in header
     types_menu = client.get("/menu/types").get_data(as_text=True)                                # loaded when opened
     country_menu = client.get("/menu/country").get_data(as_text=True)
@@ -33,7 +33,7 @@ def test_genre_pages(client):
     for word in ("Madani", "Dawat", "Majlis", "Hadith", "Noha", "/genre/naat", "/genre/quran"):                 # all live under Islamic
         assert word not in header, word
     assert 'href="/genre/news"' in header and 'href="/blog"' in header                          # Guides is in the menu
-    assert 'href="/genre/hindi"' in header and 'href="/podcasts/c/cricket"' in header          # every radio and podcast category is in the side panel
+    assert 'href="/radio"' in header and 'href="/podcasts"' in header and 'href="/near-me"' in header      # Radio and Podcasts open pages of big cards
     assert 'class="cat-tile"' not in home                                                       # one set of buttons, not two
     assert 'id="cat-religious"' in client.get("/radio-stations").get_data(as_text=True)
 
@@ -340,9 +340,9 @@ def test_relax_and_sleep_pages_exist_with_their_own_search_words(client):
     assert "/genre/rain-sounds" in client.get("/radio-stations").get_data(as_text=True)    # and a visitor finds it in the list of types
 
 
-def test_relax_and_sleep_is_one_of_the_category_boxes_on_the_home_page(client):
-    html = client.get("/").get_data(as_text=True)
-    assert "Relax and sleep" in html and "/genre/relax-sleep" in html
+def test_relax_and_sleep_is_one_of_the_rows_on_the_radio_page(client):
+    html = client.get("/radio").get_data(as_text=True)
+    assert "Relax &amp; sleep" in html and "/genre/relax-sleep" in html
 
 
 def test_relax_and_sleep_pages_show_the_same_sound_chips_as_the_app(client):

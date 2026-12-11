@@ -38,48 +38,6 @@
   <p class="small muted" id="a2hs-help" hidden>On iPhone: tap the Share button in Safari, then “Add to Home Screen”.</p>
 </div></section>
 {% set top = top_stations() %}
-<section class="section neon-sec" aria-label="Discover">
-  <div class="wrap">
-    <div class="neon-row">
-      <button class="neon neon-1" type="button" id="rel-tab" aria-expanded="false" aria-controls="rel-row"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M26 78V50h68v28M34 50a26 26 0 0 1 52 0M60 12v12M16 78h88M46 78V64a14 14 0 0 1 28 0v14"/></svg></span><b>Religious</b></button>
-      <a class="neon neon-2" href="#countries"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="42" r="30"/><ellipse cx="60" cy="42" rx="12" ry="30"/><path d="M30 42h60M35 28h50M35 56h50"/></svg></span><b>All stations</b></a>
-      <a class="neon neon-3" href="/podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="48" y="10" width="24" height="42" rx="12"/><path d="M36 42a24 24 0 0 0 48 0M60 66v14M46 80h28"/></svg></span><b>Podcasts</b></a>
-      <a class="neon neon-4" href="/genre/news"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="14" width="76" height="54" rx="8"/><path d="M34 28h28v18H34zM70 28h20M70 38h20M34 56h56"/></svg></span><b>News channels</b></a>
-      <a class="neon neon-5" href="{{ '#top-stations' if top else '/top-100' }}"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M18 70l24-26 18 14 38-40"/><path d="M80 18h20v20"/></svg></span><b>Trending channels</b></a>
-      <a class="neon neon-6" href="#top-podcasts"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M24 58V46a36 36 0 0 1 72 0v12"/><rect x="18" y="54" width="16" height="26" rx="7"/><rect x="86" y="54" width="16" height="26" rx="7"/></svg></span><b>Trending podcasts</b></a>
-      <a class="neon neon-7" href="/near-me"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 80S32 54 32 34a28 28 0 0 1 56 0c0 20-28 46-28 46z"/><circle cx="60" cy="34" r="10"/></svg></span><b>Near me</b></a>
-      <a class="neon neon-8" href="/my-music"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M44 66V22l44-10v44"/><circle cx="34" cy="66" r="10"/><circle cx="78" cy="56" r="10"/></svg></span><b>Music player</b></a>
-      <button class="neon neon-9" type="button" id="surprise"><span class="neon-art"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="30" y="16" width="60" height="60" rx="12"/><circle cx="46" cy="32" r="4"/><circle cx="74" cy="60" r="4"/><circle cx="60" cy="46" r="4"/></svg></span><b>Surprise me</b></button>
-    </div>
-    <div class="rel-row" id="rel-row" hidden>
-      <a href="/genre/religious" data-rel>All religious</a><a href="/genre/islamic" data-rel>Islamic</a><a href="/genre/christian" data-rel>Christian</a><a href="/genre/bhajan" data-rel>Bhajan</a><a href="/genre/gurbani" data-rel>Gurbani</a><a href="/genre/jewish" data-rel>Jewish &amp; Hebrew</a>
-    </div>
-    <div class="rel-list" id="rel-list" hidden aria-live="polite"></div>
-  </div>
-</section>
-<script nonce="{{ csp_nonce() }}">(function(){
-  var t=document.getElementById("rel-tab"),r=document.getElementById("rel-row"),box=document.getElementById("rel-list");if(!t||!r||!box)return;
-  function load(a){
-    r.querySelectorAll("a").forEach(function(x){x.classList.toggle("on",x===a);});
-    fetch(a.getAttribute("href"),{credentials:"same-origin"}).then(function(x){return x.text();}).then(function(h){
-      var d=new DOMParser().parseFromString(h,"text/html"),ul=d.querySelector("main ul.stations");
-      if(!ul){location.href=a.getAttribute("href");return;}
-      box.textContent="";var more=document.createElement("p");more.className="rel-more";var l=document.createElement("a");l.href=a.getAttribute("href");l.textContent=a.textContent+" →";more.appendChild(l);
-      box.appendChild(ul);box.appendChild(more);box.hidden=false;
-    }).catch(function(){location.href=a.getAttribute("href");});
-  }
-  t.addEventListener("click",function(){var o=r.hidden;r.hidden=!o;t.setAttribute("aria-expanded",o?"true":"false");if(o){if(!box.childNodes.length)load(r.querySelector("a"));else box.hidden=false;r.scrollIntoView({block:"nearest",behavior:"smooth"});}else box.hidden=true;});
-  r.addEventListener("click",function(e){var a=e.target.closest("a[data-rel]");if(a){e.preventDefault();load(a);}});
-})();</script>
-<script nonce="{{ csp_nonce() }}">(function(){var b=document.getElementById("surprise");if(!b)return;
-  function go(h){if(h){if(window.SurNav)window.SurNav(h);else location.href=h;}}
-  function links(root){var o=[];root.querySelectorAll('a[href^="/station/"],[data-href^="/station/"]').forEach(function(a){o.push(a.getAttribute("href")||a.getAttribute("data-href"));});return o;}
-  b.addEventListener("click",function(){
-    var a=links(document);
-    if(a.length){go(a[Math.floor(Math.random()*a.length)]);return;}
-    var g=["music","pop","news","lofi","dance","jazz"],u="/genre/"+g[Math.floor(Math.random()*g.length)];
-    fetch(u,{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(h){var l=links(new DOMParser().parseFromString(h,"text/html"));go(l.length?l[Math.floor(Math.random()*l.length)]:u);}).catch(function(){go(u);});
-  });})();</script>
 <section class="section home-top"><div class="wrap home-duo">
   <div id="countries">{{ ui.flag_box('notice-wide') }}</div>
   <div class="hero-ad">{{ ads.ad('side') }}</div>

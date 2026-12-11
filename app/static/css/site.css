@@ -2121,3 +2121,30 @@ body.page-home #toplayer { display: none; }
   body:not(.admin) .site-header .hd-play img { max-width: 96px; height: auto; }
 }
 @media (max-width: 1099px) { body:not(.admin) .site-header .hd-play { display: none; } }   /* "Get app" is in the side strip; keeps the 3-line button on screen */
+
+/* side panel: plain links for Radio, Podcasts, Near me; Accessibility sits after them; thin strip on phones keeps only these */
+@media (min-width: 1100px) { .menu .a11y-btn { order: 0; } }
+.menu .side-link { text-decoration: none; }
+@media (min-width: 1100px) { .menu .side-link { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: .98rem; font-weight: 600; } }
+@media (max-width: 1099px) {
+  .rail h4:first-child { margin-top: 2px; }
+  .rail .rail-play { margin-top: 10px; padding: 7px 6px; border-radius: 8px; background: #fff; color: #111; font-weight: 700; text-align: center; font-size: .7rem; }
+}
+
+/* radio page: big logo cards in moving rows, like the app */
+.rc-sec { margin: 0 0 18px; }
+.stations.rc-row { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; scrollbar-width: thin; overscroll-behavior-x: contain; }
+.rc-row .rc-card { flex: 0 0 150px; width: 150px; list-style: none; scroll-snap-align: start; }
+.rc-row .st-play { display: block; width: 150px; padding: 0; background: none; border: 0; text-align: left; box-shadow: none; }
+.rc-logo { display: block; position: relative; width: 150px; height: 150px; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 18px rgba(20,10,60,.2); }
+.rc-logo img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; background: #fff; }
+.rc-name { display: block; margin-top: 8px; font-size: .9rem; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rc-card.playing .rc-logo, .rc-card.on .rc-logo { outline: 3px solid var(--brand); }
+@media (max-width: 1099px) { .rc-row .rc-card, .rc-row .st-play, .rc-logo { width: 132px; } .rc-logo { height: 132px; } .rc-row .rc-card { flex-basis: 132px; } }
+/* podcasts page: bigger covers */
+.podcasts-big .pr-card { flex-basis: 150px; width: 150px; } .podcasts-big .pr-pic { width: 150px; height: 150px; }
+.rc-row .rc-card { background: none; border: 0; box-shadow: none; padding: 0; }
+.menu .side-link { font-weight: 600; }
+.stations.rc-row { flex-wrap: nowrap; --gap: 14px; }
+.stations.rc-row > li.rc-card { flex: 0 0 150px; max-width: 150px; display: block; }
+@media (max-width: 1099px) { .stations.rc-row > li.rc-card { flex-basis: 132px; max-width: 132px; } }

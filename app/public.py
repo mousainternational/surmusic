@@ -1578,6 +1578,29 @@ def stations_az(letter):
                            ld=[breadcrumb_ld(crumbs)])
 
 
+RADIO_ROWS = ["pakistan", "india", "news", "relax-sleep", "old-songs", "islamic", "quran", "naat", "ghazal", "qawwali", "sufi", "pop", "lofi", "dance", "jazz", "rock", "hip-hop", "kids", "sports"]
+
+
+@bp.route("/radio")
+def radio_page():
+    """Radio like the app: one moving strip of big station cards for every category."""
+    rows = []
+    for slug in RADIO_ROWS:
+        if slug not in TOPICS:
+            continue
+        try:
+            found = protect(without_blocked(radio.genre_stations(slug)))[:24]
+        except (radio.RadioError, KeyError):
+            found = []
+        if found:
+            rows.append((TOPICS[slug].get("label", slug.title()), topic_path(slug), slug, found))
+    meta = build_meta("Live Radio — Free Radio Stations by Category",
+                      "Free live radio by category: Pakistan, India, news, old songs, Islamic, Quran, Naat, Ghazal, Qawwali, Sufi, pop, lo-fi, jazz and more. Press a card and it plays.",
+                      page="radio")
+    return render_template("radio.html", meta=meta, rows=rows,
+                           ld=[breadcrumb_ld([("Home", "/"), ("Radio", "/radio")])])
+
+
 @bp.route("/radio-stations")
 def all_topics():
     """One page that links to every type, continent and country — helps visitors and Google find them all."""

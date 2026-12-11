@@ -25,6 +25,14 @@
     if (menu && t) { menu.classList.remove("open"); t.setAttribute("aria-expanded", "false"); t.setAttribute("aria-label", "Open menu"); }
     root.classList.remove("menu-open");
   }
+  // ---------- phone side strip: Language / Country / Cities open the full menu with that list already open
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-menu-open]"); if (!b) return;
+    var menu = document.getElementById("menu"), tg = document.querySelector(".nav-toggle");
+    if (menu && tg && !menu.classList.contains("open")) tg.click();
+    var d = menu && menu.querySelector(b.getAttribute("data-menu-open"));
+    if (d) { d.open = true; setTimeout(function () { d.scrollIntoView({ block: "start" }); }, 30); }
+  });
   // ---------- phone side strip: the arrow hides and shows it (remembered)
   (function () {
     var ar = document.getElementById("rail-arrow"); if (!ar) return;
