@@ -873,6 +873,8 @@ _PEOPLE_KIND = {
     "politics": ("Speeches & Politics", "speeches, interviews and political talk", "talk"),
     "podcast": ("Podcasts & Interviews", "podcast episodes and interviews", "talk"),
     "business": ("Talks & Interviews", "talks, interviews and podcasts", "talk"),
+    "shia": ("Majlis & Lectures", "majlis, lectures and Ahl-e-Bait programmes", "majlis"),
+    "noha": ("Noha & Manqabat", "noha, nauha, marsiya and manqabat", "majlis"),
 }
 
 

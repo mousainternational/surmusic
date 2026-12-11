@@ -684,7 +684,7 @@ def _page_exists(slug):
         return False
 
 
-_KIND_FIRST = ["podcast", "speaker", "business", "politics", "quran", "naat", "bhajan", "gurbani", "gospel", "qawwali", "music"]
+_KIND_FIRST = ["podcast", "speaker", "business", "politics", "quran", "naat", "shia", "noha", "bhajan", "gurbani", "gospel", "qawwali", "music"]
 
 
 def _note_found(slug, shows):
