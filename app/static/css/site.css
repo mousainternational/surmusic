@@ -2094,42 +2094,10 @@ body.page-home #toplayer { display: none; }
   .menu button.side-cat { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font-family: inherit; }
 }
 
-/* ===== phones: a thin scrolling side strip with small text (hide / show with the arrow); computers keep the big side panel ===== */
-:root { --rail-w: 96px; }
-.rail, .rail-arrow { display: none; }
-@media (max-width: 1099px) {
-  body:not(.admin) .rail { display: block; position: fixed; z-index: 62; top: 0; bottom: 0; left: 0; width: var(--rail-w); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-    padding: 10px 4px 90px 8px; background: #15101f; border-right: 1px solid rgba(255,255,255,.1); transition: transform .22s ease; scrollbar-width: none; }
-  .rail::-webkit-scrollbar { display: none; }
-  .rail h4 { margin: 12px 0 3px; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #ff9d5c; font-weight: 700; }
-  .rail h4:first-child { margin-top: 2px; }
-  .rail a, .rail button { display: block; width: 100%; padding: 6px 4px; border: 0; border-radius: 6px; background: none; color: #e9e4f5; font: inherit; font-size: .72rem; letter-spacing: -.01em; font-weight: 500; line-height: 1.25;
-    text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
-  .rail a.on { background: linear-gradient(90deg, rgba(255,95,126,.35), transparent); color: #fff; font-weight: 700; }
-  body:not(.admin) .rail-arrow { display: grid; place-items: center; position: fixed; z-index: 63; top: 50%; left: var(--rail-w); width: 20px; height: 54px; margin-top: -27px; padding: 0; border: 0;
-    border-radius: 0 10px 10px 0; background: #15101f; color: #ffa94d; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 3px 0 10px rgba(0,0,0,.3); transition: left .22s ease; }
-  body:not(.admin) { padding-left: var(--rail-w); transition: padding-left .22s ease; }
-  body:not(.admin) .player { left: var(--rail-w); }
-  html.rail-off .rail { transform: translateX(-100%); }
-  html.rail-off .rail-arrow { left: 0; }
-  html.rail-off body:not(.admin) { padding-left: 0; }
-  html.rail-off body:not(.admin) .player { left: 0; }
-}
-@media (max-width: 1099px) {
-  body:not(.admin) .mbar, body:not(.admin) .mbar-help { display: none; }          /* sign in, favourites are in the side strip now */
-  body:not(.admin) .site-header .brand-text small { display: none; }
-  body:not(.admin) .site-header .hd-play img { max-width: 96px; height: auto; }
-}
-@media (max-width: 1099px) { body:not(.admin) .site-header .hd-play { display: none; } }   /* "Get app" is in the side strip; keeps the 3-line button on screen */
-
 /* side panel: plain links for Radio, Podcasts, Near me; Accessibility sits after them; thin strip on phones keeps only these */
 @media (min-width: 1100px) { .menu .a11y-btn { order: 0; } }
 .menu .side-link { text-decoration: none; }
 @media (min-width: 1100px) { .menu .side-link { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; font-size: .98rem; font-weight: 600; } }
-@media (max-width: 1099px) {
-  .rail h4:first-child { margin-top: 2px; }
-  .rail .rail-play { margin-top: 10px; padding: 7px 6px; border-radius: 8px; background: #fff; color: #111; font-weight: 700; text-align: center; font-size: .7rem; }
-}
 
 /* radio page: big logo cards in moving rows, like the app */
 .rc-sec { margin: 0 0 18px; }
@@ -2148,3 +2116,34 @@ body.page-home #toplayer { display: none; }
 .stations.rc-row { flex-wrap: nowrap; --gap: 14px; }
 .stations.rc-row > li.rc-card { flex: 0 0 150px; max-width: 150px; display: block; }
 @media (max-width: 1099px) { .stations.rc-row > li.rc-card { flex-basis: 132px; max-width: 132px; } }
+
+/* ===== phones: like the Android app: a tab bar at the bottom, the menu slides in from the left ===== */
+:root { --tab-h: 60px; }
+.tabbar, .menu-play { display: none; }
+@media (max-width: 1099px) {
+  body:not(.admin) .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 65; align-items: stretch; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: #15101f; border-top: 1px solid rgba(255,255,255,.09); }
+  .tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 2px; border: 0; border-radius: 14px;
+    background: none; color: #a79fba; font: inherit; font-size: .7rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.on { color: #fff; background: linear-gradient(135deg, rgba(255,95,126,.28), rgba(255,169,77,.22)); }
+  .tab.on svg { stroke: #ffa94d; }
+  body:not(.admin) { padding-bottom: calc(var(--player-h) + var(--tab-h) + env(safe-area-inset-bottom)); }
+  body:not(.admin) .player { bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: 0; }
+  body:not(.admin) .cookie-note { bottom: calc(var(--player-h) + var(--tab-h) + 8px + env(safe-area-inset-bottom)); padding: 8px 12px; font-size: .78rem; }
+  body:not(.admin) .mbar, body:not(.admin) .mbar-help, body:not(.admin) .site-header .hd-play, body:not(.admin) .nav-toggle { display: none; }
+  body:not(.admin) .notice-card, body:not(.admin) .notice-wide { display: none; }               /* nothing between the player and the channels */
+  .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .menu .mb-dup { display: flex !important; }
+  .menu .menu-play { display: block; margin-top: 18px; }
+  .menu .menu-play img { width: 170px; height: auto; }
+  .menu { display: flex; position: fixed; top: 0; left: 0; right: auto; bottom: 0; width: min(86vw, 330px); max-height: none; height: 100vh; height: 100dvh; z-index: 200;
+    padding: 18px 14px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; border: 0; border-right: 1px solid var(--border);
+    transform: translateX(-104%); visibility: hidden; transition: transform .25s ease, visibility 0s linear .25s; box-shadow: none; }
+  .menu.open { transform: none; visibility: visible; transition: transform .25s ease; box-shadow: 12px 0 40px rgba(0,0,0,.45); }
+  html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 190; background: rgba(5,3,10,.55); }
+  html.menu-open .site-header { z-index: 300; }
+}
+.rc-sec .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.rc-sec .section-head .h3 { margin: 0; }
+.rc-sec .section-head { flex-wrap: nowrap; align-items: center; } .rc-sec .section-head h2 { flex: 1 1 auto; min-width: 0; }

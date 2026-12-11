@@ -25,35 +25,18 @@
     if (menu && t) { menu.classList.remove("open"); t.setAttribute("aria-expanded", "false"); t.setAttribute("aria-label", "Open menu"); }
     root.classList.remove("menu-open");
   }
-  // ---------- phone side strip: Language / Country / Cities open the full menu with that list already open
+  // ---------- phone tab bar: "Menu" opens the side panel
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-menu-open]"); if (!b) return;
+    var b = e.target.closest("[data-more]"); if (!b) return;
     var menu = document.getElementById("menu"), tg = document.querySelector(".nav-toggle");
-    if (menu && tg && !menu.classList.contains("open")) tg.click();
-    var d = menu && menu.querySelector(b.getAttribute("data-menu-open"));
-    if (d) setTimeout(function () { d.open = true; d.scrollIntoView({ block: "start" }); }, 80);      // after the page's own "tap outside closes" handlers have run
+    if (menu && tg) { if (menu.classList.contains("open")) closeMenu(); else tg.click(); }
   });
-  // ---------- phone side strip: the arrow hides and shows it (remembered)
-  (function () {
-    var ar = document.getElementById("rail-arrow"); if (!ar) return;
-    function paint() {
-      var off = root.classList.contains("rail-off");
-      ar.textContent = off ? "\u203A" : "\u2039"; ar.setAttribute("aria-expanded", off ? "false" : "true");
-      ar.setAttribute("aria-label", off ? "Show the side strip" : "Hide the side strip");
-    }
-    try { if (localStorage.getItem("sm-rail") === "off") root.classList.add("rail-off"); } catch (err) { /* ignore */ }
-    paint();
-    ar.addEventListener("click", function () {
-      root.classList.toggle("rail-off"); paint();
-      try { localStorage.setItem("sm-rail", root.classList.contains("rail-off") ? "off" : "on"); } catch (err) { /* ignore */ }
-    });
-  })();
   document.addEventListener("click", function (e) {
     var t = e.target.closest(".nav-toggle");
     var menu = document.getElementById("menu");
     if (!t) {
       // tap outside the open menu closes it
-      if (menu && menu.classList.contains("open") && !e.target.closest("#menu, [data-menu-open]")) closeMenu();
+      if (menu && menu.classList.contains("open") && !e.target.closest("#menu, [data-more]")) closeMenu();
       return;
     }
     var open = menu.classList.toggle("open");
