@@ -334,7 +334,7 @@ def _user_favorite_ids():
 _RELIGIOUS = re.compile(r"quran|qur'an|koran|tilawat|tilawa|recitation|naat|na'at|nasheed|islam|islamic|azan|adhan|"
                         r"madani|hadith|bayan|qaseeda|qasida|makkah|mecca|madinah|medina|قرآن|القرآن|اسلام|نعت", re.I)
 _QURAN = re.compile(r"quran|qur'an|koran|tilawat|tilawa|recitation|قرآن|القرآن", re.I)
-_RELIGIOUS_CATS = {"quran", "naat", "islamic", "islam", "bayan", "hadith", "madani", "majlis", "nasheed", "religious"}
+_RELIGIOUS_CATS = {"quran", "naat", "islamic", "islam", "bayan", "hadith", "madani", "majlis", "shia-majalis", "nasheed", "religious"}
 
 
 def _popular(days=7, limit=8):
