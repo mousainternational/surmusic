@@ -52,7 +52,7 @@ def test_pages_show_the_list_and_survive_a_broken_feed(client):
     html = client.get("/trending").get_data(as_text=True)
     assert "Trending in Pakistan" in html and "pak vs eng" in html and "Google Trends" in html
     assert "pak vs eng" in client.get("/genre/sports").get_data(as_text=True)
-    assert "pak vs eng" in client.get("/").get_data(as_text=True)
+    assert "pak vs eng" not in client.get("/").get_data(as_text=True)      # no trending box on the home page
     assert "pak vs eng" not in client.get("/genre/quran").get_data(as_text=True)
     def broken(url, timeout=8):
         raise OSError("down")

@@ -67,20 +67,6 @@
 <section class="section rc-home" aria-label="Radio"><div class="wrap">{% set it_n = 12 %}{% set no_countries = true %}{% include "_icontiles.html" %}{% set rows = radio_rows %}{% include "_radiorows.html" %}<p class="rc-all"><a href="/radio">All radio categories →</a></p></div></section>
 {% include "_podrows.html" %}
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Top Bollywood stations right now</h2>
-      <a href="{{ url_for('public.category', cat='bollywood') }}">All Bollywood →</a>
-    </div>
-    {% if error and not stations %}
-    <div class="empty card"><p>{{ error }} Please try again in a minute.</p></div>
-    {% else %}
-    {{ ui.station_list(stations[:12], cat) }}
-    <p class="more-link"><a class="btn btn-ghost btn-block" href="{{ url_for('public.category', cat='bollywood') }}">More Bollywood stations →</a></p>
-    {% endif %}
-  </div>
-</section>
 
 <section class="section">
   <div class="wrap">
@@ -90,22 +76,6 @@
 
 <div class="wrap">{{ partner.offers('home', 4, 'Better listening — recommended') }}</div>
 
-{% if popular %}
-<section class="section">
-  <div class="wrap">
-    <div class="section-head"><h2>Popular on Sur Music this week</h2></div>
-    <ol class="popular-list">
-      {% for p in popular %}<li>
-        <span class="pop-rank">{{ loop.index }}</span>
-        <span class="pop-text">
-          {% if p.href %}<a class="pop-name" href="{{ p.href }}">{{ p.station_name }}</a>{% else %}<span class="pop-name">{{ p.station_name }}</span>{% endif %}
-          <span class="pop-meta muted small">{% if p.category %}{{ (TOPICS[p.category].label if p.category in TOPICS else p.category) | capitalize }} · {% endif %}{{ p.n }} plays</span>
-        </span>
-      </li>{% endfor %}
-    </ol>
-  </div>
-</section>
-{% endif %}
 
 <section class="section">
   <div class="wrap grid two-col">
@@ -127,36 +97,12 @@
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <h2 class="section-title">More on Sur Music</h2>
-    <div class="home-extras">
-      {{ tr.strip(trending, 'Trending now') }}
-      <div class="card mk-card mk-gadget" data-market-section="gadget" aria-labelledby="mk-gadget-h">
-        <div class="mk-head"><h2 class="h3" id="mk-gadget-h">Gold, Bitcoin and dollar rate</h2><a href="/markets">All prices →</a></div>
-        {% for s in market_sections %}{% if s.key in ('metals', 'crypto', 'forex') %}
-        {% for r in s.rows if r.id in ('xau', 'xag', 'btc', 'usd-pkr') %}
-        <div class="mk-row" data-market="{{ r.id }}"{% if not r.text %} hidden{% endif %}>
-          <span class="mk-name">{{ r.label }}<span class="mk-unit">{{ r.unit }}</span></span>
-          <span class="mk-val" data-v>{{ r.text }}</span>
-          <span class="mk-chg mk-{{ r.dir }}" data-c>{{ r.change }}</span>
-        </div>
-        {% endfor %}{% endif %}{% endfor %}
-        <p class="small muted">Live prices, for information only, not financial advice.</p>
-      </div>
-      <div class="card">
-        <h2 class="h3">Radio guides</h2>
-        <ul class="guide-list">{% for g in guides %}<li><a href="/blog/{{ g.slug }}">{{ g.title }}</a></li>{% endfor %}</ul>
-        <p class="small"><a href="/blog">All guides →</a></p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section class="section">
   <div class="wrap narrow">
    <details class="pick about-details">
     <summary>About Sur Music and common questions</summary>
+   <p class="small"><strong>Radio guides:</strong> {% for g in guides %}<a href="/blog/{{ g.slug }}">{{ g.title }}</a>{{ ", " if not loop.last }}{% endfor %} · <a href="/blog">All guides</a></p>
    <div class="prose seo-text">
     <h2>Live radio from every country — free</h2>
     <p>Sur Music brings together thousands of live radio stations for Hindi, Urdu, Punjabi and English music. Listen to Bollywood hits from Mumbai, Lollywood songs and ghazals from Lahore and Karachi, qawwali and Sufi music, or the latest Top 40 from the USA and UK — right in your browser, with no app or sign-up needed. You can also listen to radio from more than 200 countries across Europe, North and South America, Africa, Asia and Oceania: news, talk, sports, Christian, Latin, jazz, classical and much more.</p>

@@ -50,9 +50,9 @@ def test_quran_station_never_listed_as_bollywood_in_popular(app, client):
                         "station_name": "Hits FM", "category": "bollywood", "created_at": utcnow()})
     db.commit()
     db.close()
-    html = client.get("/").get_data(as_text=True)
-    block = html.split("Popular on Sur Music this week", 1)[1].split("</ol>", 1)[0]
-    quran_row = block.split("Quran Radio - Abdul Basit", 1)[1].split("</li>", 1)[0]
-    assert "Bollywood" not in quran_row and "Quran" in quran_row
-    hits_row = block.split("Hits FM", 1)[1].split("</li>", 1)[0]
-    assert "Bollywood" in hits_row
+    from app import public
+    with app.test_request_context("/"):
+        rows = {r["station_name"]: r for r in public._popular_query()}
+    assert rows["Quran Radio - Abdul Basit"]["category"] == "quran"        # never listed under film music
+    assert rows["Hits FM"]["category"] == "bollywood"
+    assert "Popular on Sur Music this week" not in client.get("/").get_data(as_text=True)      # the list is no longer on the home page

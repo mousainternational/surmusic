@@ -103,7 +103,7 @@ def test_play_counts_popular(client):
     login(client)
     for _ in range(3):
         assert api(client, "POST", "/api/play", {"station": STATION, "category": "lollywood"}).status_code == 200
-    assert b"Popular on Sur Music" in client.get("/").data
+    assert b"Popular on Sur Music" not in client.get("/").data         # the weekly list was taken off the home page
     bad = dict(STATION, url="http://insecure.example/stream")
     assert api(client, "POST", "/api/play", {"station": bad}).status_code == 400
     assert client.post("/api/play", json={"station": STATION}).status_code == 403  # no CSRF header

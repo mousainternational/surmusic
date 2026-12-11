@@ -104,11 +104,13 @@ def test_popular_list_merges_duplicates_and_never_links_to_a_missing_page(client
             db.execute("INSERT INTO plays (station_uuid, station_name, category, created_at) VALUES (?, ?, ?, ?)",
                        (uuid, name, cat, utcnow()))
     db.commit(); db.close()
-    html = client.get("/").get_data(as_text=True)
-    block = html.split('class="popular-list"', 1)[1].split("</ol>", 1)[0]
-    assert block.count("Radio Pakistan Islamabad</a>") == 1 and "5 plays" in block
-    for href in re.findall(r'href="([^"]+)"', block):
-        assert client.get(href.replace("&amp;", "&")).status_code == 200, href
+    from app import public
+    with app.test_request_context("/"):
+        rows = public._popular_query()
+    mine = [r for r in rows if r["station_name"] == "Radio Pakistan Islamabad"]
+    assert len(mine) == 1 and mine[0]["n"] == 5                       # the same station played from two pages is one row
+    for r in rows:
+        assert client.get(r["href"].replace("&amp;", "&")).status_code == 200, r["href"]
 
 
 def test_titles_fit_in_a_search_result(client):

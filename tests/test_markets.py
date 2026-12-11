@@ -74,7 +74,7 @@ def test_pages_and_api(client, monkeypatch):
     assert "Gold per tola (Pakistan)" in html and "Euro to Pakistani rupee" in html and 'rel="canonical" href="https://surmusic.example/markets"' in html
     from datetime import datetime, timezone
     assert f"Gold rate today {datetime.now(timezone.utc).year}" in html
-    assert "95,000.50" in client.get("/").get_data(as_text=True)
+    assert "Gold, Bitcoin and dollar rate" not in client.get("/").get_data(as_text=True)      # no price box on the home page
     j = client.get("/api/markets").get_json()
     assert j["items"]["usd-pkr"]["text"] == "280.00"
     assert "/markets" in client.get("/sitemap.xml").get_data(as_text=True)
