@@ -31,5 +31,14 @@
       var n=document.createElement("span");n.className="rc-name";n.textContent=st.name;b.appendChild(t);b.appendChild(n);li.appendChild(b);ul.appendChild(li);});
     sec.hidden=false;}).catch(function(){});})();
   </script>
+  <div class="pr-rows rc-quran" id="rc-quran">
+    {#- the old Quran translation strip: a card for the live channels, then Quran translation podcasts; no heading -#}
+    <div class="pr-row quran-row" data-slug="quran-translation">
+      <div class="pr-scroll" role="list" aria-label="Quran translation channels and podcasts">
+        <a class="pr-card" role="listitem" href="/quran-translations"><span class="pr-pic quran-live" aria-hidden="true">▶</span><span class="pr-name">Quran translation — live channels</span></a>
+      </div>
+      <p class="quran-more"><a href="/podcasts/c/quran-translation" aria-label="All Quran translation podcasts">All →</a></p>
+    </div>
+  </div>
   {%- endif %}
 {%- endfor %}
