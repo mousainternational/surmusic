@@ -948,5 +948,5 @@ def app_stations(countrycode="", tag="", name="", language="", order="clickcount
              "favicon": s.get("favicon") or "", "country": s.get("country") or "", "countrycode": countrycode[:2].upper(),
              "state": s.get("state") or "", "language": s.get("language") or "", "tags": s.get("tags") or "",
              "codec": s.get("codec") or "", "bitrate": s.get("bitrate") or 0, "clickcount": s.get("clicks") or 0,
-             "votes": s.get("votes") or 0, "hls": 0, "lastcheckok": 1} for s in hits]
+             "votes": s.get("votes") or 0, "hls": 0, "lastcheckok": 1, "homepage": s.get("homepage") or ""} for s in hits]
 
