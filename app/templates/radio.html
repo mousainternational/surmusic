@@ -4,6 +4,7 @@
 <div class="wrap page rc-page">
   {{ ui.breadcrumbs([("Home", "/"), ("Radio", "/radio")]) }}
   <header class="page-head"><h1>Radio</h1><p class="lead">Choose a card and it plays. Slide each row sideways for more channels.</p></header>
+  {% set it_n = 24 %}{% include "_icontiles.html" %}
   {% include "_radiorows.html" %}
   {%- if not rows %}
   <div class="empty card"><p>The radio list is not reachable right now. Please try again in a minute.</p></div>

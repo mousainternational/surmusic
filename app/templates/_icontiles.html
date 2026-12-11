@@ -1,0 +1,9 @@
+{#- Flag tiles (countries) and icon tiles (categories). The number of columns follows the screen: phone, tablet, computer -#}
+<section class="it-sec it-countries" aria-label="Countries">
+  <div class="section-head"><h2 class="h3">Countries</h2></div>
+  <div class="it-grid">{% for href, name, code in icon_countries(it_n or 24) %}<a class="it-tile" href="{{ href }}"><span class="it-ic it-flag">{{ flag_img(code) }}</span><span class="it-name">{{ name }}</span></a>{% endfor %}</div>
+</section>
+<section class="it-sec it-cats" aria-label="Categories">
+  <div class="section-head"><h2 class="h3">Categories</h2></div>
+  <div class="it-grid">{% for href, name, ic in icon_categories(it_n or 18) %}<a class="it-tile" href="{{ href }}"><span class="it-ic">{{ ic }}</span><span class="it-name">{{ name }}</span></a>{% endfor %}</div>
+</section>

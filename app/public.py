@@ -1581,6 +1581,24 @@ def stations_az(letter):
 RADIO_ROWS = ["pakistan", "india", "news", "relax-sleep", "old-songs", "islamic", "quran", "naat", "ghazal", "qawwali", "sufi", "pop", "lofi", "dance", "jazz", "rock", "hip-hop", "kids", "sports"]
 
 
+ICON_COUNTRIES = ["pakistan", "india", "saudi-arabia", "uae", "uk", "usa", "canada", "australia", "bangladesh", "turkey", "egypt", "indonesia",
+                  "malaysia", "qatar", "kuwait", "oman", "iran", "afghanistan", "nepal", "sri-lanka", "germany", "france", "spain", "italy"]
+ICON_CATEGORIES = [("news", "📰"), ("islamic", "🕌"), ("quran", "📖"), ("naat", "🌙"), ("old-songs", "🎞️"), ("ghazal", "🎶"), ("qawwali", "🪘"), ("pop", "🎤"),
+                   ("lofi", "🎧"), ("dance", "💃"), ("jazz", "🎷"), ("rock", "🎸"), ("hip-hop", "🎹"), ("classical", "🎻"), ("sports", "⚽"), ("kids", "🧸"),
+                   ("relax-sleep", "🌧️"), ("talk", "🎙️")]
+
+
+@bp.app_template_global("icon_countries")
+def _icon_countries(n=24):
+    """[(href, name, flag code)] of the big countries, for the flag tiles (phone, tablet and computer all use the same list)."""
+    return [(topic_path(k), TOPICS[k]["label"], TOPICS[k].get("code")) for k in ICON_COUNTRIES if k in TOPICS][:n]
+
+
+@bp.app_template_global("icon_categories")
+def _icon_categories(n=18):
+    return [(topic_path(k), TOPICS[k]["label"], ic) for k, ic in ICON_CATEGORIES if k in TOPICS][:n]
+
+
 def _radio_rows(slugs):
     """[(label, href, slug, stations)] for the moving strips of big cards (home page and /radio)."""
     rows = []

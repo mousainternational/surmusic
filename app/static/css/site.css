@@ -2163,3 +2163,33 @@ body.page-home #toplayer { display: none; }
   .gb-notes { display: none; }
 }
 @media (max-width: 1099px) { body:not(.admin) .home-top { padding: 0; } body:not(.admin) .home-duo { gap: 0; } body:not(.admin) .rc-home { padding-top: 8px; } }
+
+/* countries and categories like the big music sites: small round flags and small pills in one moving row (phone) or a wrapped row (computer); the icons stay small on every screen */
+.it-sec { margin: 0 0 14px; }
+.it-sec .section-head { margin-bottom: 8px; }
+.it-grid { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+.it-grid::-webkit-scrollbar { display: none; }
+.it-tile { color: var(--text); text-decoration: none; scroll-snap-align: start; flex: none; }
+.it-tile:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 12px; }
+.it-name { font-size: .74rem; font-weight: 600; line-height: 1.2; }
+/* countries: round flag with the name below */
+.it-countries .it-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 64px; text-align: center; }
+.it-countries .it-ic { display: block; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--border), 0 2px 8px rgba(0,0,0,.25); background: var(--surface); }
+.it-countries .it-flag .flagimg { width: 100%; height: 100%; object-fit: cover; border-radius: 0; box-shadow: none; display: block; }
+.it-countries .it-name { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* categories: small pills */
+.it-cats .it-tile { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); white-space: nowrap; }
+.it-cats .it-ic { font-size: 1.05rem; line-height: 1; }
+.it-cats .it-name { font-size: .82rem; }
+.it-cats .it-tile:hover { border-color: var(--brand); }
+@media (min-width: 760px) {
+  .it-grid { flex-wrap: wrap; overflow: visible; gap: 12px 14px; }
+  .it-countries .it-tile { width: 76px; } .it-countries .it-ic { width: 56px; height: 56px; } .it-countries .it-name { max-width: 76px; font-size: .78rem; }
+  .it-cats .it-tile { height: 40px; } .it-cats .it-name { font-size: .88rem; }
+}
+/* the big station cards follow the screen: small on a phone, bigger on a tablet and a computer */
+.rc-row .rc-card, .rc-row .st-play, .rc-logo { width: clamp(104px, 24vw, 168px); }
+.rc-logo { height: clamp(104px, 24vw, 168px); border-radius: 14px; }
+.stations.rc-row > li.rc-card { flex: 0 0 clamp(104px, 24vw, 168px); max-width: clamp(104px, 24vw, 168px); }
+.rc-name { font-size: .82rem; margin-top: 6px; }
+@media (min-width: 760px) { .rc-name { font-size: .9rem; } }
