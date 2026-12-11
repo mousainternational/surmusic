@@ -231,7 +231,18 @@
     if (p && p.catch) p.catch(function (err) { if (err && err.name !== "AbortError") setState("error"); });
     return true;
   }
-  var autoStart = false;
+  var autoStart = false, tapArmed = false;
+  // The browser would not start sound by itself: the first tap or key press anywhere (not on a channel or the player's own buttons) starts the chosen channel.
+  function armFirstTap(station) {
+    if (tapArmed) return; tapArmed = true;
+    var go = function (e) {
+      if (e.target && e.target.closest && e.target.closest(".st, .st-play, .pr-card, [data-gb], .gb-player, #player, #pl-play")) { off(); return; }
+      off();
+      if (state.station === station && bar.getAttribute("data-state") !== "playing") play(station);
+    };
+    var off = function () { document.removeEventListener("click", go, true); document.removeEventListener("keydown", go, true); };
+    document.addEventListener("click", go, true); document.addEventListener("keydown", go, true);
+  }
   function play(station, list, category) {
     if (!station) return;
     if (resumeEpisode(station)) return;
@@ -263,7 +274,7 @@
       var wasAuto = autoStart; autoStart = false;
       if (p && p.catch) p.catch(function (err) {
         if (wasAuto && err && err.name === "NotAllowedError") {      // the browser does not allow sound before a tap: the channel stays chosen, one tap on Play starts it
-          if (state.station === station) { audio.removeAttribute("src"); audio.load(); setState("paused"); markLists(); setNow("\u266a " + station.name + " \u2014 tap Play"); }
+          if (state.station === station) { audio.removeAttribute("src"); audio.load(); setState("paused"); markLists(); setNow("\u266a " + station.name + " \u2014 tap Play"); armFirstTap(station); }
           return;
         }
         if (err && err.name !== "AbortError") setState("error");
@@ -629,6 +640,12 @@
   }
   function onPage() { renderLocalFavs(); renderRecent(); markLists(); }
   document.addEventListener("page:load", onPage);
+  // A podcast opened by a tap on its picture plays its newest episode straight away (not when going Back).
+  document.addEventListener("page:load", function () {
+    if (document.documentElement.getAttribute("data-nav") !== "click" || !/^\/podcasts\/\d+\/?$/.test(location.pathname) || /order=old/.test(location.search)) return;
+    var first = document.querySelector("main [data-play-first]"), ul = document.querySelector("main ul.stations"), li = ul && ul.querySelector("li.st");
+    if (first && li) play(stationFrom(li), listStations(ul), ul.getAttribute("data-cat"));
+  });
 
   // Sleep timer: each press goes off -> 15 -> 30 -> 60 -> 90 minutes -> off; the radio then stops by itself.
   (function () {

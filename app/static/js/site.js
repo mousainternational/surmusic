@@ -123,6 +123,7 @@
         var sr = document.getElementById("sr-announce");      // tell screen-reader users the page changed
         if (sr) { sr.textContent = ""; setTimeout(function () { sr.textContent = "Page: " + document.title; }, 60); }
         syncTabs();
+        document.documentElement.setAttribute("data-nav", push ? "click" : "back");
         document.dispatchEvent(new Event("page:load"));
       })
       .catch(function () { location.href = href; })
