@@ -666,13 +666,6 @@ def _related_links(slug=None, st=None):
             out.append((topic_path(cslug), f"All {TOPICS[cslug]['label']} radio"))
         out += [(topic_path(k), f"{label} radio") for k, label in idx["code"].get(code, []) if k != slug][:12]
         return ("More cities nearby", out)
-    if slug == "islamic":                                # Shia content lives inside Islam: no tab of its own, just links
-        out = [(topic_path("shia-majalis"), "Shia majlis & noha radio"), (topic_path("majlis"), "Majlis & Noha radio")]
-        out += [(topic_path(k), TOPICS[k]["label"]) for k in list(_FOUND) if (TOPICS.get(k) or {}).get("pkind") in ("shia", "noha")][:20]
-        return ("Majlis, ulama & noha", out)
-    if slug in ("majlis", "shia-majalis"):               # only scholars and noha khwans whose audio really exists
-        out = [(topic_path(k), TOPICS[k]["label"]) for k in list(_FOUND) if (TOPICS.get(k) or {}).get("pkind") in ("shia", "noha")][:24]
-        return ("Shia scholars & noha khwans", out)
     if t.get("people"):
         kind = t.get("pkind")
         out = [(topic_path(k), TOPICS[k]["label"]) for k in list(_FOUND)
@@ -3113,7 +3106,7 @@ def islam_page():
                       canonical_path="/islam")
     crumbs = [("Home", "/"), ("Islam", "/islam")]
     return render_template("islam.html", meta=meta, qaris=islam_data.QARIS, naats=islam_data.NAAT_KHWANS,
-                           qawwals=islam_data.QAWWALS, shia_voices=[(topic_path(k), TOPICS[k]["label"]) for k in list(_FOUND) if (TOPICS.get(k) or {}).get("pkind") in ("shia", "noha")], titles=islam_data.TITLES, countries=islam_data.COUNTRIES,
+                           qawwals=islam_data.QAWWALS, titles=islam_data.TITLES, countries=islam_data.COUNTRIES,
                            faq=islam_data.ISLAM_FAQ, ld=[breadcrumb_ld(crumbs), faq_ld(islam_data.ISLAM_FAQ)])
 
 

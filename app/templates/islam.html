@@ -38,12 +38,6 @@
     <ul>{% for n, c in qawwals %}<li>{{ n }} ({{ c }})</li>{% endfor %}</ul>
   </section>
 
-  <section class="card prose" aria-labelledby="shia">
-    <h2 id="shia">Shia majlis, ulama lectures and noha</h2>
-    <p>Listen to majlis, Muharram and Ashura lectures, Ahl-e-Bait programmes, noha, marsiya and manqabat on the <a href="/genre/shia-majalis">Shia majlis and noha radio page</a> or the <a href="/genre/majlis">Majlis &amp; Noha page</a>.{% if shia_voices %} Scholars and noha khwans with audio on Sur Music:{% endif %}</p>
-    {% if shia_voices %}<ul>{% for path, label in shia_voices %}<li><a href="{{ path }}">{{ label }}</a></li>{% endfor %}</ul>{% endif %}
-  </section>
-
   <section class="card prose" aria-labelledby="titles">
     <h2 id="titles">What people search for</h2>
     {% for heading, text in titles.items() %}<h3>{{ heading }}</h3><p>{{ text }}</p>{% endfor %}

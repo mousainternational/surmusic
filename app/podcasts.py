@@ -25,11 +25,16 @@ SCHOLARS = [("Dr Israr Ahmed", "israr"), ("Engineer Muhammad Ali Mirza", "mirza"
             ("Molana Ilyas Qadri", "qadri"), ("Maulana Ishaq", "ishaq"), ("Mufti Menk", "menk"), ("Nouman Ali Khan", "nouman"),
             ("Yasir Qadhi", "qadhi"), ("Dr Zakir Naik", "zakir"), ("Molana Tariq Jamil bayan", "jamil"),
             ("Sayed Ammar Nakshawani", "nakshawani"), ("Sheikh Mohammad Ali Shomali", "shomali"), ("Allama Syed Zameer Akhtar Naqvi", "naqvi"),
-            ("Allama Talib Johri", "johri"), ("Maulana Syed Kalbe Jawad", "kalbe"), ("Maulana Syed Ali Raza Rizvi", "rizvi"), ("Hassan Allahyari", "allahyari")]
+            ("Allama Talib Johri", "johri"), ("Maulana Syed Kalbe Jawad", "kalbe"), ("Maulana Syed Ali Raza Rizvi", "rizvi"), ("Hassan Allahyari", "allahyari"),
+            ("Allama Syed Jawad Naqvi", "jawad naqvi"), ("Allama Aqeel Turabi", "aqeel turabi"), ("Allama Hassan Zafar Naqvi", "hassan zafar"),
+            ("Maulana Kalbe Sadiq", "kalbe sadiq"), ("Sheikh Hamza Sodagar", "sodagar"), ("Sayed Mohammed Baqer Al-Qazwini", "qazwini"),
+            ("Sheikh Usama Abdulghani", "abdulghani"), ("Sheikh Mansour Leghaei", "leghaei"), ("Nadeem Sarwar noha", "sarwar"),
+            ("Farhan Ali Waris noha", "waris"), ("Mir Hasan Mir noha", "mir hasan")]
 TAKE_TURNS = {"islamic"}      # pages whose searches are different kinds of shows (lectures, tafseer, seerah, majlis, Shia): they take turns, so every kind is near the top
 # slug -> (page title, [recipe steps]). A step is ("scholars",), ("chart", country) or ("search", words, country).
 CATEGORIES = {
-    "islamic-scholars": ("Islamic scholars", [("scholars",), ("search", "urdu islamic bayan", "PK"), ("search", "islamic lectures urdu", "PK")]),
+    "islamic-scholars": ("Islamic scholars", [("scholars",), ("search", "urdu islamic bayan", "PK"), ("search", "islamic lectures urdu", "PK"),
+                                                  ("search", "shia majlis urdu", "PK"), ("search", "ahlulbayt lectures", "US")]),
     "urdu": ("Urdu podcasts", [("search", "urdu podcast", "PK"), ("search", "pakistan podcast", "PK")]),
     "islamic": ("Islamic lectures & Quran", [("search", "islamic lectures", "US"), ("search", "quran tafseer", "US"), ("search", "seerah", "US"),
                                               ("search", "ahlulbayt majlis podcast", "US"), ("search", "shia islam podcast", "US")]),
