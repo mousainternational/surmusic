@@ -29,7 +29,7 @@
     {%- endfor %}
   </ul>
   {% else %}
-  <div class="empty card"><p>{% if q %}No podcasts found for “{{ q }}”. Try another name.{% else %}The podcast list is not reachable right now. Please try again in a minute.{% endif %}</p></div>
+  {% if q %}<div class="empty card"><p>No podcasts found for “{{ q }}”. Try another name.</p></div>{% elif here %}{% include "_nostation.html" %}{% else %}<div class="empty card"><p>The podcast list is not reachable right now. Please try again in a minute.</p></div>{% endif %}
   {% endif %}
   {% if faqs %}<section class="card faq" aria-labelledby="pod-faq"><h2 class="h3" id="pod-faq">Questions about these podcasts</h2>
     {%- for qn, an in faqs %}<details><summary>{{ qn }}</summary><p>{{ an }}</p></details>{% endfor %}</section>{% endif %}

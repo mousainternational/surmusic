@@ -2197,3 +2197,8 @@ body.page-home #toplayer { display: none; }
 /* strips that move by themselves: no snapping, no smooth jumps while the belt runs */
 .rc-row[data-belt], .pr-scroll[data-belt] { scroll-snap-type: none; scroll-behavior: auto; }
 .rc-row[data-belt] > li, .pr-scroll[data-belt] > * { scroll-snap-align: none; }
+
+/* small "no stations here yet" card (Urdu first, English below) */
+.no-station { padding: 16px 18px; margin: 14px 0; border: 1px dashed var(--line, #d9d2ea); text-align: right; }
+.no-station .ns-ur { font-size: 1.05rem; line-height: 2; margin: 0 0 8px; }
+.no-station .ns-en { font-size: .88rem; color: var(--muted, #6b6480); margin: 0; text-align: left; }

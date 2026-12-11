@@ -649,3 +649,10 @@ def test_station_title_names_city_and_country_like_big_radio_sites(app):
         assert _station_title({"name": "Radio Hits North West", "country": "United Kingdom", "state": "Greater Manchester"}) == \
             "Radio Hits North West Live — Greater Manchester"                 # city and country too long: city only
         assert _station_title({"name": "Radio X", "country": ""}) == "Radio X Live — Listen Online Free"
+
+
+def test_empty_place_shows_small_ask_card(client, monkeypatch):
+    from app import radio
+    monkeypatch.setattr(radio, "genre_stations", lambda slug: [])
+    html = client.get("/country/tuvalu").get_data(as_text=True)
+    assert 'class="card no-station"' in html and "ہم معذرت خواہ ہیں" in html and 'href="/for-stations"' in html
