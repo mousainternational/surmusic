@@ -2093,3 +2093,31 @@ body.page-home #toplayer { display: none; }
   .neon-sec { display: none; }
   .menu button.side-cat { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; font-family: inherit; }
 }
+
+/* ===== phones: a thin scrolling side strip with small text (hide / show with the arrow); computers keep the big side panel ===== */
+:root { --rail-w: 84px; }
+.rail, .rail-arrow { display: none; }
+@media (max-width: 1099px) {
+  body:not(.admin) .rail { display: block; position: fixed; z-index: 62; top: 0; bottom: 0; left: 0; width: var(--rail-w); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 10px 4px 90px 8px; background: #15101f; border-right: 1px solid rgba(255,255,255,.1); transition: transform .22s ease; scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .rail h4 { margin: 12px 0 3px; font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: #ff9d5c; font-weight: 700; }
+  .rail h4:first-child { margin-top: 2px; }
+  .rail a, .rail button { display: block; width: 100%; padding: 5px 4px; border: 0; border-radius: 6px; background: none; color: #e9e4f5; font: inherit; font-size: .74rem; font-weight: 500; line-height: 1.25;
+    text-align: left; text-decoration: none; cursor: pointer; overflow-wrap: anywhere; }
+  .rail a.on { background: linear-gradient(90deg, rgba(255,95,126,.35), transparent); color: #fff; font-weight: 700; }
+  body:not(.admin) .rail-arrow { display: grid; place-items: center; position: fixed; z-index: 63; top: 50%; left: var(--rail-w); width: 20px; height: 54px; margin-top: -27px; padding: 0; border: 0;
+    border-radius: 0 10px 10px 0; background: #15101f; color: #ffa94d; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 3px 0 10px rgba(0,0,0,.3); transition: left .22s ease; }
+  body:not(.admin) { padding-left: var(--rail-w); transition: padding-left .22s ease; }
+  body:not(.admin) .player { left: var(--rail-w); }
+  html.rail-off .rail { transform: translateX(-100%); }
+  html.rail-off .rail-arrow { left: 0; }
+  html.rail-off body:not(.admin) { padding-left: 0; }
+  html.rail-off body:not(.admin) .player { left: 0; }
+}
+@media (max-width: 1099px) {
+  body:not(.admin) .mbar, body:not(.admin) .mbar-help { display: none; }          /* sign in, favourites are in the side strip now */
+  body:not(.admin) .site-header .brand-text small { display: none; }
+  body:not(.admin) .site-header .hd-play img { max-width: 96px; height: auto; }
+}
+@media (max-width: 1099px) { body:not(.admin) .site-header .hd-play { display: none; } }   /* "Get app" is in the side strip; keeps the 3-line button on screen */

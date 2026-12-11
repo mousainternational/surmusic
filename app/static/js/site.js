@@ -25,6 +25,21 @@
     if (menu && t) { menu.classList.remove("open"); t.setAttribute("aria-expanded", "false"); t.setAttribute("aria-label", "Open menu"); }
     root.classList.remove("menu-open");
   }
+  // ---------- phone side strip: the arrow hides and shows it (remembered)
+  (function () {
+    var ar = document.getElementById("rail-arrow"); if (!ar) return;
+    function paint() {
+      var off = root.classList.contains("rail-off");
+      ar.textContent = off ? "\u203A" : "\u2039"; ar.setAttribute("aria-expanded", off ? "false" : "true");
+      ar.setAttribute("aria-label", off ? "Show the side strip" : "Hide the side strip");
+    }
+    try { if (localStorage.getItem("sm-rail") === "off") root.classList.add("rail-off"); } catch (err) { /* ignore */ }
+    paint();
+    ar.addEventListener("click", function () {
+      root.classList.toggle("rail-off"); paint();
+      try { localStorage.setItem("sm-rail", root.classList.contains("rail-off") ? "off" : "on"); } catch (err) { /* ignore */ }
+    });
+  })();
   document.addEventListener("click", function (e) {
     var t = e.target.closest(".nav-toggle");
     var menu = document.getElementById("menu");

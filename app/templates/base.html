@@ -347,6 +347,29 @@
     </div>
   </div>
 </div>
+{#- Phones and tablets: a thin scrolling strip of text links down the left side, with an arrow to hide and show it -#}
+<aside class="rail" id="rail" aria-label="Quick menu">
+  {%- set p = request.path %}
+  <h4>Discover</h4>
+  <a href="/"{{ ' class=on' if p == '/' }}>Home</a>
+  <a href="/near-me"{{ ' class=on' if p == '/near-me' }}>Near me</a>
+  <a href="/#countries">All stations</a>
+  <a href="/top-100"{{ ' class=on' if p == '/top-100' }}>Trending channels</a>
+  <a href="/#top-podcasts">Trending podcasts</a>
+  <a href="/genre/news"{{ ' class=on' if p == '/genre/news' }}>News channels</a>
+  <a href="/genre/religious"{{ ' class=on' if p.startswith('/genre/religious') }}>Religious</a>
+  <button type="button" data-surprise>Surprise me</button>
+  <h4>Listen</h4>
+  <a href="/podcasts"{{ ' class=on' if p.startswith('/podcasts') }}>Podcasts</a>
+  <a href="/genre/lofi">Chill</a><a href="/genre/dance">Party</a><a href="/genre/old-songs">Old songs</a><a href="/genre/ghazal">Ghazal</a><a href="/genre/jazz">Jazz</a>
+  <h4>My space</h4>
+  <a href="{{ url_for('public.favorites') }}"{{ ' class=on' if p == '/favorites' }}>Favourites</a>
+  <a href="/my-music"{{ ' class=on' if p == '/my-music' }}>My music</a>
+  {%- if user %}<a href="{{ url_for('auth.account') }}">My account</a>{% else %}<a href="{{ url_for('auth.login') }}">Sign in</a><a href="{{ url_for('auth.signup') }}">Sign up free</a>{% endif %}
+  <h4>More</h4>
+  <a href="/blog">Guides</a><a href="{{ url_for('public.contact') }}">Support</a><a href="/donate">Support Sur Music</a><a href="{{ url_for('public.download_page') }}">Get app</a>
+</aside>
+<button class="rail-arrow" id="rail-arrow" type="button" aria-controls="rail" aria-expanded="true" aria-label="Hide the side strip">‹</button>
 {% endblock %}
 
 {%- if listen_locked() %}
