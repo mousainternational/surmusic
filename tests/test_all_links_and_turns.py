@@ -13,7 +13,7 @@ def test_all_link_of_every_podcast_row_opens_that_row_not_the_list_of_categories
     assert "/podcasts" not in links.values()                                    # "/podcasts" is the page with all categories
     assert links["faith"] == "/podcasts/c/faiths"
     home = client.get("/").get_data(as_text=True)
-    assert 'data-slug="near"' not in home and 'data-slug="quran-translation"' in home and 'href="/quran-translations"' in home      # the old Quran translation strip is under Relax & sleep
+    assert 'data-slug="near"' not in home and 'data-slug="quran-translation"' in home and "Quran translation</h2>" in home and 'href="/quran-translations"' in home      # the old Quran translation strip is under Relax & sleep
     for slug, href in links.items():
         assert href.startswith("/podcasts/c/")
         assert client.get(href).status_code == 200
