@@ -1578,12 +1578,12 @@ def stations_az(letter):
                            ld=[breadcrumb_ld(crumbs)])
 
 
-RADIO_ROWS = ["pakistan", "india", "news", "relax-sleep", "old-songs", "islamic", "quran", "naat", "ghazal", "qawwali", "sufi", "pop", "lofi", "dance", "jazz", "rock", "hip-hop", "kids", "sports"]
+RADIO_ROWS = ["pakistan", "india", "news", "religious", "relax-sleep", "old-songs", "ghazal", "qawwali", "sufi", "pop", "lofi", "dance", "jazz", "rock", "hip-hop", "kids", "sports"]
 
 
 ICON_COUNTRIES = ["pakistan", "india", "saudi-arabia", "uae", "uk", "usa", "canada", "australia", "bangladesh", "turkey", "egypt", "indonesia",
                   "malaysia", "qatar", "kuwait", "oman", "iran", "afghanistan", "nepal", "sri-lanka", "germany", "france", "spain", "italy"]
-ICON_CATEGORIES = [("news", "📰"), ("islamic", "🕌"), ("quran", "📖"), ("naat", "🌙"), ("old-songs", "🎞️"), ("ghazal", "🎶"), ("qawwali", "🪘"), ("pop", "🎤"),
+ICON_CATEGORIES = [("news", "📰"), ("religious", "🕌"), ("old-songs", "🎞️"), ("ghazal", "🎶"), ("qawwali", "🪘"), ("pop", "🎤"),
                    ("lofi", "🎧"), ("dance", "💃"), ("jazz", "🎷"), ("rock", "🎸"), ("hip-hop", "🎹"), ("classical", "🎻"), ("sports", "⚽"), ("kids", "🧸"),
                    ("relax-sleep", "🌧️"), ("talk", "🎙️")]
 
