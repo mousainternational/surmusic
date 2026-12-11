@@ -1607,13 +1607,30 @@ def _icon_categories(n=18):
     return [(topic_path(k), TOPICS[k]["label"], ic) for k, ic in ICON_CATEGORIES if k in TOPICS][:n]
 
 
+_quran_seen = {"n": 0, "t": 0.0, "busy": False}
+
+
 @bp.app_template_global("quran_count")
 def _quran_count():
-    """How many Quran translation channels there are (for the title of the Quran strip); 0 when the list is not ready."""
-    try:
-        return len(protect(without_blocked(radio.quran_translations())))
-    except Exception:
-        return 0
+    """How many Quran translation channels there are, for the title of the Quran strip. Counting walks the whole saved
+    station list, so it is done once in the background (and again every 6 hours); until then the number is 0 and the
+    title has no number. A page is never slowed down by it."""
+    import threading, time as _t
+    if _t.time() - _quran_seen["t"] > 6 * 3600 and not _quran_seen["busy"]:
+        _quran_seen["busy"] = True
+        app = current_app._get_current_object()
+
+        def work():
+            try:
+                with app.app_context():
+                    _quran_seen["n"] = len(radio.quran_translations())
+                _quran_seen["t"] = _t.time()
+            except Exception:
+                _quran_seen["t"] = _t.time() - 5 * 3600           # try again in an hour
+            finally:
+                _quran_seen["busy"] = False
+        threading.Thread(target=work, daemon=True).start()
+    return _quran_seen["n"]
 
 
 def _radio_rows(slugs):

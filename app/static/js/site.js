@@ -891,39 +891,51 @@ document.addEventListener("toggle", function (e) {
 
 
 /* Every strip (radio categories, Near me, podcast rows) moves by itself like the Famous voices belt: slow and endless.
-   It pauses while a finger, the pointer or the keyboard is on it, and stays still for people who ask for less motion.
-   Strips that are filled later (Near me, podcasts) join as soon as they have cards. */
+   Only the strips that are on screen move (and only they get their copies), so a page with many strips stays light.
+   It pauses while a finger, the pointer or the keyboard is on it, and stays still for people who ask for less motion. */
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var belts = [], last = 0;
+  var belts = [], last = 0, io = null, running = false;
   function join(el) {
     var kids = el.children, n = kids.length, i, c;
-    if (n < 2 || el.offsetWidth === 0) return;
+    if (n < 2 || el.offsetWidth === 0) return null;
     el.setAttribute("data-belt", "1");
     var one = el.scrollWidth + 14, copies = Math.max(1, Math.ceil(el.clientWidth / one)) + 1, k, orig = Array.prototype.slice.call(kids);
     for (k = 0; k < copies; k++) orig.forEach(function (o) { c = o.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.setAttribute("data-clone", "1");
       c.querySelectorAll("button,a").forEach(function (b) { b.tabIndex = -1; }); el.appendChild(c); });
-    var b = { el: el, pos: el.scrollLeft, hold: false, t: 0, one: one };
+    var b = { el: el, pos: el.scrollLeft, hold: false, t: 0, one: one, vis: true };
     function pause() { b.hold = true; clearTimeout(b.t); }
     function later(ms) { clearTimeout(b.t); b.t = setTimeout(function () { b.hold = false; b.pos = el.scrollLeft; }, ms); }
     ["mouseenter", "focusin", "touchstart", "pointerdown"].forEach(function (e) { el.addEventListener(e, pause, { passive: true }); });
     ["mouseleave", "focusout"].forEach(function (e) { el.addEventListener(e, function () { later(400); }); });
     ["touchend", "touchcancel"].forEach(function (e) { el.addEventListener(e, function () { later(3000); }, { passive: true }); });
     el.addEventListener("wheel", function () { pause(); later(3000); }, { passive: true });
-    belts.push(b);
+    belts.push(b); el._belt = b;
+    return b;
   }
-  function scan() { document.querySelectorAll(".rc-row:not([data-belt]), .pr-scroll:not([data-belt])").forEach(join); }
+  function seen(el, on) {                                  // a strip enters or leaves the screen
+    if (el._belt) { el._belt.vis = on; if (on) el._belt.pos = el.scrollLeft; }
+    else if (on) join(el);
+    if (on && !running) { running = true; last = 0; requestAnimationFrame(tick); }
+  }
+  function watch(el) {
+    if (el._watched) return; el._watched = true;
+    if (!io) io = new IntersectionObserver(function (es) { es.forEach(function (e) { seen(e.target, e.isIntersecting); }); }, { rootMargin: "80px 0px" });
+    io.observe(el);
+  }
+  function scan() { document.querySelectorAll(".rc-row, .pr-scroll").forEach(function (el) { if (el.children.length >= 2) watch(el); }); }
   function tick(t) {
     if (!last) last = t;
-    var dt = Math.min(t - last, 60); last = t;
+    var dt = Math.min(t - last, 60), any = false; last = t;
     if (!document.hidden) belts.forEach(function (b) {
-      if (b.hold) return;
-      var half = b.one;
-      b.pos += dt * 0.035; if (b.pos >= half) b.pos -= half;
+      if (b.hold || !b.vis) return;
+      any = true;
+      b.pos += dt * 0.035; if (b.pos >= b.one) b.pos -= b.one;
       b.el.scrollLeft = b.pos;
     });
-    requestAnimationFrame(tick);
+    if (any || !document.hidden) { if (any) requestAnimationFrame(tick); else running = false; }
+    else requestAnimationFrame(tick);
   }
-  function go() { scan(); setInterval(scan, 1500); requestAnimationFrame(tick); }
+  function go() { if (!window.IntersectionObserver) return; scan(); setInterval(scan, 2500); }
   if (document.readyState === "complete") go(); else window.addEventListener("load", go);
 })();
