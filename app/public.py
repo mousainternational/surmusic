@@ -2172,6 +2172,24 @@ def api_search():
         return jsonify({"stations": [], "error": str(exc)}), 503
 
 
+@bp.route("/api/row/<slug>")
+def api_row(slug):
+    """More stations for a strip on Home or Radio: the next 24 after ?offset=, so a strip never runs out while the visitor swipes."""
+    if slug not in TOPICS or slug not in RADIO_ROWS:
+        abort(404)
+    try:
+        offset = max(0, min(int(request.args.get("offset", 24)), 600))
+    except ValueError:
+        offset = 24
+    try:
+        found = protect(without_blocked(radio.genre_stations(slug)))[offset:offset + 24]
+    except (radio.RadioError, KeyError):
+        found = []
+    resp = jsonify({"stations": [dict(st, href=station_href(st)) for st in found]})
+    resp.headers["Cache-Control"] = "private, max-age=300"
+    return resp
+
+
 @bp.route("/api/local-top")
 def api_local_top():
     """The most popular stations of the visitor's own country (Pakistan when the country is unknown): the big Play

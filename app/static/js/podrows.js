@@ -37,15 +37,20 @@
     slugOf(row).then(function (slug) { return fetch("/api/podcasts/c/" + encodeURIComponent(slug), { credentials: "same-origin" }); })
       .then(function (r) { return r.ok ? r.json() : { items: [] }; })
       .then(function (d) {
-        var items = (d.items || []), seen = {}, box = row.querySelector(".pr-scroll"), n = 0;
-        items.forEach(function (it) {
-          var k = String(it.a || it.n).toLowerCase(); if (seen[k] || n >= 14) return; seen[k] = 1; n++;
-          var a = document.createElement("a"); a.className = "pr-card"; a.href = "/podcasts/" + encodeURIComponent(it.i); a.setAttribute("role", "listitem");
-          var pic = document.createElement("span"); pic.className = "pr-pic"; pic.setAttribute("data-letter", (it.n || "?").charAt(0).toUpperCase());
-          if (it.m && /^https:\/\//.test(it.m)) { var g = document.createElement("img"); g.src = it.m; g.alt = ""; g.width = 120; g.height = 120; g.loading = "lazy"; g.decoding = "async"; g.referrerPolicy = "no-referrer"; pic.appendChild(g); }
-          var t = document.createElement("span"); t.className = "pr-name"; t.textContent = it.n;
-          a.appendChild(pic); a.appendChild(t); box.appendChild(a);
-        });
+        var items = (d.items || []), seen = {}, box = row.querySelector(".pr-scroll"), n = 0, queue = [];
+        items.forEach(function (it) { var k = String(it.a || it.n).toLowerCase(); if (seen[k]) return; seen[k] = 1; queue.push(it); });
+        function add(count) {                                    // 14 covers at first; the strip brings more each time it is swiped to its end
+          queue.splice(0, count).forEach(function (it) {
+            n++;
+            var a = document.createElement("a"); a.className = "pr-card"; a.href = "/podcasts/" + encodeURIComponent(it.i); a.setAttribute("role", "listitem");
+            var pic = document.createElement("span"); pic.className = "pr-pic"; pic.setAttribute("data-letter", (it.n || "?").charAt(0).toUpperCase());
+            if (it.m && /^https:\/\//.test(it.m)) { var g = document.createElement("img"); g.src = it.m; g.alt = ""; g.width = 120; g.height = 120; g.loading = "lazy"; g.decoding = "async"; g.referrerPolicy = "no-referrer"; pic.appendChild(g); }
+            var t = document.createElement("span"); t.className = "pr-name"; t.textContent = it.n;
+            a.appendChild(pic); a.appendChild(t); box.appendChild(a);
+          });
+        }
+        add(14);
+        box.addEventListener("scroll", function () { if (queue.length && box.scrollWidth - box.scrollLeft - box.clientWidth < 700) add(14); }, { passive: true });
         if (n) row.hidden = false;
         else if (tries < 3) setTimeout(function () { row.removeAttribute("data-done"); fill(row, tries + 1); }, 12000);   // a list that is still being prepared: ask again
       }).catch(function () { /* the row simply stays hidden */ });

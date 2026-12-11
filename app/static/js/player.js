@@ -231,6 +231,7 @@
     if (p && p.catch) p.catch(function (err) { if (err && err.name !== "AbortError") setState("error"); });
     return true;
   }
+  var autoStart = false;
   function play(station, list, category) {
     if (!station) return;
     if (resumeEpisode(station)) return;
@@ -259,7 +260,14 @@
       audio.src = url;
       audio.volume = Number($("pl-vol").value);
       var p = audio.play();
-      if (p && p.catch) p.catch(function (err) { if (err && err.name !== "AbortError") setState("error"); });
+      var wasAuto = autoStart; autoStart = false;
+      if (p && p.catch) p.catch(function (err) {
+        if (wasAuto && err && err.name === "NotAllowedError") {      // the browser does not allow sound before a tap: the channel stays chosen, one tap on Play starts it
+          if (state.station === station) { audio.removeAttribute("src"); audio.load(); setState("paused"); markLists(); setNow("\u266a " + station.name + " \u2014 tap Play"); }
+          return;
+        }
+        if (err && err.name !== "AbortError") setState("error");
+      });
     }, function (status) {
       if (status === 401) { state.locked = true; setState("idle"); showGate(station); }
       else if (status === 410) { forgetRemoved(station); }
@@ -361,6 +369,15 @@
       if (!localList.length) { setNow("No channel found right now. Please try again."); return; }
       go(localList);
     }, function () { setNow("No internet. Please try again."); });
+  }
+  // Home and Radio: as soon as the page opens the visitor's own country's top channel is chosen and started
+  // (browsers that refuse sound before a tap keep it chosen, so one tap on Play starts it).
+  if (document.querySelector("#gbanner, .rc-sec")) {
+    var kick = function () {
+      if (state.station || bar.getAttribute("data-state") === "playing") return;
+      withLocal(function (list) { if (state.station) return; autoStart = true; play(list[0], list, ""); });
+    };
+    if (document.readyState === "complete") setTimeout(kick, 300); else window.addEventListener("load", function () { setTimeout(kick, 300); });
   }
   document.addEventListener("click", function (e) {                    // side menu "Surprise me": a random channel of the visitor's country
     if (!e.target.closest("[data-surprise]")) return;

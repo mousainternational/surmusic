@@ -55,7 +55,7 @@ def test_a_category_page_shows_its_podcasts_first_and_keeps_the_category_list_fo
     assert "<details class=\"pod-cats-box\" open" not in html                 # folded: the shows are the first thing seen
     assert "podcasts on this page" in html or "podcast on this page" in html
     index = client.get("/podcasts").get_data(as_text=True)
-    assert "pod-cats-box" not in index and 'class="chip active" href="/podcasts"' in index   # the page of all categories keeps its chips
+    assert "<details class=\"pod-cats-box\" open" not in index and 'class="chip active" href="/podcasts"' in index   # no tab strip is shown: the category links sit in a folded box (crawlable)
     assert 'cur === "islamic-scholars" ? "islamic"' in client.get("/static/js/podrows.js").data.decode()
 
 

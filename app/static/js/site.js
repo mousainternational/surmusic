@@ -888,3 +888,40 @@ document.addEventListener("toggle", function (e) {
     .then(function (h) { var b = d.querySelector(".hd-panel"); if (b) b.innerHTML = h; })
     .catch(function () { d.removeAttribute("data-loaded"); });
 }, true);
+
+// Home and Radio strips: swiping or scrolling to the end of a strip brings more channels, again and again, until "All" is opened.
+(function () {
+  "use strict";
+  function card(st) {
+    var li = document.createElement("li"); li.className = "st rc-card";
+    li.setAttribute("data-station", JSON.stringify(st)); li.setAttribute("data-uuid", st.uuid); if (st.href) li.setAttribute("data-href", st.href);
+    var b = document.createElement("button"); b.className = "st-play"; b.type = "button"; b.setAttribute("aria-label", "Play " + st.name);
+    var t = document.createElement("span"), h = 0, nm = st.name || "";
+    for (var i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) % 360;
+    t.className = "thumb rc-logo c" + (h % 7); t.setAttribute("data-letter", (nm.charAt(0) || "?").toUpperCase());
+    if (st.favicon && /^https:\/\//.test(st.favicon)) { var im = document.createElement("img"); im.src = st.favicon; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.width = 150; im.height = 150; t.appendChild(im); }
+    var n = document.createElement("span"); n.className = "rc-name"; n.textContent = nm;
+    b.appendChild(t); b.appendChild(n); li.appendChild(b);
+    return li;
+  }
+  function wire(ul) {
+    var slug = ul.getAttribute("data-cat"), busy = false, done = false;
+    if (!slug || slug === "near") return;
+    function more() {
+      if (busy || done || ul.scrollWidth - ul.scrollLeft - ul.clientWidth > 700) return;
+      busy = true;
+      fetch("/api/row/" + encodeURIComponent(slug) + "?offset=" + ul.children.length, { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : { stations: [] }; })
+        .then(function (d) {
+          var have = {}; Array.prototype.forEach.call(ul.children, function (c) { have[c.getAttribute("data-uuid")] = 1; });
+          var add = (d.stations || []).filter(function (s) { return s && s.uuid && !have[s.uuid]; });
+          if (!add.length) { done = true; return; }
+          add.forEach(function (s) { ul.appendChild(card(s)); });
+        }).catch(function () { /* try again at the next swipe */ }).then(function () { busy = false; if (!done) setTimeout(more, 50); });
+    }
+    ul.addEventListener("scroll", more, { passive: true });
+    setTimeout(more, 800);                                       // a strip that is still short fills up by itself
+  }
+  function init() { document.querySelectorAll("ul.rc-row[data-cat]").forEach(wire); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
