@@ -115,19 +115,6 @@ TOPICS = {
                name("zahra"), name("arbaeen"), name("nauha"), name("marsiya"), name("fatima"), tag("islamic", "&countrycode=IQ"),
                tag("islamic", "&countrycode=IR"), tag("quran", "&countrycode=IQ"), tag("ahlulbayt"), tag("ahl al bayt"),
                tag("shia", "&language=urdu"), tag("shia", "&language=english"), lang("urdu", "&tag=noha")]),
-    "shia-majalis": dict(
-        kind="genre", group="Islamic & spiritual", label="Shia Majlis & Lectures",
-        h1="Shia Majlis, Ulama Lectures & Noha — Live Radio", native="شیعہ مجالس، علماء کے بیانات اور نوحے",
-        seo_title="Shia Majlis, Ulama Lectures & Noha Radio Live",
-        description="Listen free to Shia majlis, ulama and zakir lectures, Muharram and Ashura majalis, noha, marsiya and manqabat on live radio from Iraq, Iran, Pakistan, India and the world.",
-        intro="Live Shia radio in one place: majlis and Muharram lectures by ulama and zakireen, Ahl-e-Bait programmes, Ashura and Arbaeen coverage, noha, nauha, marsiya, salam and manqabat. "
-              "Stations come from Urdu, English, Arabic and Persian broadcasters and are listed by what they play. Sur Music does not endorse any one school of thought. "
-              "Look for individual scholars and noha khwans in Famous voices.",
-        more="Also searched as Shia radio, Shia majlis live, majlis Urdu, majlis English, Muharram majlis live, Ashura majlis, Arbaeen live, Karbala live, Ahl-e-Bait lectures, Shia ulama bayan, zakir majlis, noha live and the Urdu words شیعہ, مجلس, نوحہ and ذاکر.",
-        paths=[tag("shia"), tag("shia", "&language=urdu"), tag("shia", "&language=english"), tag("shia", "&language=arabic"), tag("shia", "&language=persian"),
-               tag("majlis"), tag("noha"), tag("nauha"), tag("marsiya"), tag("manqabat"), tag("ahlebait"), tag("ahlulbayt"), tag("muharram"), tag("ashura"), tag("arbaeen"),
-               name("shia"), name("majlis"), name("noha"), name("ahlulbayt"), name("ahlebait"), name("karbala"), name("alkafeel"), name("imam hussain"),
-               name("imam ali"), name("zahra"), name("arbaeen"), tag("islamic", "&countrycode=IQ"), tag("islamic", "&countrycode=IR"), lang("urdu", "&tag=noha")]),
     "madani": dict(
         kind="genre", group="Islamic & spiritual", label="Madani & Dawat-e-Islami",
         h1="Madani & Dawat-e-Islami Radio — Live Naat, Bayan & Madani Channel", native="مدنی اور دعوت اسلامی ریڈیو",
@@ -886,26 +873,6 @@ _PEOPLE_KIND = {
     "politics": ("Speeches & Politics", "speeches, interviews and political talk", "talk"),
     "podcast": ("Podcasts & Interviews", "podcast episodes and interviews", "talk"),
     "business": ("Talks & Interviews", "talks, interviews and podcasts", "talk"),
-    "shia": ("Majlis & Lectures", "majlis, lectures and Ahl-e-Bait programmes", "majlis"),
-    "noha": ("Noha & Manqabat", "noha, nauha, marsiya and manqabat", "majlis"),
-}
-
-
-_PEOPLE_EXTRA = {
-    "shia": dict(
-        title="{s} — Majlis, Lectures & Speeches Online",
-        desc="Listen to {f} free: majlis, Muharram lectures, speeches and Ahl-e-Bait talks, plus live majlis radio. Plays in your browser, no app and no sign-up.",
-        intro="{f} is {who}. This page gathers majlis, Muharram and Ashura lectures, Ahl-e-Bait talks and speeches by {s} that are freely offered as podcasts and shows, "
-              "with live majlis, noha and Ahl-e-Bait radio beside them. Press play to listen online, or open the Sur Music Android app. "
-              "Sur Music lists audio by what it is and does not endorse any one school of thought.",
-        more="Also searched as {f} majlis, {s} majlis live, {s} lectures, {s} speeches, {s} Muharram majlis, {s} Ashura majlis, {s} Ahl-e-Bait lectures, {s} bayan and {s} online."),
-    "noha": dict(
-        title="{s} — Noha, Nauha & Manqabat Online",
-        desc="Listen to {f} free: noha, nauha, marsiya, salam and manqabat for Ahl-e-Bait, plus live noha and majlis radio. Plays in your browser, no app and no sign-up.",
-        intro="{f} is {who}. This page gathers noha, nauha, marsiya, salam and manqabat by {s} that are freely offered as podcasts and shows, "
-              "with live noha and majlis radio beside them, which many listeners play in Muharram, Safar and on Arbaeen. "
-              "Sur Music lists audio by what it is and does not endorse any one school of thought.",
-        more="Also searched as {f} noha, {s} nohay, {s} nauha, {s} manqabat, {s} marsiya, {s} salam, {s} Muharram noha, {s} Ashura noha and {s} online."),
 }
 
 
@@ -913,7 +880,6 @@ def _add_person(pp_slug, pp_full, pp_short, pp_words, pp_kind, pp_who):
     if pp_slug in TOPICS:
         return
     lab, what, pool = _PEOPLE_KIND[pp_kind]
-    extra = _PEOPLE_EXTRA.get(pp_kind, {})
     TOPICS[pp_slug] = dict(kind="genre", group="Famous voices", label=pp_short, h1=f"{pp_full} — Podcasts, Talks & Live Audio", native="",
                            seo_title=f"{pp_short} — Podcasts, Talks & Live Audio"[:60],
                            description=f"Listen to {pp_full} free: podcasts, talks and shows by {pp_short}, plus live radio for {what}. Plays in your browser, no app and no sign-up.",
@@ -922,12 +888,6 @@ def _add_person(pp_slug, pp_full, pp_short, pp_words, pp_kind, pp_who):
                            more=f"Also searched as {pp_full} podcast, {pp_short} speech, {pp_short} audio, {pp_short} live, {pp_short} online and {pp_short} {what}.",
                            paths=list(dict.fromkeys([name(pp_full), name(pp_short)])), per=40, cap=60, words=tuple(pp_words),
                            people=True, pool=pool, pkind=pp_kind)
-    if extra:
-        t = TOPICS[pp_slug]
-        t["seo_title"] = extra["title"].format(s=pp_short)[:60]
-        t["description"] = extra["desc"].format(f=pp_full, s=pp_short)
-        t["intro"] = extra["intro"].format(f=pp_full, s=pp_short, who=pp_who, what=what)
-        t["more"] = extra["more"].format(f=pp_full, s=pp_short)
 
 
 for _p in _PEOPLE:
@@ -1267,7 +1227,7 @@ CODE_TO_COUNTRY = {}            # ISO code -> country page slug (filled below, a
 
 
 # Shown in the page text and keywords, but not as buttons in the "Listen by type" strip.
-ISLAMIC_FAMILY = ("quran", "naat", "pakistan-islamic", "bayan", "majlis", "shia-majalis", "madani", "hadith")
+ISLAMIC_FAMILY = ("quran", "naat", "pakistan-islamic", "bayan", "majlis", "madani", "hadith")
 HIDDEN_CHIPS = ("naat", "qawwali", "sufi") + tuple(k for k in ISLAMIC_FAMILY if k != "naat")   # all of them live under "Islamic"
 SECT_PAGES = ("majlis", "madani", "hadith", "english-news", "hindi-news", "arabic-news")      # kept for search engines (sitemap), not listed as buttons or in the directory
 

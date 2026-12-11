@@ -141,10 +141,6 @@ GENRE_ABOUT = {
         "Majlis and noha are gatherings and poetry that remember the family of the Prophet Muhammad. Majlis radio carries these programmes, mostly in Urdu.",
         "Choose a station below to listen live.",
     ],
-    "shia-majalis": [
-        "Shia majlis radio carries lectures by ulama and zakireen, Muharram and Ashura majalis, Arbaeen and Karbala coverage, and noha, nauha, marsiya, salam and manqabat in memory of Ahl-e-Bait. Programmes come in Urdu, English, Arabic and Persian.",
-        "Choose a station below to listen live. Individual scholars and noha khwans have their own pages under Famous voices.",
-    ],
     "madani": [
         "Madani radio carries naat, bayan and talks connected with Dawat-e-Islami. The programmes are mostly in Urdu.",
         "Choose a station below to listen live, or play a recorded podcast from the list.",

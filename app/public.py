@@ -334,7 +334,7 @@ def _user_favorite_ids():
 _RELIGIOUS = re.compile(r"quran|qur'an|koran|tilawat|tilawa|recitation|naat|na'at|nasheed|islam|islamic|azan|adhan|"
                         r"madani|hadith|bayan|qaseeda|qasida|makkah|mecca|madinah|medina|قرآن|القرآن|اسلام|نعت", re.I)
 _QURAN = re.compile(r"quran|qur'an|koran|tilawat|tilawa|recitation|قرآن|القرآن", re.I)
-_RELIGIOUS_CATS = {"quran", "naat", "islamic", "islam", "bayan", "hadith", "madani", "majlis", "shia-majalis", "nasheed", "religious"}
+_RELIGIOUS_CATS = {"quran", "naat", "islamic", "islam", "bayan", "hadith", "madani", "majlis", "nasheed", "religious"}
 
 
 def _popular(days=7, limit=8):
@@ -684,7 +684,7 @@ def _page_exists(slug):
         return False
 
 
-_KIND_FIRST = ["podcast", "speaker", "business", "politics", "quran", "naat", "shia", "noha", "bhajan", "gurbani", "gospel", "qawwali", "music"]
+_KIND_FIRST = ["podcast", "speaker", "business", "politics", "quran", "naat", "bhajan", "gurbani", "gospel", "qawwali", "music"]
 
 
 def _note_found(slug, shows):
@@ -1118,8 +1118,6 @@ def _topic_page(slug, region_slug=None):
         shown = {n["t"].lower()[:60] for n in news}
         soon = [x for x in _person_news(slug, wait=False, upcoming=True) if x["t"].lower()[:60] not in shown][:6]
         shows = shows or []
-        if info.get("pkind") in ("shia", "noha") and not shows:      # Islamic voices: a page only where there is real audio, never headlines alone
-            news, soon = [], []
         if not shows and not news:                         # nothing real to show (no audio, no headlines): never an empty page
             if (info.get("pkind") != "music" and radio._peek("pod:p3:" + slug) is None) or not _stored_checked(slug):       # not looked up yet: come back soon (not "gone")
                 _check_person_soon(slug)
