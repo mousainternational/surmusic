@@ -44,7 +44,7 @@
     try { return JSON.parse(li.getAttribute("data-station")); } catch (e) { return null; }
   }
   function listStations(ul) {
-    return Array.prototype.map.call(ul.querySelectorAll(":scope > li.st"), stationFrom).filter(Boolean);
+    return Array.prototype.map.call(ul.querySelectorAll(":scope > li.st:not([data-clone])"), stationFrom).filter(Boolean);
   }
 
   // ---------- slow connection help ----------
@@ -310,7 +310,9 @@
     var s = bar.getAttribute("data-state");
     if (s === "playing" || s === "loading") { pause(); return; }
     if (state.station) { play(state.station); return; }
-    var first = document.querySelector("ul.stations li.st");
+    // Home, Radio, Podcasts and Near me: Play always starts the most popular channel of the visitor's own country,
+    // and Back / Next walk through that country's channels. Other pages play their own list.
+    var first = document.querySelector("#gbanner, .rc-sec") ? null : document.querySelector("ul.stations li.st:not([data-clone])");
     if (first) play(stationFrom(first), listStations(first.parentElement), first.parentElement.dataset.cat);
     else withLocal(function (list) { play(list[0], list, ""); });      // nothing on this page: the top channel of the visitor's own country
   }
