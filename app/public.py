@@ -2308,6 +2308,7 @@ def _relax_shows(slug):
         return hit[1]
     terms, words = _RELAX_SHOWS[slug]
     pat = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in words) + r")(?:s|es)?\b", re.I)
+    soundy = re.compile(r"\b(?:sounds?|music|sleep|sleeping|relax\w*|calm\w*|ambient|asmr|noise|meditation|nature|binaural|lullab\w*|piano|guitar|jazz|lounge|lofi|healing|hz|spa|chill\w*|yoga|zen|mindfulness)\b", re.I)
     rows, seen = [], set()
     try:
         with ThreadPoolExecutor(max_workers=3) as ex:
@@ -2316,7 +2317,7 @@ def _relax_shows(slug):
         batches = []
     for batch in batches:
         for r in batch:
-            if r["id"] not in seen and pat.search(r.get("name") or ""):
+            if r["id"] not in seen and pat.search(r.get("name") or "") and (soundy.search(r.get("name") or "") or len({m.lower() for m in pat.findall(r.get("name") or "")}) >= 2):   # "Thunder Bay Morning Show" or "Fire Emblem" are not calm sounds
                 seen.add(r["id"]); rows.append(r)
     rows = rows[:30]
     if rows:
