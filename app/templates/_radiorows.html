@@ -18,7 +18,7 @@
     <div class="section-head"><h2 class="h3" id="rc-near-h">Near me</h2><a href="/near-me">All →</a></div>
     <ul class="stations rc-row" data-cat="near"></ul>
   </section>
-  <script>
+  <script nonce="{{ csp_nonce() }}">
   (function(){var sec=document.querySelector(".rc-near");if(!sec)return;
   fetch("/api/local-top",{credentials:"same-origin"}).then(function(r){return r.json()}).then(function(d){
     var l=d&&d.stations||[];if(!l.length)return;var ul=sec.querySelector("ul");
