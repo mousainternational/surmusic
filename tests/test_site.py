@@ -69,7 +69,7 @@ def test_robots_sitemap_adstxt(client):
     assert "Disallow: /admin" in robots and "Disallow: /api/" in robots and "Sitemap: https://surmusic.example/sitemap.xml" in robots
     sm = client.get("/sitemap.xml").get_data(as_text=True)
     assert "https://surmusic.example/lollywood" in sm and "/admin" not in sm
-    assert client.get("/ads.txt").get_data(as_text=True).startswith("#")
+    assert client.get("/ads.txt").get_data(as_text=True).startswith("google.com, pub-1108836433307648, DIRECT, f08c47fec0942fa0")
 
 
 def test_healthz(client):
@@ -364,9 +364,8 @@ def test_app_ads_txt_is_ads_txt_plus_the_admob_publisher_once(client):
     a, b = client.get("/ads.txt"), client.get("/app-ads.txt")
     line = "google.com, pub-1108836433307648, DIRECT, f08c47fec0942fa0"
     assert b.status_code == 200 and b.mimetype == "text/plain"
-    assert b.get_data(as_text=True).splitlines().count(line) == 1 and line not in a.get_data(as_text=True)
-    assert [l for l in a.get_data(as_text=True).splitlines() if not l.startswith("#")] == \
-           [l for l in b.get_data(as_text=True).splitlines() if l != line]
+    assert b.get_data(as_text=True).splitlines().count(line) == 1 and a.get_data(as_text=True).splitlines().count(line) == 1
+    assert a.get_data(as_text=True) == b.get_data(as_text=True)
 
 
 def test_unreachable_postgres_falls_back_to_sqlite_on_disk(tmp_path):

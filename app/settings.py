@@ -208,7 +208,7 @@ DEFAULTS = {
     "analytics_domain": "",
     # ads
     "ads_enabled": "0",
-    "adsense_client": "",
+    "adsense_client": "ca-pub-1108836433307648",   # the owner's AdSense publisher: ads.txt and the account meta tag work from the start; ads stay off until ads_enabled
     "ads_eu_consent": "0",
     "ad_slot_top": "",
     "ad_slot_list": "",
