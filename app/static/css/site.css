@@ -2212,3 +2212,10 @@ body.page-home #toplayer { display: none; }
 .gb-player[data-state="playing"] .gb-main::after { opacity: .9; border-color: rgba(255,255,255,.85); animation: gb-halo 1.8s ease-out infinite; }
 @keyframes gb-halo { 0% { transform: scale(.92); opacity: .75; } 100% { transform: scale(1.38); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gb-main::after { animation: none !important; } }
+
+/* Android browsers: slim bar leading to the app on Google Play */
+.appbar { position: fixed; left: 8px; right: 8px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, #ff4f81, #7b3fe4); color: #fff; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+.appbar-go { flex: 1; display: flex; flex-direction: column; gap: 2px; color: #fff; text-decoration: none; font-size: .86rem; line-height: 1.25; }
+.appbar-go b { font-size: .95rem; }
+.appbar-go span { opacity: .92; font-size: .78rem; }
+.appbar-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }

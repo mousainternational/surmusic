@@ -936,3 +936,18 @@ document.addEventListener("toggle", function (e) {
   function init() { document.querySelectorAll("ul.rc-row[data-cat]").forEach(wire); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+// Android phones in a browser: one slim, closable bar that leads to the free app on Google Play (not shown inside the app, not again after closing).
+(function () {
+  "use strict";
+  try {
+    var ua = navigator.userAgent || "";
+    if (!/Android/i.test(ua) || /; wv\)|SurMusic/i.test(ua) || window.matchMedia("(min-width: 800px)").matches) return;
+    if (localStorage.getItem("sm-appbar") === "1") return;
+    var bar = document.createElement("div");
+    bar.className = "appbar"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Sur Music app");
+    bar.innerHTML = '<a class="appbar-go" href="/download/android" data-no-pjax rel="nofollow"><b>Get the free Sur Music app</b><span>Live radio and podcasts from every country</span></a><button type="button" class="appbar-x" aria-label="Close">×</button>';
+    bar.querySelector(".appbar-x").addEventListener("click", function () { try { localStorage.setItem("sm-appbar", "1"); } catch (e) { /* ignore */ } bar.remove(); });
+    document.body.appendChild(bar);
+  } catch (e) { /* the bar is only a convenience */ }
+})();
