@@ -198,8 +198,8 @@ DEFAULTS = {
     "play_requires_login": "0",
     "require_email_verification": "0",
     # SEO / analytics
-    "seo_default_title": "Sur Music Radio — Live Quran, Naat, News & Bollywood FM",
-    "seo_default_description": "Sur Music Radio: free live radio, podcasts, music and news from over 200 countries. Listen in your browser, no download or sign-up.",
+    "seo_default_title": "Live Radio Online — Pakistan, Quran, Naat, News | Sur Music",
+    "seo_default_description": "Listen live in your browser: Pakistani and Indian FM, Quran, Naat, news, Bollywood songs and podcasts from over 200 countries. One tap, no app, no sign-up.",
     "seo_og_image": "",
     "google_site_verification": "",
     "bing_site_verification": "",

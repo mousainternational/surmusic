@@ -1252,8 +1252,8 @@ _A11Y_FAQ = [
 def accessibility():
     """How blind and low-vision listeners use Sur Music (screen readers, keyboard)."""
     meta = build_meta("Free Radio for the Blind & Visually Impaired — Screen Reader",
-                      "Free online radio for blind and visually impaired listeners: works with TalkBack, VoiceOver, NVDA and JAWS, "
-                      "keyboard shortcuts, spoken station names, Quran, news and talk radio from every country. No sign-up.",
+                      "Free radio made for blind and low-vision listeners: works with TalkBack, VoiceOver, NVDA and JAWS, "
+                      "keyboard controls, spoken station names. No sign-up.",
                       page="accessibility")
     meta["keywords"] = ("radio for blind people, accessible radio, screen reader radio, talking radio player, "
                         "radio for visually impaired, keyboard radio player, TalkBack radio, VoiceOver radio, NVDA radio, "
@@ -1285,8 +1285,8 @@ _MY_MUSIC_FAQ = [
 def my_music():
     """A free music player for songs stored on the visitor's own computer or phone (nothing is uploaded)."""
     meta = build_meta("Free Music Player — Play Songs From Your Computer",
-                      "Free online music player: play MP3 and other songs from your own computer or phone, build playlists, "
-                      "shuffle and repeat. Nothing is uploaded. No sign-up.",
+                      "Play MP3 and other songs from your own phone or computer. Playlists, shuffle and repeat. "
+                      "Your files stay on your device. No sign-up.",
                       page="my-music")
     page = page_ld("WebPage", "Free music player for your own songs", meta["description"])
     return render_template("my_music.html", meta=meta, faqs=_MY_MUSIC_FAQ,
@@ -1647,8 +1647,8 @@ def radio_page():
 def all_topics():
     """One page that links to every type, continent and country — helps visitors and Google find them all."""
     meta = build_meta("Live Radio Stations from Every Country",
-                      "Live radio from every continent: Europe, America, Africa, Asia, the Middle East and Oceania, "
-                      "plus Naat, Quran, qawwali, news, pop, rock, jazz and more — free in your browser.",
+                      "Pick a country and play its live radio: Asia, Europe, America, Africa, the Middle East and Oceania. "
+                      "Music, news, Quran and talk, free in your browser.",
                       page="radio-stations")
     world = [(c, CONTINENTS[c][0], _listed_countries(c)) for c in CONTINENTS]
     return render_template("topics.html", meta=meta, groups=_listed_types(True), world=world, topic_path=topic_path,
@@ -1966,9 +1966,9 @@ def favorites():
 @bp.route("/download")
 def download_page():
     apps = {r["platform"]: r for r in get_db().all("SELECT * FROM apps")}
-    meta = build_meta("Sur Music Apps — Android App & Chrome Extension",
-                      "Sur Music for Android (free with ads; Pro without ads: free trial, then US$5 per year; on Google Play) and the Chrome extension (7-day free "
-                      "trial, then US$1/month), and how to install Sur Music on iPhone and iPad: 15 player themes, equalizer, voice commands, sleep timer, live news radio (HLS, AAC, MP3), background play, lock-screen controls and favourites.", page="download")
+    meta = build_meta("Download Sur Music — Android App & Chrome Extension",
+                      "Get Sur Music on Android or Chrome: background play, lock-screen controls, sleep timer, equalizer and favourites for live radio and "
+                      "podcasts. Free to install.", page="download")
     return render_template("download.html", meta=meta, apps=apps,
                            ld=[breadcrumb_ld([("Home", "/"), ("Download", "/download")]), android_app_ld()])
 
@@ -3092,8 +3092,8 @@ def trending_page():
 @bp.route("/markets")
 def markets_page():
     meta = build_meta("Gold Rate Today (Per Tola), Dollar Rate and Bitcoin Price",
-                      "Gold rate today per tola and gram, silver rate, USD to PKR dollar rate, euro, pound, dirham and "
-                      "riyal rates, and Bitcoin price, updated automatically. Plus live news radio.",
+                      "Today's gold rate per tola and gram, silver, USD to PKR, euro, pound, dirham, riyal and Bitcoin. "
+                      "Updated automatically, with live news radio.",
                       canonical_path="/markets")
     crumbs = [("Home", "/"), ("Markets", "/markets")]
     return render_template("markets.html", meta=meta, sections=markets.view(), faq=islam_data.MARKETS_FAQ,
@@ -3114,8 +3114,8 @@ def quran_translations_page():
     stations = protect(without_blocked(radio.quran_translations()))
     n = len(stations)
     many = f"{n} languages" if n else "many languages"
-    meta = build_meta(f"Quran Translation in {many}: Live Radio, Urdu, English, Hindi", f"Listen to the Quran with translation in {many}, live and free: "
-                      "Urdu, English, Hindi, Punjabi, Pashto, Bengali, Farsi, French, Turkish and more. One channel for every language, no sign-up.",
+    meta = build_meta("Quran with Translation Radio — Urdu, English, Hindi", f"Listen to the Quran live with translation in {many}: "
+                      "Urdu, English, Hindi, Punjabi, Pashto, Bengali, French, Turkish and more. Free, no sign-up.",
                       page="quran-translations")
     ld = [breadcrumb_ld([("Home", "/"), ("Quran translations", "/quran-translations")])]
     if n:
@@ -3127,8 +3127,8 @@ def quran_translations_page():
 @bp.route("/islam")
 def islam_page():
     meta = build_meta("Islamic Radio Live: Quran, Naat, Qawwali and Famous Qaris",
-                      "Listen free to live Quran recitation, Naat Sharif, hamd and qawwali. Famous qaris, naat khwans "
-                      "and qawwali artists, Islamic radio by country, and answers to common questions.",
+                      "Listen live to Quran recitation, Naat Sharif, hamd and qawwali. Find famous qaris and naat khwans, "
+                      "plus Islamic radio by country.",
                       canonical_path="/islam")
     crumbs = [("Home", "/"), ("Islam", "/islam")]
     return render_template("islam.html", meta=meta, qaris=islam_data.QARIS, naats=islam_data.NAAT_KHWANS,
@@ -3139,8 +3139,8 @@ def islam_page():
 @bp.route("/blog")
 def blog_index():
     meta = build_meta("Radio Guides and Articles — Quran, Naat, Qawwali, Help",
-                      "Practical guides from Sur Music: how to listen to Quran radio, find your home country's "
-                      "stations from abroad, use radio with a screen reader, and fix stopping streams.",
+                      "Simple guides: listen to Quran radio, find your home country's stations from abroad, "
+                      "use radio with a screen reader and fix streams that stop.",
                       canonical_path="/blog")
     crumbs = [("Home", "/"), ("Guides", "/blog")]
     return render_template("blog.html", meta=meta, posts=blog_data.posts_sorted(), crumbs=crumbs,
