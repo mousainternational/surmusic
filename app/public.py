@@ -3200,7 +3200,7 @@ def llms_txt():
             "- Listening on the website is free. Stations are public internet radio streams; Sur Music does not own them.\n"
             "- Each station has its own page with details and a play button: /station/<id>/<name>.\n"
             "- Station lists update through the day.\n"
-            "- Android app: free with ads; Sur Music Pro (no ads, all themes) is US$5 per year after a free trial.\n\n"
+            "- Android app: free with ads and all themes; Sur Music Pro (no ads) is US$5 per year after a free trial.\n\n"
             "## Main pages\n"
             f"- [All radio stations by country and type]({site}/radio-stations)\n"
             f"- [Islam: Quran, Naat and Qawwali]({site}/islam)\n"

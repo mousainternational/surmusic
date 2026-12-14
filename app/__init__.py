@@ -154,7 +154,8 @@ def create_app(overrides=None):
         return url_for("static", filename=filename, v=cached[1])
 
     def _np_all_themes():
-        """True when the person has paid for the app (or is the owner): all 15 Now Playing themes are open."""
+        """All 15 Now Playing themes are free for everyone; only removing the ads is paid."""
+        return True
         u = current_user()
         if not u:
             return False
