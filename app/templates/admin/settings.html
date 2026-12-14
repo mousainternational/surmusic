@@ -15,11 +15,12 @@
   'analytics_domain': 'Analytics domain (e.g. surmusic.pk)',
   'faq_md': 'FAQ (Markdown — ### before each question)', 'privacy_md': 'Privacy Policy', 'terms_md': 'Terms of Use',
   'disclaimer_md': 'Disclaimer', 'donation_disclaimer_md': 'Donation Disclaimer', 'cookies_md': 'Cookie Policy',
-  'policies_updated': 'Policies last updated (YYYY-MM-DD)'
+  'policies_updated': 'Policies last updated (YYYY-MM-DD)',
+  'app_notices': 'App messages (one per line:  id | title | text | link | !  ; the ! at the end means important)'
 } %}
 {% block admin %}
 <nav class="tabs" aria-label="Settings sections">
-  {% for key, l in [('general', 'General'), ('accounts', 'Accounts'), ('social', 'Social links'), ('seo', 'SEO & analytics'), ('policies', 'Policies')] %}
+  {% for key, l in [('general', 'General'), ('accounts', 'Accounts'), ('social', 'Social links'), ('seo', 'SEO & analytics'), ('policies', 'Policies'), ('app', 'App messages')] %}
   <a href="{{ url_for('admin.settings', section=key) }}" {% if section == key %}aria-current="page"{% endif %}>{{ l }}</a>
   {% endfor %}
 </nav>
@@ -36,8 +37,8 @@
         <option value="none" {% if S[key] != 'plausible' %}selected{% endif %}>None</option>
         <option value="plausible" {% if S[key] == 'plausible' %}selected{% endif %}>Plausible (cookie-free)</option>
       </select>
-    {% elif key.endswith('_md') or key in ('hero_subtitle', 'seo_default_description') %}
-      <textarea id="{{ key }}" name="{{ key }}" rows="{{ 14 if key.endswith('_md') else 3 }}">{{ S[key] }}</textarea>
+    {% elif key.endswith('_md') or key in ('hero_subtitle', 'seo_default_description', 'app_notices') %}
+      <textarea id="{{ key }}" name="{{ key }}" rows="{{ 14 if key.endswith('_md') else (8 if key == 'app_notices' else 3) }}">{{ S[key] }}</textarea>
     {% else %}
       <input id="{{ key }}" name="{{ key }}" value="{{ S[key] }}" {% if key == 'contact_email' %}type="email"{% elif key in ('owner_url', 'support_url') or key.startswith('social_') %}type="url" placeholder="https://"{% endif %}>
       {% if key == 'contact_email' and not S.contact_email and S.contact_email_unverified %}<p class="help">You supplied “{{ S.contact_email_unverified }}”, which has no @ sign. Enter the complete address (e.g. name@gmail.com).</p>{% endif %}

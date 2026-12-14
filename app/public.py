@@ -2273,6 +2273,23 @@ def api_app_radio():
     return _json_cached(rows, 600 if rows and a.get("order") != "random" else 0)
 
 
+@bp.route("/api/app/notices")
+def api_app_notices():
+    """Messages for the Android app bell and phone alerts. The owner writes one per line in the admin
+    (App messages): id | title | text | link | !   (a trailing ! marks an important one). The newest is last."""
+    items = []
+    for line in (get_settings().get("app_notices") or "").splitlines():
+        parts = [x.strip() for x in line.split("|")]
+        if len(parts) < 3 or not parts[0] or not parts[1]:
+            continue
+        link = parts[3] if len(parts) > 3 else ""
+        if link and not (link.startswith("/") or link.startswith("https://www.surmusicradio.com")):
+            link = ""                                           # only our own pages
+        items.append({"id": parts[0][:40], "t": parts[1][:80], "b": parts[2][:200], "u": link[:200],
+                      "i": 1 if (parts[-1] == "!" or (len(parts) > 4 and parts[4] == "!")) else 0})
+    return _json_cached({"items": items[-20:][::-1]}, 300)       # newest first, at most 20
+
+
 @bp.route("/api/app/news")
 def api_app_news():
     """Today's headlines for the Android app (the same ones as the /today page)."""

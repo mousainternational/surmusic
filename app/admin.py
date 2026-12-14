@@ -297,6 +297,7 @@ SECTIONS = {
     "social": ["social_facebook", "social_youtube", "social_x", "social_instagram", "social_tiktok"],
     "seo": ["seo_default_title", "seo_default_description", "google_site_verification", "bing_site_verification", "analytics_provider",
             "analytics_domain"],
+    "app": ["app_notices"],
     "policies": ["faq_md", "privacy_md", "terms_md", "disclaimer_md", "donation_disclaimer_md", "cookies_md",
                  "policies_updated"],
 }
