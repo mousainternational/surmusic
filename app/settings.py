@@ -189,7 +189,7 @@ DEFAULTS = {
     "about_md": ABOUT_MD,
     "contact_email": "",
     "app_contact_email": "",
-    "app_trial_days": "7",
+    "app_trial_days": "0",
     "contact_email_unverified": "",
     "support_url": "",
     "social_facebook": "", "social_youtube": "", "social_x": "", "social_instagram": "", "social_tiktok": "",
