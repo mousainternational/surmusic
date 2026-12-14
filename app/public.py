@@ -1470,6 +1470,9 @@ def _podcast_facts(row, eps):
     return text, notes
 
 
+POD_EPISODES_SHOWN = 100
+
+
 @bp.route("/podcasts/<int:sid>")
 def podcast_page(sid):
     from . import podcasts
@@ -1497,8 +1500,12 @@ def podcast_page(sid):
         series["webFeed"] = row["feed"]
     series["episode"] = [{"@type": "PodcastEpisode", "name": e["name"], **({"description": e["about"]} if e.get("about") else {}),
                           "associatedMedia": {"@type": "MediaObject", "contentUrl": e["url"]}} for e in eps[:5] if e.get("name") and e.get("url")]
+    total = len(eps)
+    show_all = request.args.get("all") == "1"
+    if total > POD_EPISODES_SHOWN and not show_all:        # a show with hundreds of episodes made a 700 KB page: the first 100 load, the rest with one link
+        eps = eps[:POD_EPISODES_SHOWN]
     return render_template("podcast.html", meta=meta, show=row, eps=protect(eps), old=request.args.get("order") == "old", sid=sid, crumbs=crumbs, ld=[breadcrumb_ld(crumbs), series],
-                           facts=facts, notes=notes)
+                           facts=facts, notes=notes, total=total, more=total - len(eps))
 
 
 @bp.route("/pakistan-fm-radio")
@@ -3252,7 +3259,7 @@ def sitemap():
             thin.add(topic_path(gslug))
         if gslug in COUNTRY_PAGES:                                    # a page for each region/city with enough stations
             pages += [f"{topic_path(gslug)}/{slugify(n)}" for n, c in _state_counts(without_blocked(stations), top=1000)
-                      if c >= REGION_PAGE_MIN and slugify(n) != "item"]
+                      if c >= REGION_PAGE_MIN and slugify(n) not in ("item", gslug)]
         for st in without_blocked(stations):
             if isinstance(st, dict) and st.get("uuid") and st["uuid"] not in seen and len(seen) < 45000 \
                     and strong_station(st):

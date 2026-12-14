@@ -14,8 +14,9 @@
   {% if facts %}<p>{{ facts }}</p>{% endif %}
   {% if notes %}<section class="card"><h2>About the latest episodes</h2>{% for n, a in notes %}<h3>{{ n }}</h3><p>{{ a }}</p>{% endfor %}</section>{% endif %}
   {% if eps %}
-  <p class="small">{{ eps | length }} episodes · {% if old %}oldest first · <a href="/podcasts/{{ sid }}">Show newest first</a>{% else %}newest first · <a href="/podcasts/{{ sid }}?order=old">Show oldest first</a>{% endif %}</p>
+  <p class="small">{{ total }} episodes · {% if old %}oldest first · <a href="/podcasts/{{ sid }}">Show newest first</a>{% else %}newest first · <a href="/podcasts/{{ sid }}?order=old">Show oldest first</a>{% endif %}</p>
   {{ ui.station_list(eps, 'podcast') }}
+  {% if more > 0 %}<p class="small"><a class="btn" href="/podcasts/{{ sid }}?all=1{% if old %}&order=old{% endif %}" rel="nofollow">Show all {{ total }} episodes ({{ more }} more)</a></p>{% endif %}
   {% else %}
   <div class="empty card"><p>No episodes could be loaded right now. Please try again in a minute.</p></div>
   {% endif %}
