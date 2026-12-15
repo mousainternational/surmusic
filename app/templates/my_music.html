@@ -16,7 +16,6 @@
     <div class="mm-hero-actions">
       <label class="btn btn-primary mm-big" for="mm-files" role="button" tabindex="0" data-mm-add data-src="{{ asset('js/my-music.js') }}">＋ Add songs from this device</label>
       <button class="btn btn-ghost" id="mm-page-open" type="button">📋 My songs &amp; playlists</button>
-      <button class="btn btn-ghost" id="mm-page-big" type="button">🎛 Open the big player</button>
     </div>
     <ol class="mm-steps">
       <li><strong>Add</strong> one song or a whole folder.</li>
@@ -50,17 +49,4 @@
     {% endfor %}
   </div>
 </div>
-<script nonce="{{ csp_nonce() }}">
-(function () {
-  var b = document.getElementById("mm-page-big"), o = document.getElementById("np-open");
-  if (b && o) b.addEventListener("click", function () { o.click(); });
-  window.addEventListener("load", function () {        // the full player opens by itself, once per browser session; close it to read the page
-    try {
-      if (!o || location.hash || sessionStorage.getItem("mm-auto")) return;
-      sessionStorage.setItem("mm-auto", "1");
-    } catch (e) { return; }
-    setTimeout(function () { o.click(); }, 400);
-  });
-})();
-</script>
 {% endblock %}

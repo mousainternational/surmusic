@@ -32,14 +32,14 @@ def test_my_music_buttons_are_in_the_big_now_playing_screen_too(client):
 def test_my_music_page_shows_a_visible_player_card_and_home_links_to_it(client):
     html = client.get("/my-music").get_data(as_text=True)
     assert 'class="mm-hero card"' in html and html.count("data-mm-add") >= 2     # the bar's button and the big one on the page
-    assert 'id="mm-page-open"' in html and 'id="mm-page-big"' in html
+    assert 'id="mm-page-open"' in html and 'mm-page-big' not in html
     assert html.count('id="mm-files"') == 1 and html.count('id="pl-audio"') == 1  # still one hidden file input, one audio element
     assert html.count('class="card"><strong>') >= 8
     assert 'style="' not in html.split('class="mm-hero card"')[1].split("</ul>")[0]    # the strict CSP ignores inline styles
     home = client.get("/").get_data(as_text=True)
     banner = home.split('id="gb-player"')[1].split("</section>")[0]
     assert 'class="gb-mymusic" for="mm-files"' in banner and "data-mm-add" in banner       # a button in the banner player: own songs play in the same player
-    assert 'id="gb-big"' in banner and 'id="gb-big"' in home                               # a second button opens the big player (15 looks): no new page
+    assert 'id="gb-big"' not in home and "np-open" not in banner                          # nothing in the banner opens the big player
     assert 'href="/my-music"' not in banner and 'style="' not in banner                    # no other page opens, and no inline style (strict CSP)
 
 
@@ -52,11 +52,10 @@ def test_our_own_tools_are_easy_to_find_on_the_home_page_and_in_the_menu(client)
     assert client.get("/radio-data-calculator").status_code == 404            # the data calculator was taken away on purpose
 
 
-def test_my_music_opens_the_full_player_once_per_session_and_keeps_the_page_text(client):
+def test_my_music_does_not_open_a_big_player_by_itself(client):
     html = client.get("/my-music").get_data(as_text=True)
-    assert 'sessionStorage.getItem("mm-auto")' in html and "o.click()" in html     # opens by itself, but only the first time
-    assert "location.hash" in html                                                    # a link to a part of the page is respected
-    assert "What the player can do" in html and "Questions and answers" in html       # the text stays in the page behind the player
+    assert "mm-auto" not in html and "o.click()" not in html                           # the owner wants no big player to pop up
+    assert "What the player can do" in html and "Questions and answers" in html
 
 
 def test_home_banner_is_a_player_screen_with_a_colourful_spectrum(client):
