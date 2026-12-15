@@ -325,6 +325,9 @@ def test_relax_and_sleep_pages_exist_with_their_own_search_words(client):
         assert r.status_code == 200
         html = r.get_data(as_text=True)
         assert words in html and "<h1" in html
+        if slug == "relax-sleep":                                # the one relax page with its own written text: it is for Google
+            assert f"/genre/{slug}" in sitemap
+            continue
         assert f"/genre/{slug}" not in sitemap                 # category pages open from the Radio page, not from Google
     assert "/genre/rain-sounds" in client.get("/radio-stations").get_data(as_text=True)    # and a visitor finds it in the list of types
 

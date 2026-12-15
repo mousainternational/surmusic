@@ -273,6 +273,10 @@ GENRE_ABOUT = {
         "Classical radio plays orchestral works, chamber music, opera and piano. Many public stations broadcast full concerts.",
         "Good for study, work or evening listening.",
     ],
+    "relax-sleep": [
+        "Rain, ocean waves, soft piano and quiet ambient music, playing all night without a break. People use these stations to fall asleep, to study, to calm down after a long day, or to cover the noise of traffic and a busy house. Some streams are pure nature sounds: rain, thunder, birds, a river. Others are slow instrumental music with no singing, so nothing pulls you out of your sleep or your work.",
+        "A few things make it work better. Keep the volume lower than you think you need. If you want to sleep, pick a stream with no talking and no ads; the station names in the list usually tell you what each one plays. Use the timer button in the player (or press S on a keyboard): it stops the sound after 15, 30, 60 or 90 minutes, so the stream does not run on your phone all night. The streams are free, run 24 hours a day and play right here in your browser; to keep them going with the screen off, use the Sur Music Android app, which has background play.",
+    ],
     "lofi": [
         "Lo-fi radio plays mellow, slow beats made for studying, working or relaxing. Most of it has no words, so it is easy to leave on in the background.",
         "Choose a station and press play.",
