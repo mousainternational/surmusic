@@ -56,3 +56,13 @@ def test_sitemap_gives_guides_their_real_date_and_other_pages_none(client):
     first = blog.POSTS[0]
     assert f"/blog/{first['slug']}</loc><lastmod>{first['date']}</lastmod>" in xml
     assert "/about</loc></url>" in xml          # no invented dates for pages without a real one
+
+
+def test_sleep_and_bhajan_guides_are_live_in_the_sitemap_with_clean_titles(client):
+    xml = client.get("/sitemap.xml").get_data(as_text=True)
+    for slug in ("fall-asleep-to-radio-and-calm-sound", "bhajan-and-aarti-radio-for-new-listeners"):
+        post = blog.BY_SLUG[slug]
+        assert len(post["title"]) <= 60 and len(post["body"].split()) > 450
+        assert xml.count(f"/blog/{slug}<") == 1
+        page = client.get(f"/blog/{slug}")
+        assert page.status_code == 200 and "noindex" not in page.get_data(as_text=True)

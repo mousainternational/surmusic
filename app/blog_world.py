@@ -457,4 +457,84 @@ A podcast is a recording you pick and play when you like. A live radio station i
 
 We cannot check every episode, and a show listed here is not an endorsement of what it says. If you find something that does not belong, [tell us](/contact) and we will look at it. To learn more about Sur Music, see our [about page](/about).""",
     },
+    {
+        "slug": "fall-asleep-to-radio-and-calm-sound",
+        "title": "Falling Asleep to Radio and Calm Sound: A Practical Guide",
+        "description": "How to use a live station and the sleep timer to wind down at night: what kind of sound works, what to avoid, and a simple routine that does not keep you awake.",
+        "date": "2026-12-15",
+        "tag": "Sleep",
+        "minutes": 5,
+        "body": """Lots of people cannot fall asleep in a silent room. The quiet leaves space for the day's worries, and a low, steady sound gives the mind something gentle to rest on. A live radio station is an easy way to get that, because there is nothing to choose song by song. You press play and it carries on.
+
+It does work better with a few small habits, though. Here is what we would suggest.
+
+## Choose sound that does not change much
+
+The best night-time sound is the kind you stop noticing. Rain, ocean waves, soft piano and slow ambient music all do this. What keeps people awake is anything with surprises: sudden loud choruses, a presenter who laughs, an ad break that is louder than the music.
+
+On the [relax and sleep page](/genre/relax-sleep) you will find live stations built around calm sound. Give a station five minutes before you decide. If a voice keeps cutting in, go back and try the next one. Stations are run by other broadcasters, so we cannot promise what each one plays at 2 am, only that these are the ones whose sound is usually gentle.
+
+## Keep the volume lower than you think
+
+Turn it down until you can only just hear it. If you can follow the melody, it is probably too loud to sleep to. A good test is to lower it a little more once you are lying down.
+
+## Use the sleep timer
+
+You do not need a station playing all night. Most people fall asleep within the first half hour or so, and after that the sound is only there for the electricity bill and the data. The player has a sleep timer, the small clock button, and each press moves it to 15, 30, 60 or 90 minutes, then off. On a keyboard the S key does the same. Pick 30 or 60 minutes to start with, and change it if you find you are still awake.
+
+## Stop the screen from waking you
+
+Switch the screen brightness down before you start, and turn on your phone's do-not-disturb mode so a message does not break the quiet. If you use the Android app, the sound keeps playing in the background after the screen turns off, so there is no need to leave the display lit.
+
+## When the stream drops in the night
+
+Live streams do sometimes stop, and the silence can wake you up in itself. If that has happened to you, the sleep timer is a partial answer, since it ends the sound on your terms. Our guide on [why a radio keeps stopping](/blog/radio-station-keeps-stopping-fixes) lists the usual causes, including the phone battery setting that pauses a browser once the screen locks.
+
+## A simple routine
+
+1. Put the phone on charge and lower the brightness.
+2. Open a calm station and set the timer to 30 or 60 minutes.
+3. Turn the volume down until it is barely there.
+4. Put the phone face down and let it run.
+
+If sleep is a real problem for you, for example if you are awake most nights, calm sound is a comfort, not a cure, and it is worth talking to a doctor. For an ordinary restless evening, it is a pleasant thing to try. If you want something different from rain and piano, [lo-fi](/genre/lofi) and [classical](/genre/classical) stations are also popular for winding down.""",
+    },
+    {
+        "slug": "bhajan-and-aarti-radio-for-new-listeners",
+        "title": "Bhajan, Aarti and Kirtan: A Short Guide for New Listeners",
+        "description": "What bhajan, aarti and kirtan are, how they differ, and how to find live devotional radio in Hindi, Telugu and other languages.",
+        "date": "2026-12-15",
+        "tag": "Devotional",
+        "minutes": 5,
+        "body": """If you have heard a bhajan in a friend's home or a shop and wondered what it was, or you are simply looking for devotional music to play in the morning, this is a short, plain introduction. Bhajan, aarti and kirtan are three different things that often get mixed together.
+
+## Three words, three styles
+
+**Bhajan** is a devotional song, usually sung in the language of the region, such as Hindi, Telugu, Tamil, Bengali or Gujarati. Many are simple and repetitive on purpose, so that anyone can learn them and sing along. They are often sung in the home, at the temple or at a gathering, and they work well as quiet music in the background.
+
+**Aarti** is a short song that goes with a ritual in which a lit lamp is waved before a deity. Aarti is usually sung at set times, often morning and evening, and many people know the words by heart. It tends to be more rhythmic than a bhajan, with bells or clapping.
+
+**Kirtan** is group singing in a call-and-response form. One singer leads a line and everyone answers. It speeds up as it goes on, and it can feel more like taking part than listening.
+
+These are descriptions from the outside, and practice differs between families, communities and regions. If you want to know how something is done in a particular tradition, a person from that tradition is the best guide.
+
+## Finding live stations
+
+Sur Music lists live devotional stations from several countries. A good start is the [bhajan page](/genre/bhajan), which collects stations that play devotional songs and aarti. Language matters here, so you may also like the [Hindi radio page](/genre/hindi) or the [Telugu page](/genre/telugu), where you can find stations in the language you grew up with.
+
+Try a station for a few minutes. Some play bhajans all day, while others mix in film songs, news or talk, and the mix can change by the hour. If it is not what you wanted, go back to the list and choose the next one.
+
+## Tips for listening
+
+- **Morning and evening are the busiest times.** Many stations play aarti around those hours, which is when you are most likely to hear it live.
+- **Keep it low if you are working.** Bhajans are easy to have on in the background while you cook or clean.
+- **Use the sleep timer if you play it at night.** A press of the clock button sets 15, 30, 60 or 90 minutes.
+- **Save the ones you like.** With a free account you can star a station to find it again.
+
+## One honest note
+
+The stations are run by their owners: temples, trusts, broadcasters and individuals. We list them, we do not run or check them, and we cannot promise what a station will play. If something you hear does not belong, or a station no longer works, [tell us](/contact) and we will look into it. If a stream keeps stopping on your phone, see our guide on [why a radio keeps stopping](/blog/radio-station-keeps-stopping-fixes).
+
+Looking for other kinds of sacred and spiritual audio? We have short guides to [Quran radio](/blog/listen-quran-radio-online-free) and to [qawwali and naat](/blog/qawwali-and-naat-for-new-listeners), and a page of [free podcasts by topic and faith](/blog/podcasts-by-topic-speaker-and-faith-guide).""",
+    },
 ]
