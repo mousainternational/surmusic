@@ -2219,3 +2219,15 @@ body.page-home #toplayer { display: none; }
 .appbar-go b { font-size: .95rem; }
 .appbar-go span { opacity: .92; font-size: .78rem; }
 .appbar-x { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+
+/* our own small tools: data calculator and "where people listen" */
+.calc-box { padding: 1rem; }
+.calc-form { display: grid; gap: .8rem; }
+.calc-form label { display: grid; gap: .3rem; font-weight: 600; }
+.calc-form input, .calc-form select { font: inherit; padding: .55rem .6rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.calc-out { margin-top: 1rem; }
+.calc-out h2 { margin-top: 0; }
+.where-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.where-list li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .6rem; align-items: center; }
+.where-list progress { width: 100%; height: .9rem; accent-color: #7b5cff; }
+.where-list .n { font-variant-numeric: tabular-nums; }

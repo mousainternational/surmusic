@@ -504,3 +504,33 @@ def test_radio_data_calculator_page_has_the_right_numbers_and_is_findable(client
     assert 'id="dc-q"' in html and "<script nonce=" in html
     assert "/radio-data-calculator" in client.get("/sitemap.xml").get_data(as_text=True)
     assert 'href="/radio-data-calculator"' in client.get("/about").get_data(as_text=True)
+
+
+def test_radio_stations_page_shows_real_listener_counts_by_country_and_hides_when_none(app, client):
+    from app import public
+    from app.db import get_db, utcnow
+    assert "Where people are listening" not in client.get("/radio-stations").get_data(as_text=True)     # no data: no empty box
+    with app.app_context():
+        db = get_db()
+        for vid, cc in (("a", "GB"), ("b", "GB"), ("c", "PK"), ("a", "GB")):
+            db.execute("INSERT INTO events (kind, visitor_id, country, created_at) VALUES ('play', ?, ?, ?)", (vid, cc, utcnow()))
+        db.commit()
+        from app import lowdb
+        lowdb.cache_set("where-listen", None, 0)                      # drop the saved copy so the new rows are read
+        rows = public._listening_by_country()
+    assert [(r["listeners"], r["plays"]) for r in rows] == [(2, 3), (1, 1)]          # 2 different people in the UK, 3 plays
+    html = client.get("/radio-stations").get_data(as_text=True)
+    assert "Where people are listening" in html and "2 listeners" in html and "1 listener<" in html
+    assert 'style="' not in html.split("Where people are listening")[1].split("</section>")[0]      # the strict CSP ignores inline styles
+
+
+def test_film_pages_show_saved_headlines_and_never_wait_for_the_news_feed(client, monkeypatch):
+    import time
+    from app import public
+    monkeypatch.setitem(public._woods_seen, ("bollywood", False), (time.time(), [{"t": "Big film opens this Friday", "s": "Example News", "u": ""}]))
+    monkeypatch.setitem(public._woods_seen, ("bollywood", True), (time.time(), [{"t": "Big film opens this Friday", "s": "Example News", "u": ""},
+                                                                               {"t": "New thriller announced for 2027", "s": "Example Times", "u": ""}]))
+    html = client.get("/bollywood").get_data(as_text=True)
+    assert "Latest news about Bollywood" in html and html.count("Big film opens this Friday") == 1    # the same story is not shown twice
+    assert "Upcoming projects" in html and "New thriller announced for 2027" in html
+    assert "Latest news about" not in client.get("/hollywood").get_data(as_text=True)                 # nothing saved yet: no empty box

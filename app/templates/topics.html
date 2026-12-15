@@ -57,5 +57,14 @@
       <li><a class="card topic-card" href="/hollywood"><strong>English Hits Radio</strong><span class="small muted">Top 40, pop and Hollywood soundtracks.</span></a></li>
     </ul>
   </section>
+  {% if where %}
+  <section class="topic-group" aria-labelledby="where-h">
+    <h3 id="where-h">Where people are listening</h3>
+    <p class="small muted">Listeners on Sur Music in the last 30 days, by country. These are real, anonymous counts from our own visitors, not from every radio listener in the world.</p>
+    <ul class="where-list">
+      {% for r in where %}<li><span>{{ r.flag }} {{ r.name }}</span><progress max="{{ where[0].listeners }}" value="{{ r.listeners }}" aria-label="{{ r.name }}: {{ r.listeners }} listeners"></progress><span class="n small">{{ r.listeners }} {{ 'listener' if r.listeners == 1 else 'listeners' }}</span></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

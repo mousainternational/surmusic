@@ -6,7 +6,7 @@
   <h1>Radio data calculator: how much mobile data does online radio use?</h1>
   <p class="lead">Tell us how long you listen and we work out the data for a day, a month and your package. It runs in your browser: nothing you type is sent or saved.</p>
 
-  <form id="dc" class="card" onsubmit="return false" style="padding:1rem;display:grid;gap:.8rem">
+  <form id="dc" class="card calc-box calc-form">
     <label>Stream quality
       <select id="dc-q">
         {% for kbps, label in qualities %}<option value="{{ kbps }}"{% if kbps == 64 %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -23,8 +23,8 @@
     </label>
   </form>
 
-  <div id="dc-out" class="card" style="padding:1rem;margin-top:1rem" aria-live="polite">
-    <h2 style="margin-top:0">Your result</h2>
+  <div id="dc-out" class="card calc-box calc-out" aria-live="polite">
+    <h2>Your result</h2>
     <p id="dc-r1">Enter your hours above.</p>
     <p id="dc-r2"></p>
     <p id="dc-r3"></p>
@@ -74,6 +74,7 @@
       $("dc-r3").textContent = "Your package alone would cover about " + fmt(pack * 1000 / mbH) + " hours of radio.";
     } else { $("dc-r2").textContent = ""; $("dc-r3").textContent = ""; }
   }
+  $("dc").addEventListener("submit", function (e) { e.preventDefault(); });
   ["dc-q", "dc-h", "dc-d", "dc-p"].forEach(function (id) { $(id).addEventListener("input", calc); });
   calc();
 })();

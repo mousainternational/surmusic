@@ -996,12 +996,47 @@ def home():
                            ld=[website_ld(), webapp_ld(), organization_ld(), faq_ld(islam_data.HOME_FAQ)])
 
 
+_WOODS_Q = {"bollywood": ("Bollywood", "Bollywood"),
+            "lollywood": ('(Lollywood OR "Pakistani film" OR "Pakistani drama")', "Pakistani cinema"),
+            "hollywood": ("Hollywood", "Hollywood")}
+_woods_seen = {}         # (page, upcoming) -> (fetched_at, items): in memory only, a visitor never waits for the news feed
+_woods_busy = set()
+
+
+def _woods_news(cat, upcoming=False):
+    """Newest film headlines for Bollywood, Lollywood or Hollywood. Returns what is already saved and, when it is older than
+    30 minutes, refreshes it in a background thread (once at a time), so the page itself stays as fast as before."""
+    key = (cat, upcoming)
+    hit = _woods_seen.get(key)
+    stale = not hit or time.time() - hit[0] > 1800
+    demo = bool(current_app.config.get("TESTING") or current_app.config.get("RADIO_DEMO"))
+    if stale and not demo and key not in _woods_busy and len(_woods_busy) < 4:
+        _woods_busy.add(key)
+
+        def run():
+            try:
+                from . import headlines
+                items = headlines.person_news(_WOODS_Q[cat][0], upcoming, exact=False)
+                if items is not None:
+                    _woods_seen[key] = (time.time(), items or (hit[1] if hit else []))
+            except Exception:
+                pass
+            finally:
+                _woods_busy.discard(key)
+        threading.Thread(target=run, daemon=True, name="woods-news").start()
+    return list(hit[1]) if hit else []
+
+
 @bp.route("/<any(bollywood, lollywood, hollywood):cat>")
 def category(cat):
     stations, error = _stations_for(cat)
-    info = CATEGORY_PAGES[cat]
+    info = dict(CATEGORY_PAGES[cat], label=_WOODS_Q[cat][1])
     meta = build_meta(info["seo_title"], info["description"], page=cat)
+    news = _woods_news(cat)[:8]
+    shown = {n["t"].lower()[:60] for n in news}
+    soon = [x for x in _woods_news(cat, upcoming=True) if x["t"].lower()[:60] not in shown][:6]
     return render_template("category.html", meta=meta, stations=protect(stations[:300]), error=error, cat=cat, info=info,
+                           news=news, soon=soon,
                            ld=[breadcrumb_ld([("Home", "/"), (info["h1"].split(" — ")[0], f"/{cat}")])])
 
 
@@ -1676,6 +1711,27 @@ def radio_page():
                            ld=[breadcrumb_ld([("Home", "/"), ("Radio", "/radio")])])
 
 
+def _listening_by_country(limit=10):
+    """Real, anonymous counts from our own visitors over the last 30 days: [{name, flag, listeners, plays}]. Kept 10 minutes in
+    memory so the page never waits for the database more than once in a while. Nothing personal is shown, only a country total."""
+    from . import lowdb
+    hit, rows = lowdb.cache_get("where-listen")
+    if hit:
+        return rows
+    rows = []
+    try:
+        since = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+        for r in get_db().all("SELECT country, COUNT(DISTINCT visitor_id) AS listeners, COUNT(*) AS plays FROM events "
+                              "WHERE kind = 'play' AND country <> '' AND created_at >= ? GROUP BY country "
+                              "ORDER BY listeners DESC, plays DESC LIMIT ?", (since, int(limit))):
+            rows.append({"name": analytics.country_name(r["country"]), "flag": analytics.flag(r["country"]),
+                         "listeners": int(r["listeners"]), "plays": int(r["plays"])})
+    except Exception:
+        rows = []
+    lowdb.cache_set("where-listen", rows, 600)
+    return rows
+
+
 @bp.route("/radio-stations")
 def all_topics():
     """One page that links to every type, continent and country — helps visitors and Google find them all."""
@@ -1685,6 +1741,7 @@ def all_topics():
                       page="radio-stations")
     world = [(c, CONTINENTS[c][0], _listed_countries(c)) for c in CONTINENTS]
     return render_template("topics.html", meta=meta, groups=_listed_types(True), world=world, topic_path=topic_path,
+                           where=_listening_by_country(),
                            ld=[breadcrumb_ld([("Home", "/"), ("All radio", "/radio-stations")])])
 
 
