@@ -396,7 +396,10 @@ def genre_stations(slug):
         own = [st for st in _genre_stations(slug) if _fits(slug, st)]
         return own or _genre_stations(_TOPICS[slug]["pool"])[:40]
     if slug in ("news", "english-news", "sports", "cricket", "football", "talk") or slug in CHANNEL_WORDS:
-        return [st for st in _genre_stations(slug) if _fits(slug, st)]
+        own = [st for st in _genre_stations(slug) if _fits(slug, st)]
+        if slug == "cricket" and not own:                # no station is tagged cricket today: the sports stations, never an empty page (an empty page stays out of Google)
+            return [st for st in _genre_stations("sports") if _fits("sports", st)][:40]
+        return own
     return _genre_stations(slug)
 
 

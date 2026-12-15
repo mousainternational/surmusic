@@ -468,3 +468,13 @@ def test_contact_form_variants_are_not_for_google(client):
     removal = client.get("/contact?topic=removal&station=Some+Radio").get_data(as_text=True)
     assert 'content="index, follow' in plain
     assert 'content="noindex' in removal
+
+
+def test_cricket_page_falls_back_to_sports_stations_when_none_is_tagged_cricket(app, monkeypatch):
+    from app import radio
+    sports = [{"name": "Sports FM", "tags": "sports", "url": "https://x.example/s", "uuid": "u1"}]
+    monkeypatch.setattr(radio, "_genre_stations", lambda slug: [] if slug == "cricket" else sports)
+    with app.app_context():
+        assert [st["name"] for st in radio.genre_stations("cricket")] == ["Sports FM"]
+        monkeypatch.setattr(radio, "_genre_stations", lambda slug: [{"name": "Cricket Live", "tags": "cricket", "uuid": "u2"}])
+        assert [st["name"] for st in radio.genre_stations("cricket")] == ["Cricket Live"]       # its own stations first
