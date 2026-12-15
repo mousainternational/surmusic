@@ -2249,3 +2249,84 @@ body.page-home #toplayer { display: none; }
 .gb-mymusic b { font-size: .98rem; }
 .gb-mymusic small { font-size: .78rem; opacity: .92; }
 @media (max-width: 700px) { .gb-extras { margin-top: 10px; } .gb-mymusic { padding: 8px 14px 8px 10px; } }
+
+/* Home banner as a player screen: a colourful spectrum under the title and controls. The bars move only while a station plays. */
+.gbanner { min-height: 400px; padding-bottom: 215px; }
+.gb-bars { height: 195px; gap: 3px; padding: 0 8px; opacity: 1; }
+.gb-bars i { border-radius: 2px; background: var(--c, #fff); -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px); mask-image: repeating-linear-gradient(0deg, #000 0 6px, transparent 6px 8px); }
+.gb-bars i:nth-child(odd) { animation-duration: .85s; }
+.gb-bars i:nth-child(3n) { animation-duration: 1.35s; }
+.gb-now { font-size: 1.1rem; font-weight: 700; }
+@media (max-width: 700px) { .gbanner { min-height: 360px; padding-bottom: 205px; } .gb-bars { height: 185px; gap: 2px; padding: 0 4px; } .gb-bars i { -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 5px, transparent 5px 7px); mask-image: repeating-linear-gradient(0deg, #000 0 5px, transparent 5px 7px); } }
+@supports selector(:has(*)) {
+  .gbanner .gb-bars i { animation-play-state: paused; }
+  .gbanner:has(.gb-player[data-state="playing"]) .gb-bars i, .gbanner:has(.gb-player[data-state="loading"]) .gb-bars i { animation-play-state: running; }
+}
+.gb-bars i:nth-child(4n+1) { height: 22%; }
+.gb-bars i:nth-child(4n+2) { height: 34%; }
+.gb-bars i:nth-child(4n+3) { height: 16%; }
+.gb-bars i:nth-child(4n) { height: 28%; }
+.gb-bars i:nth-child(1) { --c: hsl(150 92% 60%); }
+.gb-bars i:nth-child(2) { --c: hsl(155 92% 60%); }
+.gb-bars i:nth-child(3) { --c: hsl(160 92% 60%); }
+.gb-bars i:nth-child(4) { --c: hsl(164 92% 60%); }
+.gb-bars i:nth-child(5) { --c: hsl(169 92% 60%); }
+.gb-bars i:nth-child(6) { --c: hsl(174 92% 60%); }
+.gb-bars i:nth-child(7) { --c: hsl(179 92% 60%); }
+.gb-bars i:nth-child(8) { --c: hsl(183 92% 60%); }
+.gb-bars i:nth-child(9) { --c: hsl(188 92% 60%); }
+.gb-bars i:nth-child(10) { --c: hsl(193 92% 60%); }
+.gb-bars i:nth-child(11) { --c: hsl(198 92% 60%); }
+.gb-bars i:nth-child(12) { --c: hsl(202 92% 60%); }
+.gb-bars i:nth-child(13) { --c: hsl(207 92% 60%); }
+.gb-bars i:nth-child(14) { --c: hsl(212 92% 60%); }
+.gb-bars i:nth-child(15) { --c: hsl(217 92% 60%); }
+.gb-bars i:nth-child(16) { --c: hsl(221 92% 60%); }
+.gb-bars i:nth-child(17) { --c: hsl(226 92% 60%); }
+.gb-bars i:nth-child(18) { --c: hsl(231 92% 60%); }
+.gb-bars i:nth-child(19) { --c: hsl(236 92% 60%); }
+.gb-bars i:nth-child(20) { --c: hsl(240 92% 60%); }
+.gb-bars i:nth-child(21) { --c: hsl(245 92% 60%); }
+.gb-bars i:nth-child(22) { --c: hsl(250 92% 60%); }
+.gb-bars i:nth-child(23) { --c: hsl(255 92% 60%); }
+.gb-bars i:nth-child(24) { --c: hsl(260 92% 60%); }
+.gb-bars i:nth-child(25) { --c: hsl(264 92% 60%); }
+.gb-bars i:nth-child(26) { --c: hsl(269 92% 60%); }
+.gb-bars i:nth-child(27) { --c: hsl(274 92% 60%); }
+.gb-bars i:nth-child(28) { --c: hsl(279 92% 60%); }
+.gb-bars i:nth-child(29) { --c: hsl(283 92% 60%); }
+.gb-bars i:nth-child(30) { --c: hsl(288 92% 60%); }
+.gb-bars i:nth-child(31) { --c: hsl(293 92% 60%); }
+.gb-bars i:nth-child(32) { --c: hsl(298 92% 60%); }
+.gb-bars i:nth-child(33) { --c: hsl(302 92% 60%); }
+.gb-bars i:nth-child(34) { --c: hsl(307 92% 60%); }
+.gb-bars i:nth-child(35) { --c: hsl(312 92% 60%); }
+.gb-bars i:nth-child(36) { --c: hsl(317 92% 60%); }
+.gb-bars i:nth-child(37) { --c: hsl(321 92% 60%); }
+.gb-bars i:nth-child(38) { --c: hsl(326 92% 60%); }
+.gb-bars i:nth-child(39) { --c: hsl(331 92% 60%); }
+.gb-bars i:nth-child(40) { --c: hsl(336 92% 60%); }
+.gb-bars i:nth-child(41) { --c: hsl(340 92% 60%); }
+.gb-bars i:nth-child(42) { --c: hsl(345 92% 60%); }
+.gb-bars i:nth-child(43) { --c: hsl(350 92% 60%); }
+.gb-bars i:nth-child(44) { --c: hsl(355 92% 60%); }
+.gb-bars i:nth-child(45) { --c: hsl(360 92% 60%); }
+.gb-bars i:nth-child(46) { --c: hsl(4 92% 60%); }
+.gb-bars i:nth-child(47) { --c: hsl(9 92% 60%); }
+.gb-bars i:nth-child(48) { --c: hsl(14 92% 60%); }
+.gb-bars i:nth-child(49) { --c: hsl(19 92% 60%); }
+.gb-bars i:nth-child(50) { --c: hsl(23 92% 60%); }
+.gb-bars i:nth-child(51) { --c: hsl(28 92% 60%); }
+.gb-bars i:nth-child(52) { --c: hsl(33 92% 60%); }
+.gb-bars i:nth-child(53) { --c: hsl(38 92% 60%); }
+.gb-bars i:nth-child(54) { --c: hsl(42 92% 60%); }
+.gb-bars i:nth-child(55) { --c: hsl(47 92% 60%); }
+.gb-bars i:nth-child(56) { --c: hsl(52 92% 60%); }
+.gb-bars i:nth-child(57) { --c: hsl(57 92% 60%); }
+.gb-bars i:nth-child(58) { --c: hsl(61 92% 60%); }
+.gb-bars i:nth-child(59) { --c: hsl(66 92% 60%); }
+.gb-bars i:nth-child(60) { --c: hsl(71 92% 60%); }
+.gb-bars i:nth-child(61) { --c: hsl(76 92% 60%); }
+.gb-bars i:nth-child(62) { --c: hsl(80 92% 60%); }
+.gb-bars i:nth-child(63) { --c: hsl(85 92% 60%); }
+.gb-bars i:nth-child(64) { --c: hsl(90 92% 60%); }

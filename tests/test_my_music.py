@@ -57,3 +57,11 @@ def test_my_music_opens_the_full_player_once_per_session_and_keeps_the_page_text
     assert 'sessionStorage.getItem("mm-auto")' in html and "o.click()" in html     # opens by itself, but only the first time
     assert "location.hash" in html                                                    # a link to a part of the page is respected
     assert "What the player can do" in html and "Questions and answers" in html       # the text stays in the page behind the player
+
+
+def test_home_banner_is_a_player_screen_with_a_colourful_spectrum(client):
+    home = client.get("/").get_data(as_text=True)
+    assert home.count("<i></i>") >= 64 and 'id="gb-play"' in home and 'id="gb-now"' in home          # same buttons and ids as before
+    css = open("app/static/css/site.css", encoding="utf-8").read()
+    assert "Home banner as a player screen" in css and css.count(".gb-bars i:nth-child(") >= 64          # one colour for each bar
+    assert ':has(.gb-player[data-state="playing"])' in css                                               # the bars move only while it plays
