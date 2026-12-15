@@ -47,3 +47,10 @@ def test_our_own_tools_are_easy_to_find_on_the_home_page_and_in_the_menu(client)
         assert f'href="{href}"' in box
     assert 'style="' not in box
     assert client.get("/radio-data-calculator").status_code == 404            # the data calculator was taken away on purpose
+
+
+def test_my_music_opens_the_full_player_once_per_session_and_keeps_the_page_text(client):
+    html = client.get("/my-music").get_data(as_text=True)
+    assert 'sessionStorage.getItem("mm-auto")' in html and "o.click()" in html     # opens by itself, but only the first time
+    assert "location.hash" in html                                                    # a link to a part of the page is respected
+    assert "What the player can do" in html and "Questions and answers" in html       # the text stays in the page behind the player

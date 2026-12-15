@@ -54,6 +54,13 @@
 (function () {
   var b = document.getElementById("mm-page-big"), o = document.getElementById("np-open");
   if (b && o) b.addEventListener("click", function () { o.click(); });
+  window.addEventListener("load", function () {        // the full player opens by itself, once per browser session; close it to read the page
+    try {
+      if (!o || location.hash || sessionStorage.getItem("mm-auto")) return;
+      sessionStorage.setItem("mm-auto", "1");
+    } catch (e) { return; }
+    setTimeout(function () { o.click(); }, 400);
+  });
 })();
 </script>
 {% endblock %}
