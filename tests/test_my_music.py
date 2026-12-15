@@ -37,7 +37,10 @@ def test_my_music_page_shows_a_visible_player_card_and_home_links_to_it(client):
     assert html.count('class="card"><strong>') >= 8
     assert 'style="' not in html.split('class="mm-hero card"')[1].split("</ul>")[0]    # the strict CSP ignores inline styles
     home = client.get("/").get_data(as_text=True)
-    assert 'href="/my-music"' in home.split("hero-actions")[1].split("</div>")[0]
+    banner = home.split('id="gb-player"')[1].split("</section>")[0]
+    assert 'class="gb-mymusic" for="mm-files"' in banner and "data-mm-add" in banner       # a button in the banner player: own songs play in the same player
+    assert 'id="gb-big"' in banner and 'id="gb-big"' in home                               # a second button opens the big player (15 looks): no new page
+    assert 'href="/my-music"' not in banner and 'style="' not in banner                    # no other page opens, and no inline style (strict CSP)
 
 
 def test_our_own_tools_are_easy_to_find_on_the_home_page_and_in_the_menu(client):
