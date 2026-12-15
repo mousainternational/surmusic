@@ -449,3 +449,22 @@ def test_app_home_bundle_is_one_request(client):
 def test_app_relax_shows_endpoint(client):
     assert client.get("/api/app/relax/rain").get_json() == {"items": []}      # demo mode: no network, same shape as the other app lists
     assert client.get("/api/app/relax/nope").status_code == 404
+
+
+def test_search_snippet_ends_on_a_sentence_and_fm_title_keeps_its_keywords(client, app):
+    from app.seo import fit_description
+    text = ("Free live Sufi radio. Sufi music carries kalam, qawwali and kafi, which are devotional poems sung for "
+            "the love of God. Sufi radio also plays instrumental and spiritual music from many countries.")
+    out = fit_description(text)
+    assert len(out) <= 160 and out.endswith(".") and "…" not in out
+    assert fit_description("Short text.") == "Short text."
+    assert fit_description("word " * 80).endswith("…")                     # no sentence end at all: cut at a word as before
+    page = client.get("/pakistan-fm-radio").get_data(as_text=True)
+    assert "<title>Pakistan FM Radio Live — FM 100, City FM 89, Mast FM 103</title>" in page
+
+
+def test_contact_form_variants_are_not_for_google(client):
+    plain = client.get("/contact").get_data(as_text=True)
+    removal = client.get("/contact?topic=removal&station=Some+Radio").get_data(as_text=True)
+    assert 'content="index, follow' in plain
+    assert 'content="noindex' in removal

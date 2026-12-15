@@ -1511,7 +1511,7 @@ def podcast_page(sid):
 @bp.route("/pakistan-fm-radio")
 def pakistan_fm():
     """Pakistani FM stations by frequency and city: the exact words people type into Google."""
-    meta = build_meta("Pakistan FM Radio Live — FM 100, City FM 89, Mast FM 103, Hot FM 105 by City",
+    meta = build_meta("Pakistan FM Radio Live — FM 100, City FM 89, Mast FM 103",
                       "Listen live to Pakistani FM radio online: FM 100, City FM 89, Mast FM 103, Hot FM 105, Hum FM, Radio Pakistan by frequency and city. Free, no app.",
                       page="pakistan-fm")
     faqs = [
@@ -2074,7 +2074,7 @@ def contact():
             return redirect(url_for("public.contact"))
     meta = build_meta("Contact Sur Music — Support, Feedback and Ads", "Questions, feedback, station removal "
                       "requests or advertising enquiries for Sur Music by Mousa International Software House.",
-                      page="contact")
+                      page="contact", noindex=bool(request.args))      # /contact?topic=removal&station=… are forms, not pages for Google
     return render_template("contact.html", meta=meta, form=form, errors=errors, removal=removal,
                            ld=[page_ld("ContactPage", "Contact Sur Music", meta["description"])]), (400 if errors else 200)
 

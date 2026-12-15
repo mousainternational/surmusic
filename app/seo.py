@@ -31,6 +31,19 @@ def fit_title(title, brand, limit=60):
     return cut.rstrip(" ,&-:|")
 
 
+def fit_description(text, limit=160):
+    """A Google snippet of at most 160 characters that ends on a full sentence when it can (no "…" in the middle of a
+    thought). A text with no sentence end in its first 160 characters is cut at a word as before."""
+    full = plain_text(text, 10000)
+    if len(full) <= limit:
+        return full
+    head = full[:limit + 1]                       # one extra character, so a sentence that ends exactly at the limit counts
+    end = max(head.rfind(". "), head.rfind("! "), head.rfind("? "))
+    if end >= 70:
+        return head[:end + 1]
+    return plain_text(full, limit)
+
+
 def page_ld(kind, name, description=""):
     """A simple schema.org page record (WebPage, ContactPage, AboutPage) for pages with nothing richer."""
     return {"@context": "https://schema.org", "@type": kind, "name": name, "description": description,
@@ -50,7 +63,7 @@ def build_meta(title=None, description=None, page=None, noindex=False, canonical
         absolute(url_for("static", filename="img/og-default.png"))
     return {
         "title": title,
-        "description": plain_text(description, 160),
+        "description": fit_description(description, 160),
         "canonical": absolute(path),
         "image": img,
         "noindex": noindex,
