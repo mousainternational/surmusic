@@ -64,3 +64,14 @@ def test_home_banner_is_a_player_screen_with_a_colourful_spectrum(client):
     css = open("app/static/css/site.css", encoding="utf-8").read()
     assert "Home banner as a player screen" in css and css.count(".gb-bars i:nth-child(") >= 64          # one colour for each bar
     assert ':has(.gb-player[data-state="playing"])' in css                                               # the bars move only while it plays
+
+
+def test_home_player_has_all_its_buttons_inside_the_banner(client):
+    home = client.get("/").get_data(as_text=True)
+    banner = home.split('id="gb-player"')[1].split("</section>")[0]
+    for act in ("playlists", "shuffle", "repeat", "speed"):
+        assert f'data-act="{act}"' in banner                                              # these work through the existing my-music script
+    assert 'id="gb-sleep"' in banner and 'id="gb-eq"' in banner and 'id="gb-panel"' in banner
+    assert "np-open" not in banner and 'style="' not in banner                            # no big player, no inline style (strict CSP)
+    assert "$(\"mm-panel\")" in home and "gb-eq" in home                                 # the song list is moved into the banner
+    assert home.count('id="mm-panel"') == 1                                                # still one song list in the page

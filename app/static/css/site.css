@@ -2330,3 +2330,16 @@ body.page-home #toplayer { display: none; }
 .gb-bars i:nth-child(62) { --c: hsl(80 92% 60%); }
 .gb-bars i:nth-child(63) { --c: hsl(85 92% 60%); }
 .gb-bars i:nth-child(64) { --c: hsl(90 92% 60%); }
+
+/* Home banner: option chips, the song list inside the banner, and the equalizer look */
+.gb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.gb-chip { font: inherit; font-size: .88rem; font-weight: 600; color: #fff; cursor: pointer; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.5);
+  background: rgba(255,255,255,.18); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 5px rgba(0,0,0,.35); }
+.gb-chip:hover, .gb-chip[aria-pressed="true"], .gb-chip[aria-expanded="true"] { background: rgba(255,255,255,.34); }
+.gb-chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.gb-panel { margin-top: 12px; }
+.gb-panel .np-mmbody { width: 100%; max-height: 55vh; margin: 0; background: rgba(18, 14, 40, .88); }
+.gbanner[data-eq="1"] .gb-bars { filter: hue-rotate(80deg); }
+.gbanner[data-eq="2"] .gb-bars { filter: hue-rotate(170deg); }
+.gbanner[data-eq="3"] .gb-bars { filter: hue-rotate(260deg) saturate(1.2); }
+@media (max-width: 700px) { .gb-chips { gap: 6px; } .gb-chip { padding: 7px 11px; font-size: .84rem; } .gbanner { padding-bottom: 205px; } }
