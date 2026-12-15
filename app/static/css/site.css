@@ -2231,3 +2231,14 @@ body.page-home #toplayer { display: none; }
 .where-list li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; gap: .6rem; align-items: center; }
 .where-list progress { width: 100%; height: .9rem; accent-color: #7b5cff; }
 .where-list .n { font-variant-numeric: tabular-nums; }
+
+/* My music page: a visible player card */
+.mm-hero { margin: 1rem 0 1.4rem; }
+.mm-hero h2 { margin-top: 0; }
+.mm-hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+.mm-big { cursor: pointer; font-size: 1.05rem; padding: .85rem 1.3rem; }
+.mm-steps { margin: .4rem 0 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
+.mm-h { margin: 1.4rem 0 .6rem; }
+.mm-grid { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.mm-grid li { display: grid; gap: .3rem; align-content: start; }
+.mm-grid span { color: var(--muted, inherit); font-size: .92rem; }

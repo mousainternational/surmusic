@@ -27,3 +27,24 @@ def test_my_music_buttons_are_in_the_big_now_playing_screen_too(client):
         assert f'data-act="{act}"' in big
     assert 'for="mm-files"' in big and big.count("data-mm-add") >= 1
     assert 'id="mm-panel"' in big and 'id="mm-panel"' not in html.split('id="np"', 1)[0]      # the song list is part of the big player, not a separate panel
+
+
+def test_my_music_page_shows_a_visible_player_card_and_home_links_to_it(client):
+    html = client.get("/my-music").get_data(as_text=True)
+    assert 'class="mm-hero card"' in html and html.count("data-mm-add") >= 2     # the bar's button and the big one on the page
+    assert 'id="mm-page-open"' in html and 'id="mm-page-big"' in html
+    assert html.count('id="mm-files"') == 1 and html.count('id="pl-audio"') == 1  # still one hidden file input, one audio element
+    assert html.count('class="card"><strong>') >= 8
+    assert 'style="' not in html.split('class="mm-hero card"')[1].split("</ul>")[0]    # the strict CSP ignores inline styles
+    home = client.get("/").get_data(as_text=True)
+    assert 'href="/my-music"' in home.split("hero-actions")[1].split("</div>")[0]
+
+
+def test_our_own_tools_are_easy_to_find_on_the_home_page_and_in_the_menu(client):
+    home = client.get("/").get_data(as_text=True)
+    box = home.split('id="home-tools-h"')[1].split("</section>")[0]
+    for href in ("/my-music", "/radio-data-calculator", "/accessibility"):
+        assert f'href="{href}"' in box
+    assert 'style="' not in box
+    about = client.get("/about").get_data(as_text=True)
+    assert 'class="side-cat" href="/radio-data-calculator"' in about

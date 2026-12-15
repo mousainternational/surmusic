@@ -10,8 +10,33 @@
   </header>
   {{ ads.ad('top') }}
 
-  <p><button class="btn btn-primary" id="mm-page-open" type="button">🎵 Open My music</button></p>
-  <p>My music is built into the player bar at the bottom of every page: press the <strong>📋</strong> button there; it opens the big player, where your songs and playlists are. Add songs from your computer or phone, build playlists, shuffle, repeat and change the speed — all in the same player that plays the radio.</p>
+  <section class="mm-hero card" aria-labelledby="mm-hero-h">
+    <h2 id="mm-hero-h">Your songs, your playlists, one tap away</h2>
+    <p>Pick songs from your phone or computer and they play right here, in the same player as the radio. Nothing is uploaded: the files never leave your device.</p>
+    <div class="mm-hero-actions">
+      <label class="btn btn-primary mm-big" for="mm-files" role="button" tabindex="0" data-mm-add data-src="{{ asset('js/my-music.js') }}">＋ Add songs from this device</label>
+      <button class="btn btn-ghost" id="mm-page-open" type="button">📋 My songs &amp; playlists</button>
+      <button class="btn btn-ghost" id="mm-page-big" type="button">🎛 Open the big player</button>
+    </div>
+    <ol class="mm-steps">
+      <li><strong>Add</strong> one song or a whole folder.</li>
+      <li><strong>Play</strong> with shuffle, repeat and speed from 0.5× to 2×.</li>
+      <li><strong>Save</strong> a playlist. It is kept in this browser for next time.</li>
+    </ol>
+  </section>
+
+  <h2 class="mm-h">What the player can do</h2>
+  <ul class="mm-grid">
+    <li class="card"><strong>🔀 Shuffle and repeat</strong><span>Mix your songs, or repeat one or all of them.</span></li>
+    <li class="card"><strong>⚡ Speed control</strong><span>Slow down or speed up a lecture, a recitation or a song.</span></li>
+    <li class="card"><strong>📋 Playlists</strong><span>Save playlists by name and bring them back with one tap.</span></li>
+    <li class="card"><strong>🎨 15 player styles</strong><span>Open the big player and choose a look, with lights you can switch off to save battery.</span></li>
+    <li class="card"><strong>⏲ Sleep timer</strong><span>Stop after 15, 30, 60 or 90 minutes. Press S on a keyboard.</span></li>
+    <li class="card"><strong>📻 Radio in the same player</strong><span>Move between your songs and live stations without changing page.</span></li>
+    <li class="card"><strong>🔒 Private</strong><span>Your files stay on your device and no account is needed.</span></li>
+    <li class="card"><strong>📱 Android app</strong><span>Keeps playing in the background with the screen off.</span></li>
+  </ul>
+  <p class="small muted">Works with MP3, M4A, AAC, WAV, OGG, FLAC and other audio formats your browser supports. Playlists remember the song names, so pick the same files next time and they fill in again.</p>
 
   {{ ads.ad('list') }}
 
@@ -25,4 +50,10 @@
     {% endfor %}
   </div>
 </div>
+<script nonce="{{ csp_nonce() }}">
+(function () {
+  var b = document.getElementById("mm-page-big"), o = document.getElementById("np-open");
+  if (b && o) b.addEventListener("click", function () { o.click(); });
+})();
+</script>
 {% endblock %}

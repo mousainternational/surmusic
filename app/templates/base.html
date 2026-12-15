@@ -113,6 +113,7 @@
       <div class="side-me" aria-label="My space">
         <a class="side-cat" href="{{ url_for('public.favorites') }}"{% if here == '/favorites' %} aria-current="page"{% endif %}>★ Favourites</a>
         <a class="side-cat" href="/my-music"{% if here == '/my-music' %} aria-current="page"{% endif %}>♪ My music</a>
+        <a class="side-cat" href="/radio-data-calculator"{% if here == '/radio-data-calculator' %} aria-current="page"{% endif %}>📊 Data calculator</a>
       </div>
       {%- set bank = support_bank() %}
       <div class="side-support" aria-label="Support Sur Music">
