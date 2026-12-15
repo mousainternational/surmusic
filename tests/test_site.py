@@ -494,18 +494,6 @@ def test_radio_keeps_stopping_guide_uses_the_words_people_search(client):
     assert "<title>Why Does My Online Radio Keep Stopping? Easy Fixes" in html
 
 
-def test_radio_data_calculator_page_has_the_right_numbers_and_is_findable(client):
-    r = client.get("/radio-data-calculator")
-    html = r.get_data(as_text=True)
-    assert r.status_code == 200 and "noindex" not in html
-    assert 'rel="canonical" href="https://surmusic.example/radio-data-calculator"' in html
-    assert "58 MB" in html and "29 MB" in html            # 128 kbps and 64 kbps, per hour (kbps x 0.45)
-    assert "1.7 GB" in html and "3.5 GB" in html          # 2 hours a day for 30 days at 64 and 128 kbps
-    assert 'id="dc-q"' in html and "<script nonce=" in html
-    assert "/radio-data-calculator" in client.get("/sitemap.xml").get_data(as_text=True)
-    assert 'href="/radio-data-calculator"' in client.get("/about").get_data(as_text=True)
-
-
 def test_radio_stations_page_shows_real_listener_counts_by_country_and_hides_when_none(app, client):
     from app import public
     from app.db import get_db, utcnow

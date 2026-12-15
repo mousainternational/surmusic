@@ -43,8 +43,7 @@ def test_my_music_page_shows_a_visible_player_card_and_home_links_to_it(client):
 def test_our_own_tools_are_easy_to_find_on_the_home_page_and_in_the_menu(client):
     home = client.get("/").get_data(as_text=True)
     box = home.split('id="home-tools-h"')[1].split("</section>")[0]
-    for href in ("/my-music", "/radio-data-calculator", "/accessibility"):
+    for href in ("/my-music", "/accessibility"):
         assert f'href="{href}"' in box
     assert 'style="' not in box
-    about = client.get("/about").get_data(as_text=True)
-    assert 'class="side-cat" href="/radio-data-calculator"' in about
+    assert client.get("/radio-data-calculator").status_code == 404            # the data calculator was taken away on purpose
