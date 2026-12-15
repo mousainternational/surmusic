@@ -266,8 +266,10 @@ def two_step():
                            left=twofa.recovery_left(me["id"]) if enabled else 0)
 
 
-@bp.route("/logout", methods=["POST"])
+@bp.route("/logout", methods=["GET", "POST"])
 def logout():
+    if request.method == "GET":          # typed or opened as a link: nothing is signed out by a plain visit, so show the home page instead of an error
+        return redirect(url_for("public.home"))
     u = current_user()
     if u:
         analytics.stop_listening(u["id"])
