@@ -1270,6 +1270,32 @@ def accessibility():
                                faq_items_ld(_A11Y_FAQ)])
 
 
+_DATA_QUALITIES = [(32, "32 kbps (low, speech)"), (64, "64 kbps (common, good for talk and news)"),
+                   (96, "96 kbps (clear music)"), (128, "128 kbps (standard music)"), (192, "192 kbps (high)")]
+_DATA_FAQ = [
+    ("How much data does online radio use per hour?",
+     "A typical stream of 64 to 128 kbps uses about 29 to 58 MB an hour. A low 32 kbps speech stream uses about 14 MB an hour."),
+    ("Does radio use more data than a podcast?",
+     "They use about the same, because both are audio. What counts is the quality of the stream, not whether it is live."),
+    ("Does pausing the radio save data?",
+     "Yes. A paused browser stream stops downloading after a short time, but closing the page or app is the surest way to stop it."),
+    ("Does the sleep timer save data?",
+     "Yes. When the timer ends the station stops, so nothing more is downloaded for the rest of the night."),
+]
+
+
+@bp.route("/radio-data-calculator")
+def data_calculator():
+    """A small tool of our own: how much mobile data does listening to online radio use."""
+    meta = build_meta("Radio Data Calculator: How Much Data Does Online Radio Use?",
+                      "Free calculator for the mobile data that online radio uses per hour, day and month, and how much of your package it takes. Runs in your browser.",
+                      page="data-calculator")
+    page = page_ld("WebApplication", "Radio data calculator", meta["description"])
+    return render_template("data_calculator.html", meta=meta, qualities=_DATA_QUALITIES, faqs=_DATA_FAQ,
+                           ld=[page, breadcrumb_ld([("Home", "/"), ("Radio data calculator", "/radio-data-calculator")]),
+                               faq_items_ld(_DATA_FAQ)])
+
+
 _MY_MUSIC_FAQ = [
     ("Are my songs uploaded to Sur Music?",
      "No. Your songs are played straight from your own device. Nothing is uploaded, so your music stays private."),
@@ -3255,7 +3281,7 @@ def sitemap():
     site = current_app.config["SITE_URL"]
     pages = ["/", "/bollywood", "/lollywood", "/hollywood", "/download", "/donate", "/about", "/contact", "/faq",
              "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies"]
-    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
+    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/radio-data-calculator", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
     pages += ["/radio"]                                     # category pages are opened from the side panel / Radio page: they are not listed for Google
     pages += [topic_path(k) for k in GENRE_ABOUT if k in TOPICS and TOPICS[k]["kind"] == "genre"]   # except the types with their own written text
     pages += [topic_path(k) for c in CONTINENTS for k, _, _ in _listed_countries(c)] + ["/deals"]

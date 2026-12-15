@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "_macros.html" as ui with context %}
+{% block content %}
+<div class="wrap page prose narrow">
+  {{ ui.breadcrumbs([('Home', '/'), ('Radio data calculator', '/radio-data-calculator')]) }}
+  <h1>Radio data calculator: how much mobile data does online radio use?</h1>
+  <p class="lead">Tell us how long you listen and we work out the data for a day, a month and your package. It runs in your browser: nothing you type is sent or saved.</p>
+
+  <form id="dc" class="card" onsubmit="return false" style="padding:1rem;display:grid;gap:.8rem">
+    <label>Stream quality
+      <select id="dc-q">
+        {% for kbps, label in qualities %}<option value="{{ kbps }}"{% if kbps == 64 %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Hours of listening per day
+      <input id="dc-h" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="2">
+    </label>
+    <label>Days per month you listen
+      <input id="dc-d" type="number" inputmode="numeric" min="1" max="31" step="1" value="30">
+    </label>
+    <label>Your monthly data package in GB (optional)
+      <input id="dc-p" type="number" inputmode="decimal" min="0" step="0.5" placeholder="for example 10">
+    </label>
+  </form>
+
+  <div id="dc-out" class="card" style="padding:1rem;margin-top:1rem" aria-live="polite">
+    <h2 style="margin-top:0">Your result</h2>
+    <p id="dc-r1">Enter your hours above.</p>
+    <p id="dc-r2"></p>
+    <p id="dc-r3"></p>
+  </div>
+
+  <h2>Data used per hour</h2>
+  <p>These are the numbers the calculator uses. The data per hour is the stream quality in kilobits per second times 3,600 seconds, divided by 8 to give bytes. Real streams vary a little around these figures.</p>
+  <table>
+    <thead><tr><th scope="col">Stream quality</th><th scope="col">Per hour</th><th scope="col">2 hours a day for a month</th></tr></thead>
+    <tbody>
+      {% for kbps, label in qualities %}
+      <tr><td>{{ label }}</td><td>{{ '%.0f'|format(kbps * 0.45) }} MB</td><td>{{ '%.1f'|format(kbps * 0.45 * 2 * 30 / 1000) }} GB</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">Most of the stations we list use somewhere between 64 and 128 kbps. We cannot see the exact rate of every station, because each one is run by its own broadcaster.</p>
+
+  <h2>Ways to use less data</h2>
+  <ul>
+    <li>Use Wi-Fi for long sessions, such as listening at work or overnight.</li>
+    <li>Set the <a href="/blog/fall-asleep-to-radio-and-calm-sound">sleep timer</a> so a station does not play all night.</li>
+    <li>Pause the radio when you are not listening instead of leaving it on in the background.</li>
+    <li>Pick a lower-quality stream if your phone or package is limited. Speech and news sound fine at 64 kbps.</li>
+  </ul>
+
+  <h2>Questions people ask</h2>
+  {% for q, a in faqs %}
+  <h3>{{ q }}</h3>
+  <p>{{ a }}</p>
+  {% endfor %}
+  <p>Having trouble with a stream that keeps stopping? See <a href="/blog/radio-station-keeps-stopping-fixes">why an online radio keeps stopping</a>. Ready to listen? <a href="/radio-stations">Browse live stations</a>.</p>
+</div>
+<script nonce="{{ csp_nonce() }}">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function fmt(n) { return n >= 10 ? n.toFixed(0) : n.toFixed(1); }
+  function calc() {
+    var mbH = (parseFloat($("dc-q").value) || 0) * 0.45;
+    var h = Math.max(0, parseFloat($("dc-h").value) || 0);
+    var d = Math.min(31, Math.max(0, parseFloat($("dc-d").value) || 0));
+    var pack = parseFloat($("dc-p").value) || 0;
+    var day = mbH * h, month = day * d;
+    $("dc-r1").textContent = "About " + fmt(day) + " MB a day, and " + fmt(month / 1000) + " GB a month (" + fmt(mbH) + " MB for every hour).";
+    if (pack > 0) {
+      var pct = month / (pack * 1000) * 100;
+      $("dc-r2").textContent = "That is about " + fmt(pct) + "% of your " + pack + " GB package.";
+      $("dc-r3").textContent = "Your package alone would cover about " + fmt(pack * 1000 / mbH) + " hours of radio.";
+    } else { $("dc-r2").textContent = ""; $("dc-r3").textContent = ""; }
+  }
+  ["dc-q", "dc-h", "dc-d", "dc-p"].forEach(function (id) { $(id).addEventListener("input", calc); });
+  calc();
+})();
+</script>
+{% endblock %}
