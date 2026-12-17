@@ -382,7 +382,7 @@ _MORE = {
     "israel": ["Israeli radio is in Hebrew, Arabic and English. Stations play pop, rock, Mizrahi and classical music, with news and talk.", "Tel Aviv and Jerusalem have the widest range."],
     "ecuador": ["Ecuadorian radio is in Spanish and Kichwa. Stations play cumbia, reggaeton, pasillo, salsa and pop, with news, talk and football.", "Quito and Guayaquil have the widest range."],
     "bolivia": ["Bolivian radio is in Spanish, Quechua and Aymara. Stations play cumbia, folk, pop and rock, with news and talk.", "La Paz, Santa Cruz and Cochabamba have the widest range."],
-    "paraguay": ["Paraguayan radio is in Spanish and Guarani. Stations play cumbia, polka paraguaya, guarania, rock and pop, with news, talk and football.", "Asuncion has the widest range."],
+    "paraguay": ["Paraguayan radio is in Spanish and Guarani, and stations play cumbia, polka paraguaya, guarania, rock and pop.", "Asuncion has the widest range."],
     "uruguay": ["Uruguayan radio is in Spanish. Stations play rock, pop, tango, candombe and cumbia, with news, talk and football.", "Montevideo has the widest range."],
     "dominican-republic": ["Dominican radio is in Spanish. Stations play bachata, merengue, salsa, reggaeton and pop, with news, talk and baseball.", "Santo Domingo and Santiago have the widest range."],
     "guatemala": ["Guatemalan radio is in Spanish and Mayan languages. Stations play cumbia, marimba, reggaeton and pop, with news and talk.", "Guatemala City has the widest range."],

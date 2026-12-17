@@ -522,3 +522,10 @@ def test_film_pages_show_saved_headlines_and_never_wait_for_the_news_feed(client
     assert "Latest news about Bollywood" in html and html.count("Big film opens this Friday") == 1    # the same story is not shown twice
     assert "Upcoming projects" in html and "New thriller announced for 2027" in html
     assert "Latest news about" not in client.get("/hollywood").get_data(as_text=True)                 # nothing saved yet: no empty box
+
+
+def test_paraguay_description_ends_on_a_full_sentence_and_keeps_its_words(client):
+    html = client.get("/country/paraguay").get_data(as_text=True)
+    desc = html.split('name="description" content="')[1].split('"')[0]
+    assert desc.endswith(".") and "…" not in desc and "Paraguay" in desc and len(desc) <= 160
+    assert "Spanish and Guarani" in desc
