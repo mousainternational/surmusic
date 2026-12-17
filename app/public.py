@@ -2030,8 +2030,8 @@ def favorites():
 @bp.route("/download")
 def download_page():
     apps = {r["platform"]: r for r in get_db().all("SELECT * FROM apps")}
-    meta = build_meta("Download Sur Music — Android App & Chrome Extension",
-                      "Get Sur Music on Android or Chrome: background play, lock-screen controls, sleep timer, equalizer and favourites for live radio and "
+    meta = build_meta("Download Sur Music — Android App",
+                      "Get Sur Music on Android: background play, lock-screen controls, sleep timer, equalizer and favourites for live radio and "
                       "podcasts. Free to install.", page="download")
     return render_template("download.html", meta=meta, apps=apps,
                            ld=[breadcrumb_ld([("Home", "/"), ("Download", "/download")]), android_app_ld()])
@@ -2194,7 +2194,7 @@ def _policy(key, page, title, description, extra_ld=None):
 @bp.route("/faq")
 def faq():
     return _policy("faq_md", "faq", "Frequently Asked Questions", "Answers about Sur Music: how to listen to live radio free, accounts, "
-                   "the Android app, the Chrome extension, donations and removal requests.", faq_ld(get_settings()["faq_md"]))
+                   "the Android app, donations and removal requests.", faq_ld(get_settings()["faq_md"]))
 
 
 @bp.route("/privacy")
@@ -3265,7 +3265,7 @@ def llms_txt():
             f"- [Trending searches now]({site}/trending)\n"
             f"- [Gold, Bitcoin and dollar rates]({site}/markets)\n"
             f"- [Guides and articles]({site}/blog)\n"
-            f"- [Android app and Chrome extension]({site}/download)\n"
+            f"- [Android app]({site}/download)\n"
             f"- [Top 100 most listened stations]({site}/top-100)\n"
             f"- [Pakistan FM radio by frequency and city]({site}/pakistan-fm-radio)\n"
             f"- [Free podcasts: Urdu, Islamic scholars, Hindi, cricket, news]({site}/podcasts)\n"

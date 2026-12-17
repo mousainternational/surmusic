@@ -9,12 +9,11 @@
   </header>
   <div class="grid two-col">
     {% for key, title, desc, howto in [
-        ('android', 'Android app', 'Keeps playing with the screen off. Play, pause and stop from the notification, lock screen or Bluetooth headset. Android 8.0 and newer.', 'Free to download and use, with all 15 themes and small ad banners. Only removing the ads is paid. Remove the ads with Sur Music Pro, US$5 per year.'),
-        ('chrome', 'Chrome extension', 'Radio in your browser toolbar that keeps playing while you browse other websites.', '7-day free trial, then US$1 per month. Cancel any time.')] %}
+        ('android', 'Android app', 'Keeps playing with the screen off. Play, pause and stop from the notification, lock screen or Bluetooth headset. Android 8.0 and newer.', 'Free to download and use, with all 15 themes and small ad banners. Only removing the ads is paid. Remove the ads with Sur Music Pro, US$5 per year.')] %}
     {% set a = apps.get(key) %}
     <section class="card app-card">
       <div class="app-head">
-        <span class="app-ic app-ic-{{ key }}" aria-hidden="true">{{ '🤖' if key == 'android' else '🧩' }}</span>
+        <span class="app-ic app-ic-{{ key }}" aria-hidden="true">🤖</span>
         <div><h2>{{ title }}</h2>{% if a and a.version %}<p class="muted small">Version {{ a.version }}</p>{% endif %}</div>
       </div>
       <p>{{ desc }}</p>
@@ -26,10 +25,6 @@
           <li>Open the app and listen right away. The free version has all 15 themes and shows small ad banners (top and bottom).</li>
           <li>To remove the ads: tap the Pro button at the top of the app (Sur Music Pro, US$5 per year, paid through Google Play).</li>
         </ol>
-      {% elif a and a.external_url %}
-        <a class="btn btn-primary btn-block" href="{{ url_for('public.download_file', platform=key) }}" rel="nofollow noopener" data-no-pjax>Add to Chrome</a>
-      {% else %}
-        <p class="muted">Coming soon to the Chrome Web Store.</p>
       {% endif %}
     </section>
     {% endfor %}
@@ -64,7 +59,7 @@
       <li>Music keeps playing in the background with notification and lock-screen controls (Android).</li>
       <li>On iPhone and iPad, add the website to your Home Screen and use it like an app.</li>
     </ul>
-    <p class="small muted">The Android app by Mousa International Software House is on Google Play; the Chrome extension is in the Chrome Web Store. Read the <a href="{{ url_for('public.disclaimer') }}">disclaimer</a>.</p>
+    <p class="small muted">The Android app by Mousa International Software House is on Google Play. Read the <a href="{{ url_for('public.disclaimer') }}">disclaimer</a>.</p>
   </section>
 </div>
 {% endblock %}

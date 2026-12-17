@@ -153,11 +153,11 @@ You can delete cookies in your browser settings at any time. Blocking the essent
 FAQ_MD = """\
 ### Is Sur Music free?
 
-Yes. The website, Chrome extension and Android app are free. Ads and voluntary donations keep it running.
+Yes. The website and the Android app are free. Ads and voluntary donations keep it running.
 
 ### Why does a station not play?
 
-Stations are run by their owners and sometimes go offline. Press **Next** to try another. In the browser we only list stations that stream over secure HTTPS; the Android app and Chrome extension can play more stations.
+Stations are run by their owners and sometimes go offline. Press **Next** to try another. In the browser we only list stations that stream over secure HTTPS; the Android app can play more stations.
 
 ### Do I need an account?
 

@@ -64,7 +64,7 @@ Many people play a recitation at home, in the car or at work because it is calmi
 Yes. Sur Music works in any browser in any country. Open the page for [the USA](/country/usa), [the UK](/country/uk), [the UAE](/country/uae) or [Canada](/country/canada) and look for Quran, Naat and Islamic stations, or use the type pages on this page.
 
 ### Do I need an app?
-No. It plays in your browser on a phone or a computer. An Android app and a Chrome extension are also being prepared for people who want background play.
+No. It plays in your browser on a phone or a computer. There is also an Android app for people who want background play.
 
 ### Can blind or low-vision listeners use it?
 Yes. Every station is a labelled button and there are keyboard shortcuts. See the [accessibility page](/accessibility).

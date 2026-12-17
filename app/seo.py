@@ -118,7 +118,7 @@ def webapp_ld():
         "name": s["site_full_name"],
         "url": absolute("/"),
         "applicationCategory": "MultimediaApplication",
-        "operatingSystem": "Any (web browser), Android, Chrome",
+        "operatingSystem": "Any (web browser), Android",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "author": {"@type": "Organization", "name": s["owner_name"]},
     }
