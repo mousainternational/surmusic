@@ -75,10 +75,7 @@ def test_app_downloads(client, app):
                                      "file": (io.BytesIO(apk_bytes()), "evil.exe")},
              page="/admin/apps", content_type="multipart/form-data", follow_redirects=True)
     assert b"upload a .apk file" in r.data
-    post(client, "/admin/apps", {"platform": "chrome", "external_url": "https://chromewebstore.google.com/detail/x"},
-         page="/admin/apps")
-    r = anon.get("/download/chrome")
-    assert r.status_code == 302 and r.headers["Location"].startswith("https://chromewebstore.google.com/")
+    assert anon.get("/download/chrome").status_code == 404
 
 
 def test_only_bank_support_is_offered(client, app):

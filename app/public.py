@@ -2040,21 +2040,11 @@ def download_page():
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.mousainternational.surmusic"
 
 
-@bp.route("/download/<any(android, chrome):platform>")
+@bp.route("/download/<any(android):platform>")
 def download_file(platform):
-    if platform == "android":                       # the app is published on Google Play
-        u = current_user()
-        analytics.record("download", u["id"] if u else None, detail="android (Google Play)")
-        return redirect(PLAY_URL, code=302)
-    app_row = get_db().one("SELECT * FROM apps WHERE platform = ?", (platform,))
-    if not app_row:
-        abort(404)
-    # Other apps are sold through the Chrome Web Store: no free file download from the website.
-    if valid_url(app_row["external_url"], https_only=True):
-        u = current_user()
-        analytics.record("download", u["id"] if u else None, detail=f"{platform} (store link)")
-        return redirect(app_row["external_url"], code=302)
-    abort(404)
+    u = current_user()                              # the app is published on Google Play
+    analytics.record("download", u["id"] if u else None, detail="android (Google Play)")
+    return redirect(PLAY_URL, code=302)
 
 
 @bp.route("/donate")
