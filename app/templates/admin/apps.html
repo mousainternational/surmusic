@@ -1,9 +1,9 @@
 {% extends "admin/_layout.html" %}
 {% block title %}App downloads{% endblock %}
 {% block admin %}
-<div class="card notice"><p><strong>Apps are paid now.</strong> Android: free with ads (3 themes); Pro = no ads + 15 themes, free Pro trial, then US$5 per year (one payment, one phone each; see App subscriptions). Chrome: US$1 per month. Visitors can no longer download the APK or extension file from the website. Paste the <strong>Google Play</strong> and <strong>Chrome Web Store</strong> links in “Store link” below — the Download page then shows “Get it on Google Play” / “Add to Chrome”. A file uploaded here is kept only as your own backup.</p></div>
+<div class="card notice"><p><strong>Android app only.</strong> Free with ads and all 15 themes; Sur Music Pro removes the ads (US$5 per year, paid through Google Play). Paste the <strong>Google Play</strong> link in “Store link” below.</p></div>
 <div class="grid donate-grid">
-  {% for key, title, exts in [('android', 'Android app (APK)', '.apk'), ('chrome', 'Chrome extension', '.zip or .crx')] %}
+  {% for key, title, exts in [('android', 'Android app (APK)', '.apk')] %}
   {% set a = apps.get(key) %}
   <form class="card form" method="post" enctype="multipart/form-data">
     <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="platform" value="{{ key }}">

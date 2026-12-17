@@ -81,7 +81,7 @@ Website live hone ke baad **adsense.google.com** par apply karein. Approval ke b
 * Web radio player in a fixed bar — keeps playing while moving between pages (in-site navigation), next/previous, volume, lock-screen / keyboard media keys (Media Session API).
 * Bollywood, Lollywood (Pakistani) and Hollywood pages with server-rendered station lists (fast and indexable), search, popular stations.
 * Free accounts: sign up, sign in (“remember me”), forgot/reset password by email, optional email confirmation, favourites and recently played synced to the account, browser favourites moved into the account at sign-in, change password, sign out all devices, download my data, delete account.
-* Download page for the Android APK and Chrome extension, Donate page (JazzCash, NayaPay, international), About (with MISH branding), Contact, FAQ, Privacy, Terms, Cookie Policy, Disclaimer, Donation Disclaimer.
+* Download page for the Android app, Donate page (JazzCash, NayaPay, international), About (with MISH branding), Contact, FAQ, Privacy, Terms, Cookie Policy, Disclaimer, Donation Disclaimer.
 * Dark and light themes, mobile-first, installable web-app manifest.
 
 **Owner / admin**
@@ -93,7 +93,7 @@ Website live hone ke baad **adsense.google.com** par apply karein. Approval ke b
 * Users: search, confirm email, sign out, suspend / activate, delete.
 * Ads: AdSense publisher ID, four ad placements, automatic `ads.txt`, on/off switch.
 * Sponsored stations (paid placements, labelled “Sponsored”).
-* App downloads: upload the APK / extension zip (checked and checksummed) or link to a store page.
+* App downloads: upload the APK (checked and checksummed) or link to a store page.
 * Donations (JazzCash / NayaPay QR upload, Wise), messages inbox, site text, SEO per page, policies, social links, Search Console, optional cookie-free analytics, backup & restore, audit log.
 
 ## 2. Architecture
