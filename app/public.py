@@ -3340,7 +3340,7 @@ def sitemap():
     from . import podcasts as _pods
     for _t, rows in list(_pods._cat.values()):                    # every podcast show page the site lists
         for r in rows or []:
-            if r.get("id") and len(pages) < 45000:
+            if r.get("id") and str(r["id"]) not in _pods._gone and len(pages) < 45000:
                 pages.append(f"/podcasts/{r['id']}")
     from . import directory as _dir
     known_first = {(x.get("name") or "?").strip()[:1].lower() for x in radio.known_stations()}

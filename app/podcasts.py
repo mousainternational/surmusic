@@ -101,6 +101,10 @@ _cat = {}                                     # slug -> (time, rows)
 CAT_KEEP = 400                                 # most lists kept in memory at once (own server)
 _featured = {"at": 0.0, "rows": []}
 _shows = {}                                   # id -> (time, show)
+# Shows whose page answered "not found" (Apple no longer has them, in any shop we ask): left out of every list and of the sitemap.
+# The ids at the start were found with a 404 by the live check of December 2026.
+_gone = {"1554113278", "313591843", "1535678445", "462286931", "1460155116", "527085209"}
+_LOOKUP_SHOPS = ("", "PK", "GB", "IN", "AE", "CA", "AU")
 
 DEMO_SHOWS = [
     {"id": "1001", "name": "Sample Talk Show", "artist": "Demo Studio", "img": "https://example.com/a.jpg", "feed": ""},
@@ -460,6 +464,7 @@ def _store_category(slug, hit):
             _building.discard(slug)
     with _lock:
         if rows:
+            rows = [r for r in rows if str(r.get("id")) not in _gone]
             _cat[slug] = (time.time(), rows)
             while len(_cat) > CAT_KEEP:                                   # memory: keep only the newest lists in RAM (they rebuild on demand)
                 _cat.pop(min(_cat, key=lambda k: _cat[k][0]))
@@ -648,6 +653,8 @@ def show(sid, demo=False):
     if not str(sid).isdigit():
         return None, []
     sid = str(sid)
+    if sid in _gone and not demo:
+        return None, []
     if demo:
         row = next((s for s in DEMO_SHOWS if s["id"] == sid), None)
         eps = [{"uuid": f"pod-{sid}-{i}", "name": f"Sample episode {i + 1}", "url": f"https://example.com/{i}.mp3",
@@ -659,8 +666,15 @@ def show(sid, demo=False):
     if hit and time.time() - hit[0] < SHOW_TTL:
         return hit[1]
     try:
-        data = _api("/lookup", id=sid, entity="podcast")
-        row = next((x for x in (_row(r, False) for r in data.get("results", [])) if x), None)
+        row = None
+        for shop in _LOOKUP_SHOPS:                         # Apple's lookup answers only for the shop asked: try the usual ones before giving up
+            data = _api("/lookup", **({"id": sid, "entity": "podcast"} | ({"country": shop} if shop else {})))
+            row = next((x for x in (_row(r, False) for r in data.get("results", [])) if x), None)
+            if row:
+                break
+        if not row and not hit:
+            with _lock:
+                _gone.add(sid)                             # not in any shop: stop listing it
         if not row or not row["feed"]:
             return (hit[1] if hit else ((row, []) if row else (None, [])))
         try:
