@@ -546,3 +546,10 @@ def test_garbled_place_names_are_repaired_for_display():
     assert fix_text("Lahore") == "Lahore"
     assert fix_text("Šalālah") == "Šalālah"
     assert fix_text("") == ""
+
+
+def test_indonesia_description_is_short_and_whole(client):
+    html = client.get("/country/indonesia").get_data(as_text=True)
+    desc = html.split('name="description" content="')[1].split('"')[0]
+    assert desc.endswith(".") and "…" not in desc and len(desc) <= 160
+    assert "Radio online Indonesia" in desc

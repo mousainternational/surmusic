@@ -732,8 +732,8 @@ for _k, _t in TOPICS.items():                       # a hand-written country Bab
 # often in the country's own language. Only the title and description change; the page stays the same.
 _SEARCHED_AS = {
     "indonesia": ("Radio Online Indonesia — Radio Indonesia Live & FM Streaming",
-                  "Dengarkan radio online Indonesia gratis: radio FM, musik, berita dan talk show live. "
-                  "Listen to live Indonesian radio free in your browser — no app, no sign-up."),
+                  "Radio online Indonesia gratis: dengarkan radio FM, musik dan berita live. "
+                  "Listen to live Indonesian radio free in your browser, no app needed."),
     "brazil": ("Rádio Online Brasil ao Vivo — Brazil Radio Stations Live",
                "Ouça rádio online do Brasil ao vivo e grátis: FM, música, notícias e futebol. "
                "Listen to live Brazilian radio free in your browser — no app, no sign-up."),
