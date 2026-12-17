@@ -92,11 +92,21 @@ def visitor_id():
     return hmac.new(key, raw, hashlib.sha256).hexdigest()[:20]
 
 
+def fix_text(text):
+    """Repair a place name stored as UTF-8 bytes read as Latin-1 (e.g. 'Quáº£ng' back to 'Quảng'). Other text is returned as it is."""
+    if not text or not any(ch in text for ch in "ÃÂÅÄÆáº"):
+        return text
+    try:
+        return text.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text
+
+
 def _location():
     """(country code, city or region) for the current request."""
     loc = geo.lookup(client_ip())
     if loc["country"]:
-        return loc["country"], (loc["city"] or loc["region"])[:60]
+        return loc["country"], fix_text((loc["city"] or loc["region"])[:60])
     return session.get("geo_c", ""), ""
 
 
@@ -289,6 +299,7 @@ def live_now():
     online = db.scalar("SELECT COUNT(DISTINCT visitor_id) FROM events WHERE created_at >= ?", (_since(minutes=5),))
     now = datetime.now(timezone.utc)
     for r in listeners:
+        r["region"] = fix_text(r["region"])
         r["country_name"] = country_name(r["country"])
         r["flag"] = flag(r["country"])
         try:
@@ -376,6 +387,7 @@ def summary(days):
                     "WHERE created_at >= ? AND region <> '' GROUP BY country, region ORDER BY visitors DESC, n DESC "
                     "LIMIT 15", (since,))
     for c in cities:
+        c["region"] = fix_text(c["region"])
         c["flag"], c["country_name"] = flag(c["country"]), country_name(c["country"])
     by_day = {r["day"]: r for r in db.all(
         "SELECT SUBSTR(created_at, 1, 10) AS day, COUNT(DISTINCT visitor_id) AS visitors, "
@@ -416,6 +428,7 @@ def recent(kind=None, user_id=None, limit=100, offset=0):
     rows = db.all(f"SELECT e.*, u.email, u.display_name FROM events e LEFT JOIN users u ON u.id = e.user_id {w} "
                   f"ORDER BY e.id DESC LIMIT {int(limit)} OFFSET {int(offset)}", params)
     for r in rows:
+        r["region"] = fix_text(r["region"])
         r["label"] = KINDS.get(r["kind"], r["kind"])
         r["flag"], r["country_name"] = flag(r["country"]), country_name(r["country"]) if r["country"] else ""
         if r["kind"] == "page_view" and (r["path"] or "").startswith(("/station/", "/podcasts/")) and r["visitor_id"]:

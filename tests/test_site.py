@@ -538,3 +538,11 @@ def test_canada_description_is_whole_and_home_links_to_weak_pages(client):
     home = client.get("/").get_data(as_text=True)
     for path in ("/pakistan-fm-radio", "/podcasts", "/genre/relax-sleep", "/country/new-zealand"):
         assert f'href="{path}"' in home
+
+
+def test_garbled_place_names_are_repaired_for_display():
+    from app.analytics import fix_text
+    assert fix_text("Quáº£ng NgÃ£i") == "Quảng Ngãi"
+    assert fix_text("Lahore") == "Lahore"
+    assert fix_text("Šalālah") == "Šalālah"
+    assert fix_text("") == ""
