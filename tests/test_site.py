@@ -529,3 +529,12 @@ def test_paraguay_description_ends_on_a_full_sentence_and_keeps_its_words(client
     desc = html.split('name="description" content="')[1].split('"')[0]
     assert desc.endswith(".") and "…" not in desc and "Paraguay" in desc and len(desc) <= 160
     assert "Spanish and Guarani" in desc
+
+
+def test_canada_description_is_whole_and_home_links_to_weak_pages(client):
+    html = client.get("/country/canada").get_data(as_text=True)
+    desc = html.split('name="description" content="')[1].split('"')[0]
+    assert desc.endswith(".") and "…" not in desc
+    home = client.get("/").get_data(as_text=True)
+    for path in ("/pakistan-fm-radio", "/podcasts", "/genre/relax-sleep", "/country/new-zealand"):
+        assert f'href="{path}"' in home

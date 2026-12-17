@@ -23,7 +23,7 @@ COUNTRY_ABOUT = {
         "Pick a station by type below. Sports talk and news stations are popular during game days and election seasons.",
     ],
     "canada": [
-        "Canadian radio is in English and French. CBC and Radio-Canada run national networks, and cities such as Toronto, Montreal and Vancouver have many music and multicultural stations.",
+        "Canadian radio is in English and French. CBC and Radio-Canada run national networks, and Toronto and Vancouver have many stations.",
         "You can also find stations in Punjabi, Hindi, Urdu, Cantonese and other community languages.",
     ],
     "australia": [
