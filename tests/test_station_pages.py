@@ -710,3 +710,15 @@ def test_key_country_texts_are_700_to_800_words_and_unique():
         assert 700 <= words <= 800, (k, words)
     firsts = [COUNTRY_ABOUT[k][0] for k in keys]
     assert len(set(firsts)) == len(firsts)
+
+
+def test_main_stream_is_never_a_noindex_page_when_another_stream_has_details(app):
+    from app import directory
+    base = {"name": "Thin Main FM", "homepage": "https://thinmain.example/", "url": "https://t.example/x", "clicks": 5}
+    directory.save_chunk(app, 0, [dict(base, uuid="eeeeeeee-0001-0000-0000-000000000001", bitrate=320),
+                                  dict(base, uuid="eeeeeeee-0002-0000-0000-000000000002", bitrate=64, tags="pop", language="english")])
+    directory._VARIANTS.update(at=0.0, map={})
+    vm = directory.variant_map(app)
+    directory._VARIANTS.update(at=0.0, map={})
+    assert vm["eeeeeeee-0001-0000-0000-000000000001"]["uuid"] == "eeeeeeee-0002-0000-0000-000000000002"
+    assert "eeeeeeee-0002-0000-0000-000000000002" not in vm

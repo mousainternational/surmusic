@@ -194,9 +194,14 @@ def _station_key(st):
     return (name, home) if name and home else None
 
 
+def _detail_count(st):
+    """How many of genres, language, city, website are filled in (public.strong_station needs two to be in Google)."""
+    return sum(bool((st.get(k) or "").strip()) for k in ("tags", "language", "state", "homepage"))
+
+
 def variant_map(app=None):
     """{uuid: {"uuid", "name"} of the main station} for every extra stream of a station (e.g. the 64k and 32k copies of a 128k one).
-    The main one is the highest bitrate, then the most listened. Kept in memory for six hours."""
+    The main one is a page Google may show (enough details), then the highest bitrate, then the most listened. Kept in memory for six hours."""
     if time.time() - _VARIANTS["at"] < 6 * 3600 and _VARIANTS["map"]:
         return _VARIANTS["map"]
     app = app or _app()
@@ -215,7 +220,7 @@ def variant_map(app=None):
     for members in groups.values():
         if len(members) < 2:
             continue
-        members.sort(key=lambda s: (-(s.get("bitrate") or 0), -(s.get("clicks") or 0), s.get("uuid") or ""))
+        members.sort(key=lambda s: (_detail_count(s) < 2, -(s.get("bitrate") or 0), -(s.get("clicks") or 0), s.get("uuid") or ""))
         for other in members[1:]:
             result[other["uuid"]] = {"uuid": members[0]["uuid"], "name": members[0].get("name") or ""}
     _VARIANTS["map"], _VARIANTS["at"] = result, time.time()
