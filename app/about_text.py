@@ -613,3 +613,7 @@ from .country_text_long_more import COUNTRY_LONG_MORE  # noqa: E402
 from .country_text_long_more2 import COUNTRY_LONG_MORE2  # noqa: E402
 COUNTRY_ABOUT.update(COUNTRY_LONG_MORE)
 COUNTRY_ABOUT.update(COUNTRY_LONG_MORE2)
+from .country_text_long_more3 import COUNTRY_LONG_MORE3  # noqa: E402
+from .country_text_long_more4 import COUNTRY_LONG_MORE4  # noqa: E402
+COUNTRY_ABOUT.update(COUNTRY_LONG_MORE3)
+COUNTRY_ABOUT.update(COUNTRY_LONG_MORE4)
