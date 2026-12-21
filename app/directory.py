@@ -184,6 +184,44 @@ def top_uuids(app=None, n=TOP_N):
     return _TOP["ids"]
 
 
+_VARIANTS = {"at": 0.0, "map": {}}
+
+
+def _station_key(st):
+    """Same station = same name and same website (not empty). Streams of one station differ only by bitrate or address."""
+    name = " ".join((st.get("name") or "").lower().split())
+    home = (st.get("homepage") or "").strip().lower().rstrip("/;")
+    return (name, home) if name and home else None
+
+
+def variant_map(app=None):
+    """{uuid: {"uuid", "name"} of the main station} for every extra stream of a station (e.g. the 64k and 32k copies of a 128k one).
+    The main one is the highest bitrate, then the most listened. Kept in memory for six hours."""
+    if time.time() - _VARIANTS["at"] < 6 * 3600 and _VARIANTS["map"]:
+        return _VARIANTS["map"]
+    app = app or _app()
+    groups = {}
+    if os.path.exists(_path(app)):
+        conn = _open(app)
+        try:
+            for (body,) in conn.execute("SELECT body FROM stations"):
+                st = json.loads(body)
+                key = _station_key(st)
+                if key:
+                    groups.setdefault(key, []).append(st)
+        finally:
+            conn.close()
+    result = {}
+    for members in groups.values():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda s: (-(s.get("bitrate") or 0), -(s.get("clicks") or 0), s.get("uuid") or ""))
+        for other in members[1:]:
+            result[other["uuid"]] = {"uuid": members[0]["uuid"], "name": members[0].get("name") or ""}
+    _VARIANTS["map"], _VARIANTS["at"] = result, time.time()
+    return result
+
+
 def same_style(st, limit=16, app=None):
     """Most listened other stations of the same country that carry this station's first style tag."""
     app = app or _app()

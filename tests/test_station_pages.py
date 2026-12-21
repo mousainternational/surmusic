@@ -673,3 +673,28 @@ def test_empty_city_card_says_city_and_empty_country_card_says_country(client, m
     assert "from your city on this website" in city and "from your country on this website" not in city
     country = client.get("/country/tuvalu").get_data(as_text=True)
     assert "from your country on this website" in country and "from your city on this website" not in country
+
+
+def test_extra_streams_of_one_station_point_to_the_main_stream(app, client):
+    """The owner (Dec 2026): one station with 128k, 64k and 32k streams made near-duplicate pages. The main stream is
+    the highest bitrate; the others carry canonical to it and are left out of the sitemap."""
+    from app import directory
+    base = {"name": "Same Station FM", "homepage": "https://samestation.example/", "country": "Pakistan",
+            "tags": "news, talk", "language": "urdu", "url": "https://s.example/x", "clicks": 10}
+    rows = [dict(base, uuid="dddddddd-0001-0000-0000-000000000001", bitrate=32, url="https://s.example/32"),
+            dict(base, uuid="dddddddd-0002-0000-0000-000000000002", bitrate=128, url="https://s.example/128"),
+            dict(base, uuid="dddddddd-0003-0000-0000-000000000003", bitrate=64, url="https://s.example/64")]
+    directory.save_chunk(app, 0, rows)
+    directory._VARIANTS.update(at=0.0, map={})
+    vm = directory.variant_map(app)
+    assert vm["dddddddd-0001-0000-0000-000000000001"]["uuid"] == "dddddddd-0002-0000-0000-000000000002"
+    assert vm["dddddddd-0003-0000-0000-000000000003"]["uuid"] == "dddddddd-0002-0000-0000-000000000002"
+    assert "dddddddd-0002-0000-0000-000000000002" not in vm
+    html = client.get("/station/dddddddd-0001-0000-0000-000000000001/same-station-fm").get_data(as_text=True)
+    assert 'rel="canonical" href="' in html and "/station/dddddddd-0002-0000-0000-000000000002/same-station-fm" in html
+    main = client.get("/station/dddddddd-0002-0000-0000-000000000002/same-station-fm").get_data(as_text=True)
+    assert 'rel="canonical"' in main and "dddddddd-0002" in main.split('rel="canonical"', 1)[1][:200]
+    xml = client.get("/sitemap-stations-0.xml").get_data(as_text=True)
+    assert "dddddddd-0002-0000-0000-000000000002" in xml
+    assert "dddddddd-0001-0000-0000-000000000001" not in xml and "dddddddd-0003-0000-0000-000000000003" not in xml
+    directory._VARIANTS.update(at=0.0, map={})

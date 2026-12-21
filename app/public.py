@@ -1854,6 +1854,15 @@ def strong_station(st):
     return bool(st.get("uuid") and st.get("url")) and details >= STATION_MIN_DETAILS
 
 
+def _main_stream(uuid):
+    """The main station of this one when it is only an extra stream of the same station, else None."""
+    from . import directory
+    try:
+        return directory.variant_map().get(uuid)
+    except Exception:                                 # a missing or busy directory file never breaks a station page
+        return None
+
+
 @bp.route("/station/<uuid>")
 @bp.route("/station/<uuid>/<slug>")
 def station_page(uuid, slug=None):
@@ -1897,6 +1906,9 @@ def station_page(uuid, slug=None):
         first = own_about[0].split(". ")[0].rstrip(".") + "."
         desc = first if len(first) <= 165 else desc
     meta = build_meta(title, desc, canonical_path=want)
+    main = _main_stream(st["uuid"])
+    if main:                                          # an extra stream of a station: Google sees the main page instead
+        meta["canonical"] = absolute(station_path(main))
     if not strong_station(st):
         meta["robots"] = "noindex, follow"               # not in Google, but share previews and links still work
     meta["image"] = absolute(f"/og/station/{st['uuid']}.png")
@@ -3405,8 +3417,9 @@ def sitemap_stations(n):
     day = directory.built_on()                       # the day this list was last rebuilt from its source
     stamp = f"<lastmod>{day}</lastmod>" if day else ""
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    extra = directory.variant_map()                  # extra streams of a station are left out: the main one is listed
     for st in without_blocked(stations):
-        if isinstance(st, dict) and st.get("uuid") and strong_station(st):
+        if isinstance(st, dict) and st.get("uuid") and st["uuid"] not in extra and strong_station(st):
             parts.append(f"<url><loc>{escape(site + station_path(st))}</loc>{stamp}</url>")
     parts.append("</urlset>")
     xml = "\n".join(parts)
