@@ -736,5 +736,8 @@ def test_about_page_tells_who_we_are_and_makes_no_false_claims(client):
     for words in ("The team behind Sur Music", "How we earn", "Our plan", "Giving something back", "Google and Microsoft", "visually impaired"):
         assert words in html, words
     assert "no partnership with either company today" in html and "we intend to use part of what we earn" in html
-    for path in ("/deals", "/accessibility", "/contact"):
+    for path in ("/deals", "/accessibility", "/contact", "/download"):
         assert client.get(path).status_code == 200, path
+    for project in ("https://crawlo.mousainternational.com", "https://tools.mousainternational.com", "Business Management", "Tailor Master"):
+        assert project in html, project
+    assert "in their testing period" in html                 # not on Google Play yet: change this line when they are released
