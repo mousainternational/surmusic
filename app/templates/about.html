@@ -15,6 +15,39 @@
       <p class="muted small">{{ S.owner_brand }} builds and publishes practical software and tools{% if S.owner_url %} — visit <a href="{{ S.owner_url }}" rel="noopener">{{ S.owner_url }}</a>{% endif %}.</p>
     </div>
   </div>
+  <section class="card prose" id="company">
+    <h2>The team behind Sur Music</h2>
+    <p>{{ S.owner_name }}, or {{ S.owner_brand }} for short, is a team of trained web and software developers. We design and build websites, Android apps, desktop programs and other software, and we look after them once they are in people's hands. Sur Music is our own work from start to finish: the website, the Android app and the player.</p>
+    <p>We like software that does its job without a manual. If a grandmother can find her station in one tap, and a blind listener can do the same by ear, we have done it properly.</p>
+
+    <h2>What we are working on now</h2>
+    <p>Sur Music is never quite finished. Stations change their addresses, listeners write to us with ideas, and we keep improving the site and the app. Alongside it, our team is developing new web, Android and desktop projects. We will announce each one when it is ready to use, not before.</p>
+
+    <h2>How we earn, and why listening is free</h2>
+    <p>Our business model is simple, and we would rather explain it than hide it:</p>
+    <ul>
+      <li><strong>Listening costs nothing.</strong> You do not need to pay or sign up to play a station.</li>
+      <li><strong>Advertising</strong> on our website and app is meant to pay for servers and development.</li>
+      <li><strong>Partner offers.</strong> If you buy through some of the product links on our <a href="/deals">deals page</a>, we may earn a small commission. You pay the same price.</li>
+      <li><strong>Voluntary support</strong> from listeners who want to help. It is never required.</li>
+      <li><strong>Software projects.</strong> Building websites, apps and desktop software is our trade.</li>
+    </ul>
+
+    <h2>Our plan</h2>
+    <ol>
+      <li><strong>Make Sur Music better every month:</strong> more working stations, clearer pages and a faster app.</li>
+      <li><strong>Release new software of our own,</strong> built with the same care, for phones, computers and the web.</li>
+      <li><strong>Grow the team</strong> by training more people and giving them real projects to learn on.</li>
+      <li><strong>Work with bigger partners.</strong> We hope to work one day with leading technology companies such as Google and Microsoft. This is a goal, not a claim: we have no partnership with either company today.</li>
+    </ol>
+
+    <h2>Giving something back</h2>
+    <p>We want our work to help people who have less. As our income grows, we intend to use part of what we earn to support people in need, and blind and visually impaired people in particular. This is a plan for the future, and when it begins we will say here what we have done.</p>
+    <p>One part has already started. Sur Music is made to work with screen readers and the keyboard, so that blind listeners can use it on their own. You can read how on our <a href="/accessibility">accessibility page</a>.</p>
+
+    <h2>Work with us</h2>
+    <p>Do you have a project in mind, a station to add, or an idea that would make Sur Music easier to use? <a href="{{ url_for('public.contact') }}">Write to us</a>. We are glad to hear from businesses, broadcasters and listeners alike.</p>
+  </section>
   <p><a class="btn btn-primary" href="{{ url_for('public.category', cat='bollywood') }}">Start listening</a> <a class="btn btn-ghost" href="{{ url_for('public.contact') }}">Contact us</a></p>
 </div>
 {% endblock %}

@@ -728,3 +728,13 @@ def test_every_country_text_is_its_own():
     seen = collections.Counter(g for v in grams.values() for g in v)
     for k, v in grams.items():
         assert sum(seen[g] > 1 for g in v) / len(v) < 0.12, k
+
+
+def test_about_page_tells_who_we_are_and_makes_no_false_claims(client):
+    """The owner (Dec 2026): team, business model, plan, wish to work with big companies and to help blind people."""
+    html = client.get("/about").get_data(as_text=True)
+    for words in ("The team behind Sur Music", "How we earn", "Our plan", "Giving something back", "Google and Microsoft", "visually impaired"):
+        assert words in html, words
+    assert "no partnership with either company today" in html and "we intend to use part of what we earn" in html
+    for path in ("/deals", "/accessibility", "/contact"):
+        assert client.get(path).status_code == 200, path
