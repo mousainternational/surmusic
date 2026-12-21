@@ -605,3 +605,7 @@ _COUNTRY_TIPS = {
 for _k, _p in _COUNTRY_TIPS.items():
     if _k in COUNTRY_ABOUT and _p not in COUNTRY_ABOUT[_k]:
         COUNTRY_ABOUT[_k] = list(COUNTRY_ABOUT[_k]) + [_p]
+
+# Long introductions for the most important countries (app/country_text_long.py): replace the short ones.
+from .country_text_long import COUNTRY_LONG  # noqa: E402
+COUNTRY_ABOUT.update(COUNTRY_LONG)

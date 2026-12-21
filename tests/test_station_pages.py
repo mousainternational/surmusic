@@ -241,7 +241,7 @@ def test_own_text_keys_exist_and_render():
 
 def test_own_text_shown_on_page(client):
     html = client.get("/country/pakistan").get_data(as_text=True)
-    assert "About Pakistan radio" in html and "rickshaws" in html
+    assert "About Pakistan radio" in html and "Urdu" in html
     assert "About News radio" in client.get("/genre/news").get_data(as_text=True)
 
 
@@ -698,3 +698,13 @@ def test_extra_streams_of_one_station_point_to_the_main_stream(app, client):
     assert "dddddddd-0002-0000-0000-000000000002" in xml
     assert "dddddddd-0001-0000-0000-000000000001" not in xml and "dddddddd-0003-0000-0000-000000000003" not in xml
     directory._VARIANTS.update(at=0.0, map={})
+
+
+def test_key_country_texts_are_700_to_800_words_and_unique():
+    """The owner (Dec 2026): the main countries get a 700-800 word text each, written for that country only."""
+    from app.about_text import COUNTRY_ABOUT
+    for k in ("pakistan", "india", "saudi-arabia", "uae", "uk", "usa"):
+        words = len(" ".join(COUNTRY_ABOUT[k]).split())
+        assert 700 <= words <= 800, (k, words)
+    firsts = [COUNTRY_ABOUT[k][0] for k in ("pakistan", "india", "saudi-arabia", "uae", "uk", "usa")]
+    assert len(set(firsts)) == len(firsts)
