@@ -617,3 +617,5 @@ from .country_text_long_more3 import COUNTRY_LONG_MORE3  # noqa: E402
 from .country_text_long_more4 import COUNTRY_LONG_MORE4  # noqa: E402
 COUNTRY_ABOUT.update(COUNTRY_LONG_MORE3)
 COUNTRY_ABOUT.update(COUNTRY_LONG_MORE4)
+from .country_text_long_more5 import COUNTRY_LONG_MORE5  # noqa: E402
+COUNTRY_ABOUT.update(COUNTRY_LONG_MORE5)
