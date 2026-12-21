@@ -1844,9 +1844,14 @@ def _station_title(st):
     return f"{name} Live — {country} Radio Online Free"
 
 
+STATION_MIN_DETAILS = 2    # of genres, language, city/state, website: fewer than this and the page is little more than a player
+
+
 def strong_station(st):
-    """Every playing station goes into Google (the owner's choice): each page carries its own facts paragraph."""
-    return bool(st.get("uuid") and st.get("url"))
+    """A playing station with real details goes into Google and the sitemap. The owner (Dec 2026): a page that is only a
+    player is not shown to Google, so a station with almost no details is "noindex, follow" (links still followed)."""
+    details = sum(bool((st.get(k) or "").strip()) for k in ("tags", "language", "state", "homepage"))
+    return bool(st.get("uuid") and st.get("url")) and details >= STATION_MIN_DETAILS
 
 
 @bp.route("/station/<uuid>")

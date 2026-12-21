@@ -281,13 +281,13 @@ def test_weak_station_pages_stay_out_of_google_but_still_work(client, monkeypatc
     strong = dict(weak, uuid="strong-1", name="Big Test FM", clicks=50, language="urdu", state="Punjab")
     monkeypatch.setattr(radio, "station_by_uuid", lambda u: ({"weak-1": weak, "strong-1": strong}.get(u), ""))
     page = client.get(public.station_path(weak)).get_data(as_text=True)
-    assert 'content="index, follow' in page                             # the owner wants every station page in Google
+    assert 'content="noindex, follow' in page                           # one detail only: a player page, out of Google (Dec 2026)
     assert 'property="og:title"' in page                                # WhatsApp / Facebook previews still work
     page = client.get(public.station_path(strong)).get_data(as_text=True)
     assert 'content="index, follow' in page
     monkeypatch.setattr(directory, "chunk_stations", lambda n: [weak, strong])
     xml = client.get("/sitemap-stations-1.xml").get_data(as_text=True)
-    assert "strong-1" in xml and "weak-1" in xml
+    assert "strong-1" in xml and "weak-1" not in xml
 
 
 def test_countries_with_search_impressions_have_own_text(client):
@@ -540,7 +540,7 @@ def test_station_page_facts_and_thin_station_kept_out(client, monkeypatch):
     assert "12 listener votes and 40 recent plays" in page and "Its own website is factsfm.example." in page
     assert 'content="index, follow' in page
     page = client.get(public.station_path(bare)).get_data(as_text=True)
-    assert 'content="index, follow' in page                             # every station page is offered to Google
+    assert 'content="noindex, follow' in page                           # only a player: kept out of Google (owner, Dec 2026)
 
 
 def test_pages_link_to_their_neighbours(client, monkeypatch):
