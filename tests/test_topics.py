@@ -846,11 +846,8 @@ def test_key_countries_and_top_stations_have_their_own_100_to_200_words(client, 
     from app.about_text import COUNTRY_ABOUT
     from app.public import ICON_COUNTRIES
     from app.station_about import STATION_ABOUT, STATION_ABOUT_MORE
-    from app.about_text import COUNTRY_LONG, COUNTRY_LONG_MORE, COUNTRY_LONG_MORE2, COUNTRY_LONG_MORE3, COUNTRY_LONG_MORE4, COUNTRY_LONG_MORE5
-    long_ones = set(COUNTRY_LONG) | set(COUNTRY_LONG_MORE) | set(COUNTRY_LONG_MORE2) | set(COUNTRY_LONG_MORE3) | set(COUNTRY_LONG_MORE4) | set(COUNTRY_LONG_MORE5)     # 700-800 words each
     for k in ICON_COUNTRIES:
-        n = len(" ".join(COUNTRY_ABOUT[k]).split())
-        assert (700 <= n <= 800) if k in long_ones else (100 <= n <= 200), k
+        assert 100 <= len(" ".join(COUNTRY_ABOUT[k]).split()) <= 200, k
     for k, text in STATION_ABOUT.items():
         assert 100 <= len((text + " " + STATION_ABOUT_MORE[k]).split()) <= 200, k
     from app import public, radio

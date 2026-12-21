@@ -606,16 +606,11 @@ for _k, _p in _COUNTRY_TIPS.items():
     if _k in COUNTRY_ABOUT and _p not in COUNTRY_ABOUT[_k]:
         COUNTRY_ABOUT[_k] = list(COUNTRY_ABOUT[_k]) + [_p]
 
-# Long introductions for the most important countries (app/country_text_long.py): replace the short ones.
-from .country_text_long import COUNTRY_LONG  # noqa: E402
-COUNTRY_ABOUT.update(COUNTRY_LONG)
-from .country_text_long_more import COUNTRY_LONG_MORE  # noqa: E402
-from .country_text_long_more2 import COUNTRY_LONG_MORE2  # noqa: E402
-COUNTRY_ABOUT.update(COUNTRY_LONG_MORE)
-COUNTRY_ABOUT.update(COUNTRY_LONG_MORE2)
-from .country_text_long_more3 import COUNTRY_LONG_MORE3  # noqa: E402
-from .country_text_long_more4 import COUNTRY_LONG_MORE4  # noqa: E402
-COUNTRY_ABOUT.update(COUNTRY_LONG_MORE3)
-COUNTRY_ABOUT.update(COUNTRY_LONG_MORE4)
-from .country_text_long_more5 import COUNTRY_LONG_MORE5  # noqa: E402
-COUNTRY_ABOUT.update(COUNTRY_LONG_MORE5)
+# The written country introductions (country_guide1.py, country_guide2.py): a full own text, or one more paragraph for the
+# countries that already have a good one. Filler lines such as "Choose a station below and press play." are left out.
+from .country_guide1 import COUNTRY_EXTRA, COUNTRY_GUIDE1  # noqa: E402
+from .country_guide2 import COUNTRY_GUIDE2  # noqa: E402
+COUNTRY_ABOUT.update({_k: list(_p) for _k, _p in {**COUNTRY_GUIDE1, **COUNTRY_GUIDE2}.items()})
+for _k, _p in COUNTRY_EXTRA.items():
+    COUNTRY_ABOUT[_k] = [x for x in COUNTRY_ABOUT[_k] if not x.startswith(("Choose a station", "Choose any station", "Pick a station",
+                                                                         "For recitation, the Quran radio page"))] + [_p]

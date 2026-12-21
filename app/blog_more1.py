@@ -22,9 +22,9 @@ This guide walks through the names you are most likely to hear, what kind of pro
 
 **Mast FM 103** plays Pakistani and Indian hits and is easy listening for a long drive or an afternoon at work.
 
-**Hum FM 106.2** comes from the same group as the Hum TV channel and focuses on entertainment: music, chat and shows.
+**Hum FM 106.2** focuses on entertainment: Pakistani and Indian songs, chat and shows.
 
-**Samaa FM 107.4** is linked to the Samaa news channel, so it mixes news with music.
+**Mera FM 107.4**, which many listeners still remember as Samaa FM, mixes music with talk.
 
 ## City and regional stations
 

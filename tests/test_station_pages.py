@@ -241,7 +241,7 @@ def test_own_text_keys_exist_and_render():
 
 def test_own_text_shown_on_page(client):
     html = client.get("/country/pakistan").get_data(as_text=True)
-    assert "About Pakistan radio" in html and "Urdu" in html
+    assert "About Pakistan radio" in html and "rickshaws" in html
     assert "About News radio" in client.get("/genre/news").get_data(as_text=True)
 
 
@@ -700,18 +700,6 @@ def test_extra_streams_of_one_station_point_to_the_main_stream(app, client):
     directory._VARIANTS.update(at=0.0, map={})
 
 
-def test_key_country_texts_are_700_to_800_words_and_unique():
-    """The owner (Dec 2026): the main countries get a 700-800 word text each, written for that country only."""
-    from app.about_text import COUNTRY_ABOUT
-    from app.about_text import COUNTRY_LONG, COUNTRY_LONG_MORE, COUNTRY_LONG_MORE2, COUNTRY_LONG_MORE3, COUNTRY_LONG_MORE4, COUNTRY_LONG_MORE5
-    keys = [k for d in (COUNTRY_LONG, COUNTRY_LONG_MORE, COUNTRY_LONG_MORE2, COUNTRY_LONG_MORE3, COUNTRY_LONG_MORE4, COUNTRY_LONG_MORE5) for k in d]
-    for k in keys:
-        words = len(" ".join(COUNTRY_ABOUT[k]).split())
-        assert 700 <= words <= 800, (k, words)
-    firsts = [COUNTRY_ABOUT[k][0] for k in keys]
-    assert len(set(firsts)) == len(firsts)
-
-
 def test_main_stream_is_never_a_noindex_page_when_another_stream_has_details(app):
     from app import directory
     base = {"name": "Thin Main FM", "homepage": "https://thinmain.example/", "url": "https://t.example/x", "clicks": 5}
@@ -722,3 +710,21 @@ def test_main_stream_is_never_a_noindex_page_when_another_stream_has_details(app
     directory._VARIANTS.update(at=0.0, map={})
     assert vm["eeeeeeee-0001-0000-0000-000000000001"]["uuid"] == "eeeeeeee-0002-0000-0000-000000000002"
     assert "eeeeeeee-0002-0000-0000-000000000002" not in vm
+
+
+def test_every_country_text_is_its_own():
+    """The owner (Dec 2026): no copied or filled-in texts. No sentence twice, and hardly any shared wording between countries."""
+    import collections
+    from app.about_text import COUNTRY_ABOUT
+    sentences, grams = collections.Counter(), {}
+    for k, paras in COUNTRY_ABOUT.items():
+        assert len(paras) >= 2 and len(" ".join(paras).split()) >= 45, k
+        assert len(paras[0]) <= 330, k
+        for s in set(re.split(r"(?<=[.!?])\s+", " ".join(paras))):
+            sentences[s] += len(s.split()) > 4
+        w = re.findall(r"\w+", " ".join(paras).lower())
+        grams[k] = {tuple(w[i:i + 6]) for i in range(len(w) - 5)}
+    assert not [s for s, n in sentences.items() if n > 1]
+    seen = collections.Counter(g for v in grams.values() for g in v)
+    for k, v in grams.items():
+        assert sum(seen[g] > 1 for g in v) / len(v) < 0.12, k

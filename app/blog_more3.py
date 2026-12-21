@@ -51,8 +51,6 @@ Across languages, you will find bhajans, aarti, kirtan and Gurbani streams, as w
 - **Phones.** The Sur Music Android app keeps playing with the screen off.
 - **Some streams are limited abroad.** A few broadcasters restrict streams outside India. If one does not play, try another.
 
-## Finding your favourites
-
 ## Public and private radio
 
 India's public broadcaster runs national, regional and local services in many languages, including news, classical music and programmes for farmers, students and families. Private FM networks focus on film music and entertainment in big cities. Community stations, run by universities and local groups, cover very local topics.
@@ -66,6 +64,8 @@ Online, you will find a mix of all three. Public services are good for news and 
 **Is there Kannada, Odia or Assamese radio too?** Yes, though there are fewer stations online. Use the search box on the Indian radio page and type the language name.
 
 **Which station is best for a long drive?** A film music station in your language is usually the easiest company: familiar songs, short talk breaks and a steady mood. Save two or three as favourites before you set off.
+
+## Finding your favourites
 
 Try one film music station, one news station and one devotional or classical station in your language. Between them, you will soon know which sound feels like home.
 """,

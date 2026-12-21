@@ -5,7 +5,7 @@ Only well-established facts; nothing generated from the directory. A station wit
 STATION_ABOUT = {
     # Pakistan
     "a754b1cb-4a13-47ab-9215-10473d5a13c8": (
-        "Hum FM 106.2 is a Pakistani FM station from the Hum Network, the media group behind the Hum TV channel. "
+        "Hum FM 106.2 is a Pakistani FM station with music and chat. "
         "It is an entertainment station first: Pakistani and Indian film songs, new Urdu pop, light chat between tracks "
         "and shows aimed at young listeners and families. It broadcasts in several big cities, and online it plays the "
         "same everywhere. It is a good choice when you want familiar songs with a friendly Pakistani voice in between, "
@@ -182,7 +182,7 @@ STATION_ABOUT = {
         "describe as conservative. If you want a full picture of American news, it is worth comparing it with other "
         "networks, such as MSNBC and public radio stations, which take different approaches."),
     "0b2c57db-885d-46d8-bbee-0651449759f1": (
-        "This is the audio of MSNBC, the American cable news channel. It carries political news, interviews and "
+        "This is the audio of MS NOW, the American cable news channel that was called MSNBC until November 2025. It carries political news, interviews and "
         "commentary, with a perspective that many listeners describe as liberal. Because it is a television channel, "
         "some segments refer to pictures you cannot see, but most of the discussion works well as radio. For a "
         "balanced view of American politics, compare it with other networks and with public radio news."),
