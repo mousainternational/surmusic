@@ -840,3 +840,20 @@ def test_new_guides_are_long_original_and_link_to_live_pages(client):
         assert len(_re.findall(r'<a href="/', body)) <= 5, p["slug"]
         for href in _re.findall(r"\]\((/[^)]+)\)", p["body"]):
             assert client.get(href).status_code == 200, (p["slug"], href)
+
+
+def test_key_countries_and_top_stations_have_their_own_100_to_200_words(client, monkeypatch):
+    from app.about_text import COUNTRY_ABOUT
+    from app.public import ICON_COUNTRIES
+    from app.station_about import STATION_ABOUT, STATION_ABOUT_MORE
+    for k in ICON_COUNTRIES:
+        assert 100 <= len(" ".join(COUNTRY_ABOUT[k]).split()) <= 200, k
+    for k, text in STATION_ABOUT.items():
+        assert 100 <= len((text + " " + STATION_ABOUT_MORE[k]).split()) <= 200, k
+    from app import public, radio
+    st = {"uuid": "598c4d0e-6b06-43fb-bff4-717c591213a9", "name": "BBC World Service", "url": "https://s.test/bbc",
+          "favicon": "", "country": "The United Kingdom", "language": "english", "tags": "news", "bitrate": 64, "clicks": 9}
+    monkeypatch.setattr(radio, "station_by_uuid", lambda u: (st if u == st["uuid"] else None, ""))
+    html = client.get(public.station_path(st)).get_data(as_text=True)
+    assert "international radio service, broadcasting news" in html
+    assert 'name="description" content="BBC World Service is the BBC' in html

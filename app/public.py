@@ -1891,6 +1891,11 @@ def station_page(uuid, slug=None):
     tags = st.get("tags") or "music"
     title = _station_title(st)
     desc = _station_description(st)
+    from .station_about import STATION_ABOUT, STATION_ABOUT_MORE
+    own_about = [x for x in (STATION_ABOUT.get(st["uuid"]), STATION_ABOUT_MORE.get(st["uuid"])) if x]
+    if own_about:                                   # a hand-written introduction: its first sentence is the snippet
+        first = own_about[0].split(". ")[0].rstrip(".") + "."
+        desc = first if len(first) <= 165 else desc
     meta = build_meta(title, desc, canonical_path=want)
     if not strong_station(st):
         meta["robots"] = "noindex, follow"               # not in Google, but share previews and links still work
@@ -1955,7 +1960,7 @@ def station_page(uuid, slug=None):
     except Exception:                                 # the profile is extra text: it never breaks the page
         profile = {}
     return render_template("station.html", meta=meta, profile=profile, style_near=[(station_path(x), x["name"]) for x in style_near if x.get("name")], style_tag=((st.get("tags") or "").split(",")[0]).strip(), st=protect([st])[0], similar=protect(similar), cat=key or "", faqs=faqs,
-                           facts=_station_facts(st, similar, near), nearby=[(station_path(x), x["name"]) for x in near if x.get("name")], nearby_where=", ".join(x for x in [st.get("state"), st.get("country")] if x), related=_related_links(st=st),
+                           facts=_station_facts(st, similar, near), own_about=own_about, nearby=[(station_path(x), x["name"]) for x in near if x.get("name")], nearby_where=", ".join(x for x in [st.get("state"), st.get("country")] if x), related=_related_links(st=st),
                            likes=likes, dislikes=dislikes,
                            back=back, back_href=back_href, crumbs=crumbs, ld=ld, share=share, embed_code=embed_code,
                            details=details)
