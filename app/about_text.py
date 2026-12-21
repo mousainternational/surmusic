@@ -609,3 +609,7 @@ for _k, _p in _COUNTRY_TIPS.items():
 # Long introductions for the most important countries (app/country_text_long.py): replace the short ones.
 from .country_text_long import COUNTRY_LONG  # noqa: E402
 COUNTRY_ABOUT.update(COUNTRY_LONG)
+from .country_text_long_more import COUNTRY_LONG_MORE  # noqa: E402
+from .country_text_long_more2 import COUNTRY_LONG_MORE2  # noqa: E402
+COUNTRY_ABOUT.update(COUNTRY_LONG_MORE)
+COUNTRY_ABOUT.update(COUNTRY_LONG_MORE2)
