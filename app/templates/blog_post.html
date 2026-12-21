@@ -11,7 +11,11 @@
       <p class="muted">By {{ author }}, {{ S.owner_name }}</p>
     </header>
     {{ ads.ad('top') }}
-    <div class="prose card blog-body">{{ post.body | markdown }}</div>
+    <div class="prose card blog-body">{{ (body or post.body) | markdown }}</div>
+    {% if link_cards %}<nav class="card guide-cards" aria-labelledby="guide-cards-h">
+      <h2 class="h3" id="guide-cards-h">Stations and pages in this guide</h2>
+      <ul class="chips">{% for href, words in link_cards %}<li><a class="chip" href="{{ href }}">{{ words }}</a></li>{% endfor %}</ul>
+    </nav>{% endif %}
     {{ ads.ad('side') }}
   </article>
   <section class="card" aria-labelledby="more-guides">

@@ -1,4 +1,5 @@
 """Guides and articles (the /blog section). Plain data: edit the text here, nothing else needs to change."""
+import re
 
 AUTHOR = "The Sur Music team"
 
@@ -248,3 +249,30 @@ def posts_sorted():
 
 def related(slug, n=3):
     return [p for p in posts_sorted() if p["slug"] != slug][:n]
+
+
+# The owner (Dec 2026): in these two long guides keep the text as it is, but only the first few links stay inside the
+# sentences; the other pages they name are listed together under the guide, like cards.
+CARD_LINK_POSTS = {"asian-radio-online-kpop-and-more", "podcasts-by-topic-speaker-and-faith-guide"}
+INLINE_LINK_MAX = 5
+_MD_LINK = re.compile(r"\[([^\]]+)\]\((/[^)\s]+)\)")
+
+
+def split_links(post):
+    """(body, [(href, words)]): the body with at most INLINE_LINK_MAX links left inline (the words of the others stay,
+    unlinked), and the pages that were unlinked, once each, for a list under the guide. Other guides are unchanged."""
+    if post["slug"] not in CARD_LINK_POSTS:
+        return post["body"], []
+    kept, cards, seen = [0], [], set()
+
+    def one(m):
+        words, href = m.group(1), m.group(2)
+        if kept[0] < INLINE_LINK_MAX:
+            kept[0] += 1
+            seen.add(href)
+            return m.group(0)
+        if href not in seen:
+            seen.add(href)
+            cards.append((href, words))
+        return words
+    return _MD_LINK.sub(one, post["body"]), cards

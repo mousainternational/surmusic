@@ -3242,8 +3242,9 @@ def blog_post(slug):
         abort(404)
     meta = build_meta(post["title"], post["description"], canonical_path=f"/blog/{slug}")
     crumbs = [("Home", "/"), ("Guides", "/blog"), (post["title"], f"/blog/{slug}")]
+    body, link_cards = blog_data.split_links(post)
     return render_template("blog_post.html", meta=meta, post=post, related=blog_data.related(slug), crumbs=crumbs,
-                           author=blog_data.AUTHOR,
+                           author=blog_data.AUTHOR, body=body, link_cards=link_cards,
                            ld=[breadcrumb_ld(crumbs), article_ld(post, blog_data.AUTHOR)])
 
 

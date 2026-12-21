@@ -805,3 +805,20 @@ def test_pakistan_hub_city_pages_with_own_text_are_offered_to_google(client, mon
     monkeypatch.setattr(radio, "genre_stations", lambda slug: many)
     html = client.get("/genre/lahore").get_data(as_text=True)
     assert "noindex" not in html.split("</head>")[0] and "capital of Punjab" in html
+
+
+def test_long_guides_keep_their_text_but_only_five_inline_links(client):
+    import re as _re
+    from app import blog
+    for slug in blog.CARD_LINK_POSTS:
+        html = client.get(f"/blog/{slug}").get_data(as_text=True)
+        body = html.split('class="prose card blog-body">', 1)[1].split("</div>", 1)[0]
+        inline = _re.findall(r'<a href="/', body)
+        assert len(inline) <= 5, (slug, len(inline))
+        cards = html.split("Stations and pages in this guide", 1)[1].split("</nav>", 1)[0]
+        assert len(_re.findall(r'class="chip" href="/', cards)) >= 10
+        words = _re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", blog.BY_SLUG[slug]["body"])
+        plain = _re.sub(r"<[^>]+>", "", body)
+        assert words.split("\n")[0][:60] in plain                                 # the text itself is not cut
+    other = client.get("/blog/listen-to-home-country-radio-abroad").get_data(as_text=True)
+    assert "Stations and pages in this guide" not in other                          # other guides are unchanged
