@@ -240,6 +240,10 @@ Open any of them, press play, and let it run while you do something else. That i
 from .blog_world import POSTS as _WORLD_POSTS
 
 POSTS += _WORLD_POSTS
+from .blog_more1 import POSTS as _MORE1  # noqa: E402
+from .blog_more2 import POSTS as _MORE2  # noqa: E402
+from .blog_more3 import POSTS as _MORE3  # noqa: E402
+POSTS += _MORE1 + _MORE2 + _MORE3
 BY_SLUG = {p["slug"]: p for p in POSTS}
 
 
@@ -253,7 +257,8 @@ def related(slug, n=3):
 
 # The owner (Dec 2026): in these two long guides keep the text as it is, but only the first few links stay inside the
 # sentences; the other pages they name are listed together under the guide, like cards.
-CARD_LINK_POSTS = {"asian-radio-online-kpop-and-more", "podcasts-by-topic-speaker-and-faith-guide"}
+CARD_LINK_POSTS = {"asian-radio-online-kpop-and-more", "podcasts-by-topic-speaker-and-faith-guide",
+                   "indian-radio-online-by-language", "ramadan-radio-and-podcasts", "radio-for-elderly-parents"}
 INLINE_LINK_MAX = 5
 _MD_LINK = re.compile(r"\[([^\]]+)\]\((/[^)\s]+)\)")
 

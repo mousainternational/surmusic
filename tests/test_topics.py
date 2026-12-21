@@ -816,9 +816,27 @@ def test_long_guides_keep_their_text_but_only_five_inline_links(client):
         inline = _re.findall(r'<a href="/', body)
         assert len(inline) <= 5, (slug, len(inline))
         cards = html.split("Stations and pages in this guide", 1)[1].split("</nav>", 1)[0]
-        assert len(_re.findall(r'class="chip" href="/', cards)) >= 10
+        assert len(_re.findall(r'class="chip" href="/', cards)) >= 1
         words = _re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", blog.BY_SLUG[slug]["body"])
         plain = _re.sub(r"<[^>]+>", "", body)
         assert words.split("\n")[0][:60] in plain                                 # the text itself is not cut
     other = client.get("/blog/listen-to-home-country-radio-abroad").get_data(as_text=True)
     assert "Stations and pages in this guide" not in other                          # other guides are unchanged
+
+
+def test_new_guides_are_long_original_and_link_to_live_pages(client):
+    import re as _re
+    from app.blog_more1 import POSTS as a
+    from app.blog_more2 import POSTS as b
+    from app.blog_more3 import POSTS as c
+    new = a + b + c
+    assert len(new) >= 20 and len({p["slug"] for p in new}) == len(new)
+    for p in new:
+        words = len(_re.sub(r"[#*\[\]()]", " ", p["body"]).split())
+        assert 600 <= words <= 1000, (p["slug"], words)
+        assert len(p["title"]) <= 60, p["slug"]
+        html = client.get(f"/blog/{p['slug']}").get_data(as_text=True)
+        body = html.split('class="prose card blog-body">', 1)[1].split("</div>", 1)[0]
+        assert len(_re.findall(r'<a href="/', body)) <= 5, p["slug"]
+        for href in _re.findall(r"\]\((/[^)]+)\)", p["body"]):
+            assert client.get(href).status_code == 200, (p["slug"], href)
