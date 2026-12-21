@@ -751,3 +751,13 @@ def test_search_console_words_dec21_reach_titles_and_descriptions(client):
     assert "Syria FM Radio Live" in html.split("</title>")[0]
     desc = _re.search(r'name="description" content="([^"]*)"', html).group(1)
     assert "Syria FM" in desc
+
+
+def test_footer_listen_links_leave_out_finance_and_weather_and_notice_has_no_under_construction(client):
+    # Weekly SEO plan (21 Dec): the Listen menu is about radio only; the notice box no longer says "we are improving".
+    html = client.get("/country/uk").get_data(as_text=True)
+    listen = html.split('aria-label="Listen"', 1)[1].split("</nav>", 1)[0]
+    assert "Gold, Bitcoin" not in listen and "Weather by city" not in listen and "Today's news" not in listen
+    assert 'href="/trending"' in listen and 'href="/podcasts"' in listen         # radio links stay
+    assert client.get("/markets").status_code == 200 and client.get("/weather").status_code == 200   # pages stay
+    assert "We are improving Sur Music" not in html and "Help us make Sur Music better" in html
