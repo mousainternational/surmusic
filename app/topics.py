@@ -310,8 +310,8 @@ TOPICS = {
     "sports": dict(
         kind="genre", group="News, talk & sports", label="Sports & cricket",
         h1="Sports & Cricket Radio — Live Commentary & Talk", native="کرکٹ ریڈیو",
-        seo_title="Sports & Cricket Radio Live — Commentary & Sports Talk",
-        description="Listen to live sports radio free: cricket, football and sports talk stations with live commentary when matches are on.",
+        seo_title="Sports & Cricket Radio Live — Cricket Commentary Online",
+        description="Live cricket commentary radio and sports talk, free online — no FM frequency needed. Cricket, football and sports stations, live when matches are on.",
         intro="Live sports radio: cricket and football talk, sports news and live commentary (when the station carries the match).",
         more="Also searched as cricket radio live, cricket commentary radio, sports radio online and football radio.",
         paths=[tag("sports"), tag("cricket"), tag("football"), tag("sports talk"), tag("sport"), name("espn"),
@@ -583,7 +583,7 @@ TOPICS = {
         kind="country", group="", label="UK",
         h1="UK Radio — Live British Stations", native="",
         seo_title="UK Radio Online Free — Play & Listen to British Radio Live",
-        description="Play UK radio online free: listen live to British music, news and talk stations, plus Asian radio stations from the UK, in your browser.", desc_fixed=True,
+        description="Play UK radio online free: free online radio stations from the UK — British music, news and talk, plus UK Asian radio, live in your browser.", desc_fixed=True,
         intro="Live radio from the United Kingdom — pop, rock, news and talk, and the UK's Asian, Urdu and Punjabi stations.",
         more="Also searched as UK radio online, British radio live, London radio and UK Asian radio.",
         paths=[country("GB")]),
@@ -746,6 +746,9 @@ _SEARCHED_AS = {
     "pakistan": ("FM Radio Pakistan Live — Pakistani FM Stations Online Free",
                  "Listen to FM radio Pakistan live and free: FM stations from Lahore, Karachi, Islamabad and all of "
                  "Pakistan — music, news and more, in your browser."),
+    "syria": ("Syria FM Radio Live — Syrian Radio Stations Online",
+              "استمع إلى إذاعات سوريا FM مباشرة ومجاناً. Listen to Syria FM and other live Syrian radio stations free "
+              "in your browser — no app, no sign-up."),
     "india": ("Indian Radio Live — India FM Stations Online Free",
               "Listen to live Indian radio free: FM stations from Mumbai, Delhi and across India — Hindi songs, "
               "regional music and news, in your browser."),

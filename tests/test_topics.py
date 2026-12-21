@@ -738,3 +738,16 @@ def test_types_with_written_text_are_for_google_and_plain_ones_are_followed(clie
                  and t.get("group") != "Cities")
     robots = _re.search(r'name="robots" content="([^"]*)"', client.get(f"/genre/{plain}").get_data(as_text=True)).group(1)
     assert robots.startswith("noindex") and "nofollow" not in robots
+
+
+def test_search_console_words_dec21_reach_titles_and_descriptions(client):
+    # Search Console, 21 Dec 2026: /country/syria at 23 for "syria fm", /genre/sports at 13 for
+    # "cricket commentary radio station frequency", /country/uk at 12 for "free online radio stations uk".
+    import re as _re
+    assert TOPICS["syria"]["seo_title"].startswith("Syria FM") and len(TOPICS["syria"]["seo_title"]) <= 60
+    assert "Cricket Commentary" in TOPICS["sports"]["seo_title"] and len(TOPICS["sports"]["seo_title"]) <= 60
+    assert "free online radio stations from the UK" in TOPICS["uk"]["description"]
+    html = client.get("/country/syria").get_data(as_text=True)
+    assert "Syria FM Radio Live" in html.split("</title>")[0]
+    desc = _re.search(r'name="description" content="([^"]*)"', html).group(1)
+    assert "Syria FM" in desc
