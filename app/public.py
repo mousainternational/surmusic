@@ -664,7 +664,9 @@ def _related_links(slug=None, st=None):
         cslug = CODE_TO_COUNTRY.get(code)
         if cslug:
             out.append((topic_path(cslug), f"All {TOPICS[cslug]['label']} radio"))
-        out += [(topic_path(k), f"{label} radio") for k, label in idx["code"].get(code, []) if k != slug][:12]
+        if cslug == "pakistan":                       # a Pakistani city page links back to its hub, the Pakistan FM page
+            out.append(("/pakistan-fm-radio", "Pakistan FM by city"))
+        out += [(topic_path(k), f"{label} radio") for k, label in idx["code"].get(code, []) if k != slug][:4]
         return ("More cities nearby", out)
     if t.get("people"):
         kind = t.get("pkind")
@@ -672,6 +674,16 @@ def _related_links(slug=None, st=None):
                if k != slug and (TOPICS.get(k) or {}).get("pkind") == kind][:12]
         return ("More famous voices", out)
     return ("", [])
+
+
+def _guides_for(path):
+    """[(href, title)] of up to 3 radio guides that link to the page at `path`, so the page links back to them
+    (a guide points to its pages, and each page points back to its guides)."""
+    found = [p for p in blog_data.posts_sorted() if f"]({path})" in p["body"] or f"]({path}#" in p["body"]]
+    word = path.rstrip("/").rsplit("/", 1)[-1].replace("-", " ").lower()
+    # the guide about this very subject first, then the most focused guides (fewest links in total)
+    found.sort(key=lambda p: (word not in (p["title"] + " " + p.get("tag", "")).lower(), p["body"].count("](/")))
+    return [(f"/blog/{p['slug']}", p["title"]) for p in found[:3]]
 
 
 def _page_exists(slug):
@@ -1036,7 +1048,7 @@ def category(cat):
     shown = {n["t"].lower()[:60] for n in news}
     soon = [x for x in _woods_news(cat, upcoming=True) if x["t"].lower()[:60] not in shown][:6]
     return render_template("category.html", meta=meta, stations=protect(stations[:300]), error=error, cat=cat, info=info,
-                           news=news, soon=soon,
+                           news=news, soon=soon, topic_guides=_guides_for(f"/{cat}"),
                            ld=[breadcrumb_ld([("Home", "/"), (info["h1"].split(" — ")[0], f"/{cat}")])])
 
 
@@ -1240,7 +1252,8 @@ def _topic_page(slug, region_slug=None):
                            active_region=region,
                            info=info, genre=slug, crumbs=crumbs, ld=ld, trending=trending, faqs=faqs if page_no == 1 else [], popular=popular if page_no == 1 else [],
                            total=total, page_no=page_no, pages=pages, page_base=request.path,
-                           own_text=own_text, related=_related_links(slug) if not region_page and info["kind"] != "country" else ("", []))
+                           own_text=own_text, related=_related_links(slug) if not region_page and info["kind"] != "country" else ("", []),
+                           topic_guides=_guides_for(topic_path(slug)) if not region_page else [])
 
 
 def _listed_countries(continent, minimum=3):
@@ -1555,8 +1568,12 @@ def pakistan_fm():
         ("Do I need an app to listen to Pakistan FM radio?", "No. It plays in your browser. The free Android app adds background play with the screen off."),
     ]
     crumbs = [("Home", "/"), ("Pakistan radio", "/country/pakistan"), ("Pakistan FM by frequency", "/pakistan-fm-radio")]
-    return render_template("pakistan_fm.html", meta=meta, rows=PK_FM, faqs=faqs, crumbs=crumbs,
-                           ld=[breadcrumb_ld(crumbs), faq_items_ld(faqs)])
+    fm_cities = [(topic_path(k), label) for k, label in _cities()["code"].get("PK", [])
+                 if (TOPICS.get(k) or {}).get("group") == "Cities"][:16]          # the hub links down to every city page
+    fm_types = [(topic_path(k), f"{TOPICS[k]['label']} radio") for k in
+                ("urdu", "ghazal", "news", "qawwali", "punjabi", "pashto", "sindhi") if k in TOPICS]
+    return render_template("pakistan_fm.html", meta=meta, rows=PK_FM, faqs=faqs, crumbs=crumbs, fm_cities=fm_cities,
+                           fm_types=fm_types, ld=[breadcrumb_ld(crumbs), faq_items_ld(faqs)])
 
 
 @bp.route("/voices")

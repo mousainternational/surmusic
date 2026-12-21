@@ -2,6 +2,7 @@
 {% import "_macros.html" as ui with context %}
 {% block content %}
 <div class="wrap page">
+  {{ ui.breadcrumbs([('Home', '/'), ('My favourites', request.path)]) }}
   <header class="page-head">
     <h1>★ My favourite stations</h1>
     {% if user %}

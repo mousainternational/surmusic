@@ -511,3 +511,42 @@ _MORE2 = {
     "zimbabwe": ["Zimbabwean radio is in English, Shona and Ndebele. Stations play sungura, Zimdancehall, chimurenga and gospel, with news and talk.", "Harare and Bulawayo have the widest range."],
 }
 COUNTRY_ABOUT.update(_MORE2)
+
+# SEO plan (Dec 2026): the Pakistan FM page links down to each city and province page, so those pages carry their own
+# text and are offered to Google like the other written types. Two short paragraphs each, written for that place.
+GENRE_ABOUT.update({
+    "lahore": ["Lahore is the capital of Punjab and Pakistan's second-largest city. Its radio is mostly in Punjabi and Urdu: film songs, ghazal, news and talk.",
+               "The stations here list Lahore as their home. National FM networks that also reach the city are on the Pakistan FM page."],
+    "karachi": ["Karachi is Pakistan's largest city and the capital of Sindh. Radio here is in Urdu, Sindhi and English, from music and news to sport and talk.",
+                "If a station you know is not in this list, search for it by name; it may be listed under its network instead of the city."],
+    "islamabad": ["Islamabad is Pakistan's capital, and several national broadcasters are based here, so news and current affairs are strong.",
+                  "Music stations play Urdu and Punjabi songs. Rawalpindi, next door, has its own page with more stations."],
+    "rawalpindi": ["Rawalpindi sits next to Islamabad, and the two cities share many FM stations.",
+                   "This page lists the stations that give Rawalpindi as their home. The Islamabad page shows the rest."],
+    "faisalabad": ["Faisalabad is one of the largest cities in Punjab, known for its textile industry. Its radio plays Punjabi and Urdu music, news and local programmes.",
+                   "Press play on any station below; it keeps playing while you look at other pages."],
+    "multan": ["Multan, in southern Punjab, is known for its Sufi shrines. Local radio carries Saraiki, Punjabi and Urdu songs, kafi and news.",
+               "Sufi and qawwali lovers can also try the Sufi and qawwali pages."],
+    "peshawar": ["Peshawar is the capital of Khyber Pakhtunkhwa. Its radio is mostly in Pashto and Hindko, with Urdu news and talk.",
+                 "For more Pashto music, open the Pashto radio page, which also has stations from Afghanistan."],
+    "quetta": ["Quetta is the capital of Balochistan. Local radio is in Balochi, Pashto, Brahui and Urdu.",
+               "Only a few Quetta stations stream online, so the Balochistan page may list more."],
+    "hyderabad-sindh": ["Hyderabad is the second-largest city in Sindh. Its radio carries Sindhi and Urdu songs, Sufi kalam and news.",
+                        "This is Hyderabad in Pakistan; the Indian city of the same name has its own page."],
+    "sialkot": ["Sialkot, in northern Punjab, is known around the world for its sports goods. Local radio plays Punjabi and Urdu music and news.",
+                "When no Sialkot station is online, try the Punjab page for stations nearby."],
+    "gujranwala": ["Gujranwala is a large city in Punjab, between Lahore and Sialkot. Local radio plays Punjabi and Urdu songs and news.",
+                   "If the list is short, the Punjab and Lahore pages have more stations from the area."],
+    "punjab-pakistan": ["Punjab is Pakistan's most populous province. Its radio is in Punjabi, Saraiki and Urdu, with folk music, film songs, news and religious programmes.",
+                        "Each big city also has its own page, such as Lahore, Faisalabad and Multan."],
+    "sindh": ["Sindh's radio is in Sindhi and Urdu, with folk songs, the poetry of Shah Abdul Latif Bhittai, news and talk.",
+              "Karachi and Hyderabad have their own pages too."],
+    "khyber-pakhtunkhwa": ["Radio in Khyber Pakhtunkhwa is mostly in Pashto and Hindko, with music, news and local programmes.",
+                           "Peshawar has its own page, and the Pashto page adds stations from across the region."],
+    "balochistan": ["Balochistan is Pakistan's largest province by area. Its radio is in Balochi, Pashto, Brahui and Urdu.",
+                    "Quetta, the capital, has its own page."],
+    "islamabad-capital-territory": ["This page covers stations registered in the Islamabad Capital Territory, including the national broadcasters based in the capital.",
+                                    "The Islamabad and Rawalpindi pages list the city stations."],
+    "urdu": ["Urdu is Pakistan's national language and is also spoken widely in India and by South Asians abroad. Urdu radio carries songs, ghazal, news, talk and religious programmes.",
+             "Stations come from Pakistan, India, the Gulf and the UK, so the mix of music and news varies from one to the next."],
+})

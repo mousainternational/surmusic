@@ -49,7 +49,7 @@
         <p class="muted small">Found automatically in public news feeds, shown with the name of the news source.</p></section>{% endif %}
       {% if not stations and not info.people %}{% set ns_kind = "country" if info.kind == "country" else ("city" if info.group == "Cities" else "") %}{% include "_nostation.html" %}{% endif %}
       {% if stations %}<input class="list-find" type="search" data-filter-list placeholder="Type to find a channel…" aria-label="Find a channel on this page" autocomplete="off">{% endif %}
-      <p class="muted small">{{ total or (stations | length) }} live stations{% if pages and pages > 1 %} · page {{ page_no }} of {{ pages }}{% endif %} · secure streams that play in your browser. More stations are available in the <a href="{{ url_for('public.download_page') }}">Android app</a>.</p>
+      <p class="muted small">{{ total or (stations | length) }} live stations{% if pages and pages > 1 %} · page {{ page_no }} of {{ pages }}{% endif %} · secure streams that play in your browser. <a href="{{ url_for('public.download_page') }}">Listen with the screen off on the Sur Music Android app</a>, with more stations.</p>
       {% if regions %}<nav class="chips region-chips" aria-label="Stations by region">
         <a class="chip{{ ' active' if not active_region }}" href="{{ country_href }}">All stations</a>{% for name, n, href in regions %}<a class="chip{{ ' active' if name == active_region }}" href="{{ href }}"{% if '?' in href %} rel="nofollow"{% endif %}>{{ name }} ({{ n }})</a>{% endfor %}
       </nav>{% endif %}
@@ -71,6 +71,11 @@
       {% if related and related[1] %}<nav class="topic-related card" aria-label="{{ related[0] }}">
         <h2 class="h3">{{ related[0] }}</h2>
         <p class="chips">{% for href, words in related[1] %}<a class="chip" href="{{ href }}">{{ words }}</a> {% endfor %}</p>
+      </nav>{% endif %}
+      {% if topic_guides %}<nav class="topic-guides card" aria-label="Radio guides">
+        <h2 class="h3">Radio guides for {{ info.label }} listeners</h2>
+        <ul>{% for href, title in topic_guides %}<li><a href="{{ href }}">{{ title }}</a></li>{% endfor %}</ul>
+        <p class="small"><a href="/blog">All radio guides →</a></p>
       </nav>{% endif %}
       {% if neighbours %}<section class="topic-neighbours card">
         <h2 class="h3">Radio from neighbouring countries</h2>

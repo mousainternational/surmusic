@@ -16,6 +16,14 @@
       </tbody>
     </table>
   </div>
+  {% if fm_cities %}<nav class="card" aria-label="Pakistan FM radio by city">
+    <h2 class="h3">Pakistan FM radio by city</h2>
+    <ul class="chips">{% for href, label in fm_cities %}<li><a class="chip" href="{{ href }}">{{ label }} FM radio</a></li>{% endfor %}</ul>
+  </nav>{% endif %}
+  {% if fm_types %}<nav class="card" aria-label="Pakistani radio by type">
+    <h2 class="h3">Pakistani radio by type</h2>
+    <ul class="chips">{% for href, label in fm_types %}<li><a class="chip" href="{{ href }}">{{ label }}</a></li>{% endfor %}</ul>
+  </nav>{% endif %}
   <section class="card">
     <h2 class="h3">Pakistan radio by province</h2>
     <ul class="chips share-links">

@@ -3,6 +3,7 @@
 {% import "_ad.html" as ads with context %}
 {% block content %}
 <div class="wrap page">
+  {{ ui.breadcrumbs([('Home', '/'), ('Search stations', '/search')]) }}
   <header class="page-head">
     <h1>{{ ('Results for “' ~ q ~ '”') if q else 'Search radio stations and podcasts' }}</h1>
     <form class="hero-search" action="{{ url_for('public.search') }}" method="get" role="search">

@@ -758,6 +758,80 @@ for _k, (_title, _desc) in _SEARCHED_AS.items():
         TOPICS[_k]["seo_title"], TOPICS[_k]["description"] = _title, _desc
         TOPICS[_k]["desc_fixed"] = True              # written from Search Console words: the page shows this one
 
+# SEO plan (Dec 2026): every hub opens with at least two sentences of its own, not a one-line template.
+# The second sentence says what the listener finds on that page or how to use it.
+_INTRO_SECOND = {
+    "islamic": "Pick a station by country or by kind of programme, and it keeps playing while you browse other pages.",
+    "pakistan-islamic": "Most stations broadcast in Urdu, and some in Punjabi, Sindhi or Pashto.",
+    "arabic": "You will find music stations, talk and news side by side, so use the search box to narrow the list.",
+    "bhajan": "Morning aarti and evening kirtan streams are here too, along with stations from India and the diaspora.",
+    "gurbani": "Some stations relay kirtan from the Golden Temple in Amritsar at set times of day.",
+    "qawwali": "Some stations play only qawwali, while others mix it with Sufi kalam and ghazal.",
+    "sufi": "Many of these stations come from Punjab and Sindh, where Sufi music is part of everyday life.",
+    "ghazal": "It is good company for a quiet evening, a long drive or reading.",
+    "old-songs": "Most stations play songs from the 1950s to the 1980s, with few interruptions.",
+    "indian-classical": "Both the Hindustani and the Carnatic traditions are here, with concerts and recordings.",
+    "punjabi": "Stations come from Lahore, Amritsar, Canada and the UK, so you hear both new releases and old favourites.",
+    "pashto": "There is music, news and talk, and several stations broadcast from the Pashto-speaking diaspora.",
+    "sindhi": "Listen for Sindhi folk music, poetry and news from Karachi, Hyderabad and beyond.",
+    "bengali": "Stations come from Dhaka, Kolkata and Bengali communities abroad.",
+    "tamil": "Many stations run around the clock, with film music and live presenters.",
+    "telugu": "Stations come from Andhra Pradesh, Telangana and Telugu communities abroad.",
+    "malayalam": "Several Gulf stations broadcast in Malayalam for the large Kerala community there.",
+    "marathi": "Listen to new Marathi songs, classics and talk from Mumbai and Pune.",
+    "gujarati": "Stations come from Ahmedabad, Mumbai and Gujarati communities in the UK, USA and Africa.",
+    "english-news": "Stations come from the UK, the USA, Australia and international broadcasters.",
+    "sports": "Commentary depends on broadcast rights, so check a station's own schedule before a big match.",
+    "cricket": "Commentary depends on broadcast rights, so a station may carry a match in one country and not in another.",
+    "football": "Commentary depends on broadcast rights, so check the station's own schedule before kick-off.",
+    "hindi-news": "Stations come from India and from Hindi-speaking communities abroad.",
+    "arabic-news": "Many stations broadcast news bulletins every hour, with talk programmes in between.",
+    "pop": "Stations come from many countries, so you hear what is popular in different places, not just one chart.",
+    "rock": "Some stations stick to one decade or style, while others mix them all day.",
+    "jazz": "Many stations run without talk for long stretches, which suits work and study.",
+    "lofi": "Most stations play without ads or talk, so they are good for long focus sessions.",
+    "dance": "Some stations play DJ sets and live club nights on weekends.",
+    "hip-hop": "Stations come from the USA, the UK, Africa and beyond, with new releases and classics.",
+    "country-music": "Most stations are from the USA and Canada, from big-city hit radio to small local stations.",
+    "christian": "Stations come from many countries and denominations.",
+    "latin": "Stations play from Spanish- and Portuguese-speaking countries, with music for every taste.",
+    "80s-90s": "Some stations focus on one decade, while others play both.",
+    "reggae": "Many stations come from Jamaica and the wider Caribbean, and some from Africa and Europe.",
+    "afrobeats": "You will find music, news and talk from across the continent and the diaspora.",
+    "metal": "Some stations specialise in one style, while others cover everything heavy.",
+    "k-pop": "Stations come from Korea, Japan and fan-run radio around the world.",
+    "jewish": "Stations come from Israel and Jewish communities in the USA, Europe and beyond.",
+    "persian": "Stations come from Iran, Afghanistan and Persian-speaking communities abroad.",
+    "pakistan": "Type a station or city name in the box above the list to find it quickly.",
+    "india": "Hindi, Tamil, Telugu, Bengali and other language stations each have their own page too.",
+    "bangladesh": "Stations play Bangla film songs, Rabindra Sangeet, folk music and hourly news.",
+    "afghanistan": "Many stations broadcast from Kabul, and others from Afghan communities abroad.",
+    "uae": "Many of them are run for the large South Asian and Arab communities in the Emirates.",
+    "qatar": "Stations broadcast in Arabic and English, and some carry Quran recitation all day.",
+    "oman": "Stations broadcast in Arabic and English, with music, news and Quran programmes.",
+    "uk": "Type a station or city name in the box above the list to find it quickly.",
+    "usa": "Type a station name or a city in the box above the list to find it quickly.",
+    "canada": "Type a station or city name in the box above the list to find it fast.",
+    "australia": "Type a station or city name in the box above the list to find it fast.",
+    "turkey": "Type a station name in the box above the list to find it quickly.",
+    "germany": "Type a station name in the box above the list to find it fast.",
+    "france": "Type a station name in the box above the list to find it quickly.",
+    "debates": "Several stations carry long interviews and phone-in programmes where listeners can join the discussion.",
+    "meditation": "Most stations play without talk or ads, so they suit a session of any length.",
+    "relax-sleep": "Set a sleep timer in the Android app, or simply lower the volume and let it run.",
+    "calm-piano": "Most stations play without talk, which makes them good for long evenings.",
+    "ambient-music": "Most stations play without talk or ads for long stretches.",
+    "spa-music": "Most stations play without talk, so the mood is never broken.",
+    "cooking": "Some stations also cover diet, health and restaurant news.",
+    "kids": "Stations come from many countries, so you can also find programmes in your own language.",
+    "education": "Many stations also carry language courses and university lectures.",
+    "comedy": "Some stations play classic radio comedy, others new stand-up.",
+    "technology": "Many stations carry weekly shows about phones, computers and the internet.",
+    "music": "Every type of music also has its own page, listed under All radio types.",
+    "daily-life": "Each of these also has its own page, listed under All radio types.",
+    "religious": "Each faith also has its own page, listed under All radio types.",
+}
+
 # These countries (and all of Europe and Africa) get long lists: up to 1,000 stations / thousands of podcasts, not 300.
 BIG_COUNTRY_CODES = {"CN", "SG", "TH", "MY", "ID", "JP", "AU", "NZ", "MA", "US", "GB", "TR", "RU", "AZ"}
 for _k, _t in TOPICS.items():
@@ -1409,3 +1483,8 @@ TAB_OF["music"] = "music"
 TAB_OF.update({k: "countries" for k in CITY_SLUGS})
 TAB_COUNTRIES = ["lahore", "karachi", "islamabad", "mumbai", "delhi", "dubai", "london", "pakistan", "india", "uk", "usa", "uae", "saudi-arabia", "canada", "australia", "germany", "france",
                  "turkey", "bangladesh"]
+
+# added last, after every page above exists (the lifestyle and channel pages are made further down)
+for _k, _more in _INTRO_SECOND.items():
+    if _k in TOPICS and _more not in TOPICS[_k]["intro"]:
+        TOPICS[_k]["intro"] = TOPICS[_k]["intro"].rstrip() + " " + _more

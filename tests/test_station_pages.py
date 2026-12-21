@@ -70,7 +70,8 @@ def test_sitemap_lists_genres_and_station_pages(client):
     xml = client.get("/sitemap.xml").get_data(as_text=True)
     assert "/genre/naat</loc>" in xml and "/station/" in xml and "/radio</loc>" in xml           # types with their own written text are listed
     from app.topics import TOPICS
-    city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities")
+    from app.about_text import GENRE_ABOUT
+    city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities" and k not in GENRE_ABOUT)   # a city with no text of its own
     assert f"/genre/{city}</loc>" not in xml                                                     # plain city lists are not
 
 
@@ -510,7 +511,8 @@ def test_thin_city_pages_get_real_facts_or_stay_out_of_google(client, monkeypatc
     only an empty page is kept out of Google; a small city with a few stations is in."""
     from app import radio
     from app.topics import TOPICS
-    city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities")
+    from app.about_text import GENRE_ABOUT
+    city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities" and k not in GENRE_ABOUT)   # a city with no text of its own
     many = [{"uuid": f"u{i}", "name": f"Station {i}", "url": "https://s.test/live", "favicon": "", "country": "Pakistan",
              "tags": "news, music", "bitrate": 128, "clicks": 50 - i} for i in range(8)]
     monkeypatch.setattr(radio, "genre_stations", lambda slug: many)

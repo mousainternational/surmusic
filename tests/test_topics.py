@@ -43,7 +43,8 @@ def test_all_radio_page_links_everything(client):
 def test_sitemap_lists_all_pages(client):
     xml = client.get("/sitemap.xml").get_data(as_text=True)
     assert "/radio-stations</loc>" in xml and "/country/pakistan</loc>" in xml and "/genre/pashto</loc>" in xml   # pashto has its own text
-    assert "/genre/lahore</loc>" not in xml                                                                     # a plain city list has not
+    assert "/genre/mumbai</loc>" not in xml                                                                     # a plain city list has not
+    assert "/genre/lahore</loc>" in xml           # SEO plan (Dec 2026): the Pakistan FM hub's city pages have their own text now
 
 
 def test_station_found_from_saved_list_with_one_query(client, app):
@@ -753,11 +754,54 @@ def test_search_console_words_dec21_reach_titles_and_descriptions(client):
     assert "Syria FM" in desc
 
 
-def test_footer_listen_links_leave_out_finance_and_weather_and_notice_has_no_under_construction(client):
-    # Weekly SEO plan (21 Dec): the Listen menu is about radio only; the notice box no longer says "we are improving".
+def test_footer_is_grouped_and_finance_weather_are_in_the_small_more_section(client):
+    # SEO plan (Dec 2026): footer silos Radio hubs / Audio formats / Tools & app; finance, weather and news sit in a small
+    # "More from Sur Music" part, so their pages keep a link; the notice box no longer says "we are improving".
     html = client.get("/country/uk").get_data(as_text=True)
-    listen = html.split('aria-label="Listen"', 1)[1].split("</nav>", 1)[0]
-    assert "Gold, Bitcoin" not in listen and "Weather by city" not in listen and "Today's news" not in listen
-    assert 'href="/trending"' in listen and 'href="/podcasts"' in listen         # radio links stay
-    assert client.get("/markets").status_code == 200 and client.get("/weather").status_code == 200   # pages stay
+    foot = html.split("<footer", 1)[1]
+    hubs = foot.split('aria-label="Radio hubs"', 1)[1].split("</nav>", 1)[0]
+    main_part, more = hubs.split("More from Sur Music", 1)
+    for href in ("/country/pakistan", "/pakistan-fm-radio", "/top-100", "/radio-stations"):
+        assert f'href="{href}"' in main_part
+    for href in ("/markets", "/weather", "/today", "/trending"):
+        assert f'href="{href}"' in more and f'href="{href}"' not in main_part
+    formats = foot.split('aria-label="Audio formats"', 1)[1].split("</nav>", 1)[0]
+    assert all(f'href="{h}"' in formats for h in ("/bollywood", "/genre/ghazal", "/genre/quran", "/podcasts"))
+    tools = foot.split('aria-label="Tools and app"', 1)[1].split("</nav>", 1)[0]
+    assert all(f'href="{h}"' in tools for h in ("/download", "/my-music", "/accessibility", "/blog"))
     assert "We are improving Sur Music" not in html and "Help us make Sur Music better" in html
+
+
+def test_hub_and_spoke_links(client):
+    import re as _re
+    home = client.get("/").get_data(as_text=True)
+    hubs = home.split('aria-label="Main radio hubs"', 1)[1].split("</nav>", 1)[0]
+    assert all(f'href="{h}"' in hubs for h in ("/top-100", "/radio-stations", "/podcasts", "/blog", "/download"))
+    assert "/genre/quran" not in hubs and "/bollywood" not in hubs              # neutral: no faith or country preferred
+    quran = client.get("/genre/quran").get_data(as_text=True)                    # a type page links back to its guides
+    part = quran.split("Radio guides for", 1)[1].split("</nav>", 1)[0]
+    assert 'href="/blog/listen-quran-radio-online-free"' in part and 'href="/blog"' in part
+    assert "Listen with the screen off on the Sur Music Android app" in quran
+    lahore = client.get("/genre/lahore").get_data(as_text=True).split("More cities nearby", 1)[1].split("</nav>", 1)[0]
+    assert 'href="/pakistan-fm-radio"' in lahore and len(_re.findall(r'href="/genre/', lahore)) <= 4
+    fm = client.get("/pakistan-fm-radio").get_data(as_text=True)
+    assert 'href="/genre/lahore"' in fm and 'href="/genre/ghazal"' in fm and 'href="/genre/urdu"' in fm
+
+
+def test_descriptive_all_links_and_two_sentence_intros(client):
+    import re as _re
+    html = client.get("/radio").get_data(as_text=True)
+    assert "All →</a>" not in html and "stations →</a>" in html
+    one = [k for k, t in TOPICS.items() if t["kind"] in ("genre", "country") and not t.get("people")
+           and len([x for x in _re.split(r"(?<=[.!?])\s+", t["intro"].strip()) if x]) < 2]
+    assert not one, one[:10]
+    assert "Breadcrumb" in client.get("/search").get_data(as_text=True)
+
+
+def test_pakistan_hub_city_pages_with_own_text_are_offered_to_google(client, monkeypatch):
+    from app import radio
+    many = [{"uuid": f"c{i}", "name": f"City FM {i}", "url": "https://s.test/live", "favicon": "", "country": "Pakistan",
+             "tags": "music", "bitrate": 128, "clicks": 9 - i} for i in range(5)]
+    monkeypatch.setattr(radio, "genre_stations", lambda slug: many)
+    html = client.get("/genre/lahore").get_data(as_text=True)
+    assert "noindex" not in html.split("</head>")[0] and "capital of Punjab" in html
