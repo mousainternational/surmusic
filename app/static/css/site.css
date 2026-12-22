@@ -2420,9 +2420,9 @@ body.page-home #toplayer { display: none; }
 .gbanner .gb-chip .gb-lb.on { position: static; width: auto; height: auto; clip: auto; overflow: visible; font-weight: 700; }
 .gbanner .gb-chip:has(.gb-lb.on) { flex-basis: auto; padding: 0 10px; }
 .gbanner .gb-chip { position: relative; }
-.gbanner .gb-disc { width: clamp(70px, 14vh, 130px); opacity: .85; }
+.gbanner .gb-disc { width: clamp(84px, 20vh, 150px); opacity: .95; right: clamp(14px, 4vw, 60px); top: 50%; margin-top: calc(clamp(84px, 20vh, 150px) / -2 - 12px); filter: drop-shadow(0 6px 16px rgba(60,0,60,.4)); }
 @media (max-width: 479px) { .gbanner .gb-mm-t { display: none; } .gbanner .gb-mymusic { padding: 0 10px; } .gbanner .gb-extras { gap: 5px; } .gbanner .gb-chip { padding: 0 4px; } .gbanner .gb-chip:has(.gb-lb.on) { padding: 0 6px; } }
-@media (max-width: 700px) { .gbanner .gb-disc { display: none; } }
+@media (max-width: 700px) { .gbanner .gb-disc { width: 44px; right: 12px; top: 10px; margin-top: 0; } }
 @media (max-height: 380px) { .gbanner .gb-h { display: none; } }
 
 /* ---- Home player buttons in the Sur Music brand colours (pink to orange, like the logo) ---- */
