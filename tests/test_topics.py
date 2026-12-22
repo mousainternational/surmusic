@@ -882,3 +882,9 @@ def test_google_starter_guide_fixes(client, monkeypatch):
         db.execute("INSERT INTO station_cache (cache_key, body, fetched_at) VALUES (?, ?, ?)", ("genre:qawwali", _json.dumps([]), "2026-12-22T00:00:00+00:00"))
         db.commit()
     assert "/genre/qawwali</loc>" not in client.get("/sitemap.xml").get_data(as_text=True)
+
+
+def test_footer_links_our_other_websites(client):
+    foot = client.get("/").get_data(as_text=True).split("<footer", 1)[1]
+    for u in ("https://crawlo.mousainternational.com", "https://tools.mousainternational.com"):
+        assert foot.count(f'href="{u}"') == 1
