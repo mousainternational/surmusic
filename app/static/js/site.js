@@ -418,7 +418,7 @@ document.addEventListener("toggle", function (e) {
       if (c.getAttribute("data-chip")) return; c.setAttribute("data-chip", "1");
       c.addEventListener("click", function () {
         var act = c.getAttribute("data-act");
-        if (c.closest("#player")) { var npb = document.getElementById("np-open"); if (npb) npb.click(); }     // the small bar has no room: the songs live in the big player
+        if (c.closest("#player") && !document.getElementById("gbanner")) { location.href = "/"; return; }     // the small bar has no room: the songs live in the big player
         if (window.SurMyMusic) { window.SurMyMusic.act(act); return; }
         if (loading) return; loading = true;
         var sc = document.createElement("script"); sc.src = b.getAttribute("data-src");

@@ -2424,3 +2424,15 @@ body.page-home #toplayer { display: none; }
 @media (max-width: 479px) { .gbanner .gb-mm-t { display: none; } .gbanner .gb-mymusic { padding: 0 10px; } .gbanner .gb-extras { gap: 5px; } .gbanner .gb-chip { padding: 0 4px; } .gbanner .gb-chip:has(.gb-lb.on) { padding: 0 6px; } }
 @media (max-width: 700px) { .gbanner .gb-disc { display: none; } }
 @media (max-height: 380px) { .gbanner .gb-h { display: none; } }
+
+/* ---- Home player buttons in the Sur Music brand colours (pink to orange, like the logo) ---- */
+.gbanner .gb-mymusic { background: linear-gradient(135deg, #ff3d86 0%, #ff7a3d 100%); color: #fff; border: 1px solid rgba(255,255,255,.55); box-shadow: 0 4px 14px rgba(255,61,134,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+.gbanner .gb-mymusic:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.gbanner .gb-mymusic svg { fill: #fff; }
+.gbanner .gb-chip { background: rgba(24,12,48,.38); color: #fff; border: 1px solid rgba(255,255,255,.3); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(24,0,60,.25); }
+.gbanner .gb-chip:hover { background: linear-gradient(135deg, rgba(255,61,134,.85), rgba(255,122,61,.85)); border-color: rgba(255,255,255,.7); }
+.gbanner .gb-chip[aria-pressed="true"], .gbanner .gb-chip[aria-expanded="true"] { background: linear-gradient(135deg, #ff3d86 0%, #ff7a3d 100%); color: #fff; border-color: #fff; box-shadow: 0 4px 14px rgba(255,61,134,.5); }
+.gbanner .gb-b.gb-main { background: linear-gradient(135deg, #ff3d86 0%, #ff7a3d 100%); box-shadow: 0 6px 20px rgba(255,61,134,.55); border: 2px solid rgba(255,255,255,.85); }
+.gbanner .gb-b.gb-main svg { fill: #fff; }
+.gbanner .gb-chip:focus-visible, .gbanner .gb-mymusic:focus-visible, .gbanner .gb-b:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.gbanner .gb-mymusic svg { background: none; border-radius: 0; padding: 0; width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 1px 2px rgba(120,0,50,.35)); }
