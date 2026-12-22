@@ -52,4 +52,6 @@ def test_admin_page_shows_google_play_phones_and_all(app, client):
 
 
 def test_privacy_policy_says_what_the_app_sends(client):
-    assert "Android app usage" in client.get("/privacy").get_data(as_text=True)
+    page = client.get("/privacy").get_data(as_text=True)
+    assert "Android app usage" in page
+    assert page.count("Android app voice commands") == 1 and "Google AdMob" in page      # the same things as in Google Play's Data safety form

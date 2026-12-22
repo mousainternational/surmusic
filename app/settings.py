@@ -86,6 +86,10 @@ The Android app is free. Sur Music Pro (no ads) is a yearly subscription that yo
 
 When you open the Android app it tells our server, at most a few times a day, the phone model, Android and app version, the store it was installed from, how many times something was played and for how many minutes, so that we know how the app is used. The phone is known only by a random number made by the app, which changes when you reinstall it. We store the country of the connection, not the IP address, and no name, email or station names. This is not used for advertising, is not shared, and is deleted after 400 days without use.
 
+### Android app voice commands
+
+The microphone is optional and is used only after you tap the microphone button in the Android app. What you say goes to the speech service of your phone (on most phones this is Google's), which turns it into text so that the app can find a station. Sur Music does not record, receive or keep your voice. You can refuse the permission or take it back in your phone's settings; everything else keeps working.
+
 ### Your rights
 
 You can view, correct, download or delete your data from **My account**, or ask us through the Contact page.

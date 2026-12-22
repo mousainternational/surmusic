@@ -413,6 +413,14 @@ def _apply_setting_changes(app):
                        (note, "privacy_md", "%### Android app usage%"))
             db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_privacy_app_usage", "1"))
             db.commit()
+        # the saved privacy policy also gets the paragraphs about the app's ads and its microphone button (as in Google Play's Data safety form)
+        if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_privacy_app_ads_voice",)):
+            from .settings import DEFAULTS as _D
+            for head in ("### Android app: ads in the free version", "### Android app voice commands"):
+                note = "\n\n" + head + _D["privacy_md"].split(head, 1)[1].split("\n### ", 1)[0].rstrip()
+                db.execute("UPDATE settings SET value = value || ? WHERE key = ? AND value NOT LIKE ?", (note, "privacy_md", "%" + head + "%"))
+            db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_privacy_app_ads_voice", "1"))
+            db.commit()
         # v1.7.10: the privacy policy tells people what the Android subscription check stores
         if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_privacy_app_v110",)):
             note = ("\n\n### Android app subscription\n\nThe Android app is a yearly subscription sold through Google Play. "
