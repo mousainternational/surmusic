@@ -552,3 +552,42 @@ def test_indonesia_description_is_short_and_whole(client):
     desc = html.split('name="description" content="')[1].split('"')[0]
     assert desc.endswith(".") and "…" not in desc and len(desc) <= 160
     assert "Radio online Indonesia" in desc
+
+
+def test_app_home_radio_rows_are_quick_and_the_same(app, monkeypatch):
+    """The Home answer took 1 to 15 seconds: the whole list was searched 32 times for every visitor. The rows must stay the same."""
+    from app import public, radio
+    pool = [{"uuid": f"h{i}", "name": n, "url": f"https://e.com/{i}", "country": c, "tags": t, "clicks": 500 - i} for i, (n, c, t) in enumerate(
+        [("Khabar News", "Pakistan", "news"), ("Quran FM", "Pakistan", "islamic,quran"), ("Old Retro One", "Pakistan", "retro"), ("Punjabi Desi", "Pakistan", "punjabi"),
+         ("Film Bollywood", "Pakistan", "hindi"), ("Delhi News", "India", "news")] * 20)]
+    monkeypatch.setattr(radio, "_saved_pool", lambda: pool)
+
+    def old_way(cc):
+        rad = {}
+        for key, (tags, words) in public._HOME_RADIO.items():
+            seen, out = set(), []
+            asks = [radio.app_stations(cc, tag=t, limit=30) for t in tags]
+            for n, rows in enumerate(asks + [None] + [radio.app_stations(cc, name=w, limit=30) for w in words]):
+                if rows is None:
+                    if len(out) >= 8:
+                        break
+                    continue
+                for st in rows:
+                    if st["stationuuid"] not in seen:
+                        seen.add(st["stationuuid"])
+                        out.append(st)
+            if out:
+                rad[key] = out[:30]
+        return rad
+    public._home_radio_kept.clear()
+    for cc in ("PK", "IN", "ZZ"):
+        assert public._home_radio(cc) == old_way(cc)
+    calls = []
+    real = radio.app_stations
+    monkeypatch.setattr(radio, "app_stations", lambda *a, **k: calls.append(1) or real(*a, **k))
+    public._home_radio("PK")
+    assert not calls                                  # kept for the next visitor
+    public._home_radio_kept.clear()
+    public._home_radio("PK")
+    assert len(calls) == 1                            # one look through the list, not 32
+    public._home_radio_kept.clear()

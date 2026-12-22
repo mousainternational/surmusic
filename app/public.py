@@ -2414,6 +2414,41 @@ _HOME_RADIO = {   # the Android home rows: key -> (tags, name words)
 }
 
 
+_home_radio_kept = {}   # country -> (time, rows): the rows hardly change, and finding them took seconds on the small server
+
+
+def _home_radio(cc):
+    """The radio rows of the app's home for one country. The saved list (over 30,000 channels) is read once for the country, not once
+    for every word (32 times), and the answer is kept for 15 minutes."""
+    kept = _home_radio_kept.get(cc)
+    if kept and time.time() - kept[0] < 900:
+        return kept[1]
+    mine, more = [], True
+    while more:                                              # most listened first
+        part = radio.app_stations(cc, limit=2000, offset=len(mine))
+        mine += part
+        more = len(part) == 2000
+    rad = {}
+    for key, (tags, words) in _HOME_RADIO.items():
+        seen, out = set(), []
+
+        def add(rows):
+            for st in rows:
+                if st.get("stationuuid") not in seen and st.get("url_resolved"):
+                    seen.add(st.get("stationuuid"))
+                    out.append(st)
+        for t in tags:
+            add([st for st in mine if t in st["tags"].lower()][:30])
+        if len(out) < 8:
+            for w in words:
+                add([st for st in mine if w in (st["name"] or "").lower()][:30])
+        if out:
+            rad[key] = out[:30]
+    if rad:
+        _home_radio_kept[cc] = (time.time(), rad)
+    return rad
+
+
 @bp.route("/api/app/home")
 def api_app_home():
     """Everything the Android home needs in ONE request (radio rows of the visitor's country + podcast rows + famous voices),
@@ -2439,22 +2474,7 @@ def api_app_home():
             pods[ask] = [{"i": r["id"], "n": r["name"], "a": r["artist"], "m": r["img"]} for r in rows[:24]]
         elif slug != "faiths" and podcasts.valid(slug) and not current_app.config.get("TESTING"):
             threading.Thread(target=lambda sl=slug: podcasts.category(sl), daemon=True, name="home-warm").start()   # not ready yet: build it now, the next request has it
-    rad = {}
-    for key, (tags, words) in _HOME_RADIO.items():
-        seen, out = set(), []
-
-        def add(rows):
-            for st in rows:
-                if st.get("stationuuid") not in seen and st.get("url_resolved"):
-                    seen.add(st.get("stationuuid"))
-                    out.append(st)
-        for t in tags:
-            add(radio.app_stations(cc, tag=t, limit=30))
-        if len(out) < 8:
-            for w in words:
-                add(radio.app_stations(cc, name=w, limit=30))
-        if out:
-            rad[key] = out[:30]
+    rad = _home_radio(cc)
     try:
         people = _famous_voices(2000)
         voices = [{"slug": path.rsplit("/", 1)[-1], "n": label, "m": cover or ""} for path, label, cover in people][:30]
