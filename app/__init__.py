@@ -16,7 +16,7 @@ from .security import csp_nonce, csrf_protect, csrf_token, current_user, securit
 from .settings import ads_active, get_settings
 from .util import human_size, render_markdown, valid_email
 
-__version__ = "1.7.61"
+__version__ = "1.7.62"
 
 
 # Scrapers and SEO-tool crawlers: they bring no visitors and load the small server. Search engines, AI-answer bots and
