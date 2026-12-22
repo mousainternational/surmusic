@@ -1247,8 +1247,10 @@ def _topic_page(slug, region_slug=None):
         own_text = person_text
     region_links = [(n, c, f"{topic_path(slug)}/{slugify(n)}" if c >= REGION_PAGE_MIN and slugify(n) != "item"
                      else f"{topic_path(slug)}?region={quote(n)}") for n, c in regions] if len(regions) > 1 else []
+    more_regions = [(n, f"{topic_path(slug)}/{slugify(n)}") for n, c in _state_counts(all_stations, top=1000)[len(regions):]
+                    if c >= REGION_PAGE_MIN and slugify(n) not in ("item", slug)] if is_country else []    # pages in the sitemap that nothing linked to
     return render_template("category.html", meta=meta, stations=protect(stations), error=error, cat=slug, shows=shows, person_eps=person_eps, news=news, soon=soon,
-                           neighbours=_country_neighbours(slug) if is_country else [], regions=region_links, country_href=topic_path(slug),
+                           neighbours=_country_neighbours(slug) if is_country else [], regions=region_links, more_regions=more_regions, country_href=topic_path(slug),
                            active_region=region,
                            info=info, genre=slug, crumbs=crumbs, ld=ld, trending=trending, faqs=faqs if page_no == 1 else [], popular=popular if page_no == 1 else [],
                            total=total, page_no=page_no, pages=pages, page_base=request.path,
@@ -1587,10 +1589,15 @@ def voices():
     return render_template("voices.html", meta=meta, people=people, crumbs=crumbs, ld=[breadcrumb_ld(crumbs)])
 
 
+_TOP100 = {"at": 0.0, "rows": []}
+
+
 @bp.route("/top-100")
 def top_100():
-    """The 100 most-listened stations across every list on the site."""
-    stations = without_blocked(radio.known_stations())[:100]
+    """The 100 most-listened stations across every list on the site (the ranking is kept for ten minutes: building it is slow)."""
+    if current_app.config.get("TESTING") or not _TOP100["rows"] or time.time() - _TOP100["at"] > 600:
+        _TOP100.update(rows=radio.known_stations()[:300], at=time.time())
+    stations = without_blocked(_TOP100["rows"])[:100]
     meta = build_meta("Top 100 Radio Stations — Most Listened Live Radio Online",
                       "The 100 most popular live radio stations on Sur Music: Pakistani, Indian, Arabic, English, Naat, Quran, news and music. Free, no sign-up.",
                       page="top-100", noindex=not stations)
@@ -2113,7 +2120,10 @@ def about():
     meta = build_meta("About Sur Music — Free Online Radio by MISH",
                       "Sur Music is a free website and Android app for live radio, Quran, Naat, news and podcasts from over 200 countries, made by Mousa International Software House.",
                       page="about")
-    return render_template("about.html", meta=meta, ld=[organization_ld()])
+    from markupsafe import Markup
+    from .util import render_markdown
+    about_html = Markup(re.sub(r"<(/?)h1\b", r"<\1h2", str(render_markdown(get_settings()["about_md"]))))    # one main heading per page
+    return render_template("about.html", meta=meta, ld=[organization_ld()], about_html=about_html)
 
 
 @bp.route("/contact", methods=["GET", "POST"])
@@ -2898,7 +2908,8 @@ def _ads_txt_response(more_lines):
 def robots():
     site = current_app.config["SITE_URL"]
     rules = ("Disallow: /admin\nDisallow: /account\nDisallow: /api/\nDisallow: /login\nDisallow: /signup\n"
-             "Disallow: /forgot\nDisallow: /reset/\nDisallow: /search\nDisallow: /contact?*station=\nAllow: /\n")
+             "Disallow: /forgot\nDisallow: /reset/\nDisallow: /search\nDisallow: /contact?*station=\n"
+             "Disallow: /lang/\nAllow: /\n")      # /lang/ only sets a cookie and redirects: crawlers spent half their visits there (Dec 2026)
     # Search and AI-answer crawlers are named on purpose (a named group must repeat the rules).
     bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-SearchBot",
             "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended",
@@ -3360,6 +3371,8 @@ def sitemap():
             continue
         gslug = key_row["cache_key"][6:] if key_row["cache_key"].startswith("genre:") else ""
         if (TOPICS.get(gslug) or {}).get("group") in _THIN_GROUPS and len(without_blocked(stations)) < THIN_LIST:
+            thin.add(topic_path(gslug))
+        if gslug in TOPICS and not without_blocked(stations):          # no station today: the page itself is noindex, so it is not listed
             thin.add(topic_path(gslug))
         if gslug in COUNTRY_PAGES:                                    # a page for each region/city with enough stations
             pages += [f"{topic_path(gslug)}/{slugify(n)}" for n, c in _state_counts(without_blocked(stations), top=1000)

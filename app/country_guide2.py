@@ -257,7 +257,7 @@ COUNTRY_GUIDE2 = {
 "togo": ["Togo's radio, in French and Ewe, comes from Lomé, a capital right on the border with Ghana.",
  "Nana FM, Radio Victoire and Light Radio are in our list, with news in French and discussion in Ewe. Because the signal does not stop at the frontier, listeners often follow stations from Accra and Cotonou as well.",
  "Bella Bellow, who sang at the Olympia in Paris and died young in 1973, is the country's lasting star. Toofan, a duo from Lomé, are the modern ones."],
-"tonga": ["Tonga is a kingdom of singing churches.",
+"tonga": ["Tonga is a kingdom of singing churches, and its radio carries hymns, news and island songs.",
  "Letio Tonga, the national station in Nukuʻalofa, reaches the outer islands with news, notices and hymns, and there is a Christian station as well. On Sundays, by law, most business stops, and choirs with brass bands fill the day.",
  "The lakalaka, a dance with poetry sung by hundreds of people standing in rows, is a national art. When the volcano erupted in January 2022 and cut the undersea cable, radio became vital again."],
 "vanuatu": ["Vanuatu has more languages for its population than anywhere else, so radio relies on Bislama.",

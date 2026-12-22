@@ -7,7 +7,7 @@
     <img src="{{ url_for('static', filename='img/surmusic-logo.svg') }}" alt="Sur Music logo" width="88" height="88">
     <div><h1>About {{ S.site_full_name }}</h1><p class="muted">{{ S.tagline }}</p></div>
   </header>
-  <div class="prose card">{{ S.about_md | markdown }}</div>
+  <div class="prose card">{{ about_html }}</div>
   <div class="card made-by-card">
     <img src="{{ url_for('static', filename='img/mish-logo.svg') }}" alt="MISH logo" width="64" height="64">
     <div>

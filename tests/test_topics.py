@@ -857,3 +857,28 @@ def test_key_countries_and_top_stations_have_their_own_100_to_200_words(client, 
     html = client.get(public.station_path(st)).get_data(as_text=True)
     assert "international radio service, broadcasting news" in html
     assert 'name="description" content="BBC World Service is the BBC' in html
+
+
+def test_google_starter_guide_fixes(client, monkeypatch):
+    """Dec 2026, after Google's SEO starter guide: crawlers skip the language switch, every region page has a link,
+    a page without stations is not in the sitemap, one main heading on About."""
+    import json as _json
+    from app import radio
+    from app.db import get_db
+    robots = client.get("/robots.txt").get_data(as_text=True)
+    assert robots.count("Disallow: /lang/") == robots.count("Disallow: /search")
+    assert client.get("/about").get_data(as_text=True).count("<h1") == 1
+    islam = client.get("/islam").get_data(as_text=True)
+    for g in ("hadith", "majlis", "madani"):
+        assert f'href="/genre/{g}"' in islam
+    rows = [{"uuid": f"ffffffff-{r:04d}-{n:04d}-0000-000000000000", "name": f"R{r} S{n}", "url": "https://x.example/s", "country": "Peru",
+             "state": f"Region {r:02d}", "tags": "pop", "language": "spanish", "clicks": 100 - r} for r in range(20) for n in range(3)]
+    monkeypatch.setattr(radio, "genre_stations", lambda slug: rows)
+    html = client.get("/country/peru").get_data(as_text=True)
+    assert all(f'href="/country/peru/region-{r:02d}"' in html for r in range(20))
+    with client.application.app_context():
+        db = get_db()
+        db.execute("DELETE FROM station_cache WHERE cache_key = ?", ("genre:qawwali",))
+        db.execute("INSERT INTO station_cache (cache_key, body, fetched_at) VALUES (?, ?, ?)", ("genre:qawwali", _json.dumps([]), "2026-12-22T00:00:00+00:00"))
+        db.commit()
+    assert "/genre/qawwali</loc>" not in client.get("/sitemap.xml").get_data(as_text=True)

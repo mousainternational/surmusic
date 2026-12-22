@@ -53,6 +53,8 @@
       {% if regions %}<nav class="chips region-chips" aria-label="Stations by region">
         <a class="chip{{ ' active' if not active_region }}" href="{{ country_href }}">All stations</a>{% for name, n, href in regions %}<a class="chip{{ ' active' if name == active_region }}" href="{{ href }}"{% if '?' in href %} rel="nofollow"{% endif %}>{{ name }} ({{ n }})</a>{% endfor %}
       </nav>{% endif %}
+      {% if more_regions %}<details class="more-regions"><summary>More regions of {{ info.label if not active_region else 'the country' }}</summary>
+        <p class="chips">{% for name, href in more_regions %}<a class="chip" href="{{ href }}">{{ name }}</a> {% endfor %}</p></details>{% endif %}
       {{ ui.station_list(stations, cat) }}
       {% if pages and pages > 1 %}<nav class="pager" aria-label="More stations">
         {% if page_no > 1 %}<a class="btn btn-sm" href="{{ page_base }}{% if page_no > 2 %}?page={{ page_no - 1 }}{% endif %}" rel="prev">← Previous</a>{% endif %}
