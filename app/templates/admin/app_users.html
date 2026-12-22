@@ -1,0 +1,32 @@
+{% extends "admin/_layout.html" %}
+{% import "admin/_bars.html" as b with context %}
+{% block title %}App users{% endblock %}
+{% block admin %}
+<nav class="tabs" aria-label="Where the app came from">
+  <a href="{{ url_for('appusers.admin_app_users') }}" {% if only_play %}aria-current="page"{% endif %}>Google Play</a>
+  <a href="{{ url_for('appusers.admin_app_users', store='all') }}" {% if not only_play %}aria-current="page"{% endif %}>All (with APK files)</a>
+</nav>
+<div class="stat-grid">
+  <div class="card stat"><span class="muted small">Phones with the app</span><strong>{{ totals.all }}</strong></div>
+  <div class="card stat"><span class="muted small">New in 7 days</span><strong>{{ totals.week }}</strong></div>
+  <div class="card stat"><span class="muted small">Played something</span><strong>{{ totals.played }}</strong></div>
+  <div class="card stat"><span class="muted small">Used in 7 days</span><strong>{{ totals.active }}</strong></div>
+</div>
+<p class="muted small">A phone appears here when app version 2.5.9 or newer is opened on it. Google does not tell anyone the names of the people who download an app. Someone who downloads the app and never opens it is counted only in Play Console.</p>
+<div class="grid donate-grid">
+  <div class="card"><h2 class="h3">Countries</h2>{{ b.bars(countries) }}</div>
+  <div class="card"><h2 class="h3">Phones</h2>{{ b.bars(phones) }}</div>
+</div><br>
+<h2 class="h3">Newest phones</h2>
+{% if rows %}
+<div class="table-wrap" tabindex="0">
+<table class="events"><thead><tr><th>Installed</th><th>Phone</th><th>Country</th><th>Plays</th><th>Minutes</th><th>Days used</th><th>Last used (UTC)</th><th>App</th>{% if not only_play %}<th>From</th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}
+<tr><td class="nowrap">{{ r.installed_at[:10] }}</td><td class="nowrap">{{ r.phone }}{% if r.os %}<br><span class="muted small">Android {{ r.os }}</span>{% endif %}</td>
+<td class="nowrap">{{ r.flag }} {{ r.country }}</td>
+<td class="nowrap">{% if r.plays %}{{ r.plays }}{% else %}<span class="muted">not yet</span>{% endif %}</td><td>{{ r.minutes }}</td><td>{{ r.days_used }}</td>
+<td class="nowrap">{{ r.last_seen[:16] | replace('T', ' ') }}</td><td>{{ r.app_version }}</td>{% if not only_play %}<td>{{ r.store }}</td>{% endif %}</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<p class="muted">No phones yet.</p>{% endif %}
+{% endblock %}

@@ -16,7 +16,7 @@ from .security import csp_nonce, csrf_protect, csrf_token, current_user, securit
 from .settings import ads_active, get_settings
 from .util import human_size, render_markdown, valid_email
 
-__version__ = "1.7.62"
+__version__ = "1.7.63"
 
 
 # Scrapers and SEO-tool crawlers: they bring no visitors and load the small server. Search engines, AI-answer bots and
@@ -106,6 +106,8 @@ def create_app(overrides=None):
     app.register_blueprint(admin_bp)
     from .subscriptions import bp as subs_bp
     app.register_blueprint(subs_bp)
+    from .appusers import bp as appusers_bp
+    app.register_blueprint(appusers_bp)
 
     app.teardown_appcontext(dbmod.close_db)
     app.before_request(_block_bad_bots)
@@ -402,6 +404,14 @@ def _apply_setting_changes(app):
                 fixed = _re.sub(r"(### Android app subscription\n\n)[^\n]*", lambda m: m.group(1) + new_par, row["value"], count=1)
                 db.execute("UPDATE settings SET value = ? WHERE key = ?", (fixed, "privacy_md"))
             db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_privacy_app_v118", "1"))
+            db.commit()
+        # v1.7.63: the privacy policy tells people what the app's usage message contains
+        if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_privacy_app_usage",)):
+            from .settings import DEFAULTS as _D
+            note = "\n\n### Android app usage" + _D["privacy_md"].split("### Android app usage", 1)[1].split("\n### ", 1)[0].rstrip()
+            db.execute("UPDATE settings SET value = value || ? WHERE key = ? AND value NOT LIKE ?",
+                       (note, "privacy_md", "%### Android app usage%"))
+            db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_privacy_app_usage", "1"))
             db.commit()
         # v1.7.10: the privacy policy tells people what the Android subscription check stores
         if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_privacy_app_v110",)):

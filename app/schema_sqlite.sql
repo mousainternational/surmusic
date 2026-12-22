@@ -155,6 +155,21 @@ CREATE TABLE IF NOT EXISTS app_licenses (
   last_seen TEXT NOT NULL
 );
 
+-- Phones that use the Android app (random number per install, hashed; no names, no IP addresses)
+CREATE TABLE IF NOT EXISTS app_phones (
+  install_hash TEXT PRIMARY KEY,
+  phone TEXT NOT NULL DEFAULT '',
+  os TEXT NOT NULL DEFAULT '',
+  app_version TEXT NOT NULL DEFAULT '',
+  store TEXT NOT NULL DEFAULT '',
+  country TEXT NOT NULL DEFAULT '',
+  plays INTEGER NOT NULL DEFAULT 0,
+  minutes INTEGER NOT NULL DEFAULT 0,
+  days_used INTEGER NOT NULL DEFAULT 1,
+  installed_at TEXT NOT NULL,
+  last_seen TEXT NOT NULL
+);
+
 -- App subscription sold directly: one row per payment request (pending -> active / rejected), one phone per account
 CREATE TABLE IF NOT EXISTS app_subscriptions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -33,7 +33,7 @@ log = logging.getLogger(__name__)
 # Parents first (foreign keys). Big or throw-away tables (station lists, page views, plays, rate limits,
 # "live now") are NOT copied: they are rebuilt by themselves.
 TABLES = ["settings", "users", "user_2fa", "favorites", "station_likes", "reviews", "messages", "apps",
-          "media_blobs", "app_licenses", "app_subscriptions", "app_trials", "app_devices", "app_tokens"]
+          "media_blobs", "app_licenses", "app_subscriptions", "app_trials", "app_devices", "app_tokens", "app_phones"]
 FORMAT = "surmusic-snapshot-v1"
 FILE_PATH = "surmusic-data.json.gz.enc"
 MAX_BYTES = 20 * 1024 * 1024          # never push more than this (GitHub file limit is far higher)

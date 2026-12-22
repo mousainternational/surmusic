@@ -82,6 +82,10 @@ Sur Music is not directed at children under 13, and we do not knowingly collect 
 
 The Android app is free. Sur Music Pro (no ads) is a yearly subscription that you buy inside the app with Google Play. Google Play takes the payment and manages renewals and cancellation (Play Store → Payments & subscriptions); we never see your card, PIN or bank details. The app asks Google Play only whether the subscription is active on your account and keeps that answer on your phone for a few days. The app can also sign in with your Sur Music email and password (the password is not kept on the phone; the phone keeps a random sign-in token). To keep one account on one phone, the app sends a random number made when it is first opened, and our server stores only a fingerprint (hash) of it and of the token, with the date it was last used. This is not used for advertising and is not shared.
 
+### Android app usage
+
+When you open the Android app it tells our server, at most a few times a day, the phone model, Android and app version, the store it was installed from, how many times something was played and for how many minutes, so that we know how the app is used. The phone is known only by a random number made by the app, which changes when you reinstall it. We store the country of the connection, not the IP address, and no name, email or station names. This is not used for advertising, is not shared, and is deleted after 400 days without use.
+
 ### Your rights
 
 You can view, correct, download or delete your data from **My account**, or ask us through the Contact page.
