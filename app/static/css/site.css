@@ -2343,3 +2343,35 @@ body.page-home #toplayer { display: none; }
 .gbanner[data-eq="2"] .gb-bars { filter: hue-rotate(170deg); }
 .gbanner[data-eq="3"] .gb-bars { filter: hue-rotate(260deg) saturate(1.2); }
 @media (max-width: 700px) { .gb-chips { gap: 6px; } .gb-chip { padding: 7px 11px; font-size: .84rem; } .gbanner { padding-bottom: 205px; } }
+
+/* ---- Home player banner: fits every screen ----
+   The banner used to be a fixed 400-500px tall block, so on a laptop (about 600px of page height) it covered the whole screen and the
+   search box, radio and podcast lists below it were out of sight. Now sizes follow the window height, and on wide, low screens
+   the title and the buttons sit side by side instead of one under the other. Nothing is removed: every button is still there. */
+.gbanner { --gb-bars: clamp(52px, 14vh, 140px); min-height: 0; padding-top: clamp(14px, 3vh, 34px); padding-bottom: calc(var(--gb-bars) + 12px); }
+.gb-bars { height: var(--gb-bars); }
+.gb-h { font-size: clamp(1.5rem, .9rem + 1.5vw + .6vh, 2.7rem); }
+.gb-p { margin-top: 4px; }
+.gb-player { margin-top: clamp(8px, 1.6vh, 18px); }
+.gb-b { width: clamp(40px, 6.4vh, 54px); height: clamp(40px, 6.4vh, 54px); }
+.gb-main { width: clamp(54px, 9vh, 76px); height: clamp(54px, 9vh, 76px); }
+.gb-main svg { width: clamp(28px, 4.6vh, 38px); height: clamp(28px, 4.6vh, 38px); }
+.gb-now { margin-top: clamp(4px, 1vh, 10px); font-size: clamp(.95rem, .8rem + .5vh, 1.1rem); }
+.gb-extras { margin-top: clamp(8px, 1.4vh, 14px); }
+.gb-mymusic { padding: 7px 16px 7px 10px; }
+.gb-mymusic svg { width: 30px; height: 30px; padding: 6px; }
+.gb-chips { margin-top: clamp(8px, 1.4vh, 12px); }
+.gb-chip { padding: 6px 12px; font-size: .84rem; }
+.gb-disc { width: clamp(130px, 22vh, 300px); top: -24px; }
+@media (min-width: 900px) and (max-height: 820px) {
+  .gb-text { max-width: 82%; display: grid; grid-template-columns: minmax(250px, auto) minmax(0, 1fr); column-gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .gb-text > .gb-h, .gb-text > .gb-p, .gb-text > .gb-player, .gb-text > .gb-now { grid-column: 1; }
+  .gb-text > .gb-extras { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-top: 0; }
+  .gb-text > .gb-chips { grid-column: 2; grid-row: 3 / span 2; margin-top: 0; align-self: start; }
+  .gb-text > .gb-panel { grid-column: 1 / -1; }
+  .gb-now { max-width: 34ch; }
+}
+@media (max-height: 560px) and (min-width: 701px) { .gb-p { display: none; } .gbanner { --gb-bars: clamp(40px, 11vh, 80px); } }
+@media (max-height: 460px) { .gb-bars, .gb-notes { display: none; } .gbanner { padding-bottom: 14px; } .gb-disc { display: none; } }
+@media (max-width: 700px) { .gbanner { padding-bottom: calc(var(--gb-bars) + 12px); } .gb-bars { gap: 2px; padding: 0 4px; } .gb-text { max-width: 100%; } .gb-h { font-size: 1.45rem; } .gb-p { display: none; } .gb-chips { gap: 6px; } .gb-disc { width: 110px; right: -22px; top: -20px; opacity: .8; } }
+.gbanner { overflow: hidden; overflow: clip; }   /* the spinning disc is cut at the edge and can never scroll the banner sideways */
