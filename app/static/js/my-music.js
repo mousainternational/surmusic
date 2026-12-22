@@ -15,7 +15,7 @@
     var on = $("mm-shuffle").getAttribute("aria-pressed") === "true";
     function put(c, icon, text) { var l = c.querySelector(".gb-lb"); if (l) l.textContent = text; else c.textContent = icon + " " + text; }   // the home banner keeps its own drawn icon
     document.querySelectorAll('[data-act="shuffle"]').forEach(function (c) { c.setAttribute("aria-pressed", String(on)); put(c, "🔀", "Shuffle" + (on ? ": on" : "")); });
-    document.querySelectorAll('[data-act="repeat"]').forEach(function (c) { put(c, "🔁", $("mm-repeat").textContent); });
+    document.querySelectorAll('[data-act="repeat"]').forEach(function (c) { var t = $("mm-repeat").textContent; c.setAttribute("aria-pressed", String(/one/i.test(t))); c.title = t; put(c, "🔁", t); });
     document.querySelectorAll('[data-act="speed"]').forEach(function (c) { put(c, "⚡", (+$("mm-speed").value) + "×"); });
   }
   window.SurMyMusic = {

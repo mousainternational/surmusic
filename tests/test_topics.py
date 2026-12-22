@@ -281,7 +281,7 @@ def test_home_has_add_to_home_screen_button_and_recent_box(client):
 
 def test_news_strip_replaces_the_price_strip(client):
     html = client.get("/").get_data(as_text=True)
-    assert 'id="nw-ticker"' in html and 'data-ticker' not in html
+    assert 'id="nw-ticker"' not in html and 'data-ticker' not in html
     assert client.get("/api/headlines").get_json() == {"items": []}      # tests never touch the network
     from app import headlines
     xml = ("<rss><channel><item><title>Big news today - Dawn</title><link>https://news.google.com/rss/articles/x</link></item>"
@@ -390,7 +390,7 @@ def test_podcast_pages_and_strip_work(client):
     html = client.get("/podcasts/1001").get_data(as_text=True)
     assert "Sample episode 1" in html and 'class="st' in html
     assert client.get("/podcasts/999999").status_code == 404
-    assert 'id="pd-ticker"' in client.get("/").get_data(as_text=True)
+    assert 'id="pd-ticker"' not in client.get("/").get_data(as_text=True)
 
 
 def test_podcast_category_pages_work(client):

@@ -18,18 +18,18 @@
       </div>
       <div class="gb-now" id="gb-now" aria-live="polite"></div>
       <div class="gb-extras">
-        <label class="gb-mymusic" for="mm-files" role="button" tabindex="0" data-mm-add data-src="{{ asset('js/my-music.js') }}" title="Pick songs from your phone and play them in this player">
+        <label class="gb-mymusic" for="mm-files" role="button" tabindex="0" data-mm-add data-src="{{ asset('js/my-music.js') }}" title="Play my own songs: pick songs from your phone and play them in this player" aria-label="Play my own songs">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3z"/></svg>
-          <span><b>Play my own songs</b><small>Pick songs from your phone</small></span>
+          <span class="gb-mm-t"><b>My songs</b></span>
         </label>
-      </div>
       <div class="gb-chips" role="group" aria-label="Player options">
-        <button type="button" class="gb-chip" data-act="playlists" aria-expanded="false"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 12h12M4 18h7M18 15v6M15 18h6"/></svg><span class="gb-lb">Playlists</span></button>
-        <button type="button" class="gb-chip" data-act="shuffle" aria-pressed="false"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c1.6 0 2.9-.7 4-1.8M14 7.8C15.1 6.7 16.4 6 18 6h3"/><path d="m18 3 3 3-3 3M18 15l3 3-3 3"/></svg><span class="gb-lb">Shuffle</span></button>
-        <button type="button" class="gb-chip" data-act="repeat"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span class="gb-lb">Repeat: all</span></button>
-        <button type="button" class="gb-chip" data-act="speed" title="Playback speed"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 17a9 9 0 1 1 17.4 0M12 14l4-4"/></svg><span class="gb-lb">1×</span></button>
-        <button type="button" class="gb-chip" id="gb-sleep"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="gb-lb">Sleep timer</span></button>
-        <button type="button" class="gb-chip" id="gb-eq" title="Change the colours of the moving bars"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg><span class="gb-lb">Equalizer</span></button>
+        <button type="button" class="gb-chip" title="Playlists" data-act="playlists" aria-expanded="false"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h12M4 12h12M4 18h7M18 15v6M15 18h6"/></svg><span class="gb-lb">Playlists</span></button>
+        <button type="button" class="gb-chip" title="Shuffle" data-act="shuffle" aria-pressed="false"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c1.6 0 2.9-.7 4-1.8M14 7.8C15.1 6.7 16.4 6 18 6h3"/><path d="m18 3 3 3-3 3M18 15l3 3-3 3"/></svg><span class="gb-lb">Shuffle</span></button>
+        <button type="button" class="gb-chip" title="Repeat" data-act="repeat"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><span class="gb-lb">Repeat: all</span></button>
+        <button type="button" class="gb-chip" data-act="speed" title="Playback speed"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.3 17a9 9 0 1 1 17.4 0M12 14l4-4"/></svg><span class="gb-lb on">1×</span></button>
+        <button type="button" class="gb-chip" title="Sleep timer" id="gb-sleep"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="gb-lb">Sleep timer</span></button>
+        <button type="button" class="gb-chip" id="gb-eq" title="Change the colours of the moving bars"><svg class="gb-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21v-7M6 10V3M12 21v-9M12 8V3M18 21v-5M18 12V3M3 14h6M9 8h6M15 16h6"/></svg><span class="gb-lb">Equalizer</span></button>
+      </div>
       </div>
       <div class="gb-panel" id="gb-panel"></div>
     </div>
@@ -47,7 +47,7 @@
   var sl = $("gb-sleep");
   if (sl) sl.addEventListener("click", function () {
     var b = $("pl-sleep"); if (b) b.click();
-    setTimeout(function () { var t = $("pl-sleep-t"), x = t && t.textContent.trim(); var lb = sl.querySelector(".gb-lb"); if (lb) lb.textContent = x ? "Sleep: " + x : "Sleep timer"; }, 60);
+    setTimeout(function () { var t = $("pl-sleep-t"), x = t && t.textContent.trim(); var lb = sl.querySelector(".gb-lb"); if (lb) lb.textContent = x || "Sleep timer"; lb.classList.toggle("on", !!x); sl.setAttribute("aria-pressed", String(!!x)); }, 60);
   });
   var eq = $("gb-eq"), gb = $("gbanner"), n = 0;
   try { n = parseInt(localStorage.getItem("gb-eq") || "0", 10) || 0; } catch (e) {}
