@@ -13,9 +13,10 @@
   var speeds = ["0.5", "0.75", "1", "1.25", "1.5", "2"];
   function chips() {                                  // keep the buttons in the player bar and the big player in step with the panel
     var on = $("mm-shuffle").getAttribute("aria-pressed") === "true";
-    document.querySelectorAll('[data-act="shuffle"]').forEach(function (c) { c.setAttribute("aria-pressed", String(on)); c.textContent = "🔀 Shuffle" + (on ? ": on" : ""); });
-    document.querySelectorAll('[data-act="repeat"]').forEach(function (c) { c.textContent = "🔁 " + $("mm-repeat").textContent; });
-    document.querySelectorAll('[data-act="speed"]').forEach(function (c) { c.textContent = "⚡ " + (+$("mm-speed").value) + "×"; });
+    function put(c, icon, text) { var l = c.querySelector(".gb-lb"); if (l) l.textContent = text; else c.textContent = icon + " " + text; }   // the home banner keeps its own drawn icon
+    document.querySelectorAll('[data-act="shuffle"]').forEach(function (c) { c.setAttribute("aria-pressed", String(on)); put(c, "🔀", "Shuffle" + (on ? ": on" : "")); });
+    document.querySelectorAll('[data-act="repeat"]').forEach(function (c) { put(c, "🔁", $("mm-repeat").textContent); });
+    document.querySelectorAll('[data-act="speed"]').forEach(function (c) { put(c, "⚡", (+$("mm-speed").value) + "×"); });
   }
   window.SurMyMusic = {
     toggle: function () { setOpen(panel.hidden); }, open: function () { setOpen(true); },

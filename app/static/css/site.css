@@ -2364,7 +2364,7 @@ body.page-home #toplayer { display: none; }
 .gb-chip { padding: 6px 12px; font-size: .84rem; }
 .gb-disc { width: clamp(130px, 22vh, 300px); top: -24px; }
 @media (min-width: 900px) and (max-height: 820px) {
-  .gb-text { max-width: 82%; display: grid; grid-template-columns: minmax(250px, auto) minmax(0, 1fr); column-gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .gb-text { max-width: 90%; display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); column-gap: clamp(20px, 3vw, 44px); align-items: start; }
   .gb-text > .gb-h, .gb-text > .gb-p, .gb-text > .gb-player, .gb-text > .gb-now { grid-column: 1; }
   .gb-text > .gb-extras { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-top: 0; }
   .gb-text > .gb-chips { grid-column: 2; grid-row: 3 / span 2; margin-top: 0; align-self: start; }
@@ -2375,3 +2375,25 @@ body.page-home #toplayer { display: none; }
 @media (max-height: 460px) { .gb-bars, .gb-notes { display: none; } .gbanner { padding-bottom: 14px; } .gb-disc { display: none; } }
 @media (max-width: 700px) { .gbanner { padding-bottom: calc(var(--gb-bars) + 12px); } .gb-bars { gap: 2px; padding: 0 4px; } .gb-text { max-width: 100%; } .gb-h { font-size: 1.45rem; } .gb-p { display: none; } .gb-chips { gap: 6px; } .gb-disc { width: 110px; right: -22px; top: -20px; opacity: .8; } }
 .gbanner { overflow: hidden; overflow: clip; }   /* the spinning disc is cut at the edge and can never scroll the banner sideways */
+
+/* ---- Home player buttons: real buttons in an even grid, with drawn icons (the old emoji icons showed as little coloured squares on some Windows PCs) ---- */
+.gb-extras { display: block; }
+.gb-mymusic { display: flex; width: 100%; max-width: 520px; box-sizing: border-box; border-radius: 14px; }
+.gb-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 520px; }
+.gb-chip { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; height: 42px; padding: 0 12px; border-radius: 12px; box-sizing: border-box;
+  font-size: .86rem; font-weight: 650; letter-spacing: .01em; line-height: 1; white-space: nowrap; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.34);
+  box-shadow: 0 2px 8px rgba(40,0,70,.18); transition: background .15s, color .15s, transform .12s, box-shadow .15s; }
+.gb-chip .gb-ic { width: 19px; height: 19px; flex: none; }
+.gb-chip .gb-lb { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gb-chip:hover { background: rgba(255,255,255,.28); box-shadow: 0 4px 12px rgba(40,0,70,.28); }
+.gb-chip:active { transform: scale(.96); }
+.gb-chip[aria-pressed="true"], .gb-chip[aria-expanded="true"] { background: #fff; color: #b3206b; border-color: #fff; box-shadow: 0 4px 14px rgba(40,0,70,.3); }
+.gbanner[data-eq="1"] #gb-eq, .gbanner[data-eq="2"] #gb-eq, .gbanner[data-eq="3"] #gb-eq { background: rgba(255,255,255,.26); }
+@media (max-width: 560px) {
+  .gb-chips { gap: 6px; }
+  .gb-chip { flex-direction: column; justify-content: center; gap: 4px; height: 56px; padding: 6px 4px; font-size: .74rem; text-align: center; }
+  .gb-chip .gb-ic { width: 20px; height: 20px; }
+  .gb-chip .gb-lb { max-width: 100%; }
+  .gb-mymusic { max-width: none; }
+}
+@media (min-width: 900px) and (max-height: 820px) { .gb-chips, .gb-mymusic { max-width: 100%; } .gb-text > .gb-extras { grid-row: 1 / span 2; } .gb-chip { height: 40px; } }
