@@ -1,6 +1,6 @@
 """Who uses the Android app: phone model, country, store, plays and minutes, for the owner's admin page.
 
-The app (from 2.5.9) sends a small message to /api/app/usage when it is opened, at most once a day, and after listening.
+The app (from 2.5.7) sends a small message to /api/app/usage when it is opened, at most once a day, and after listening.
 Google Play never tells anybody the names of the people who download an app, so each phone is known only by a random
 number made by the app. The country comes from the connection; the IP address itself is not stored.
 """
