@@ -84,6 +84,14 @@ class Config:
     MAIL_FROM_EMAIL = os.environ.get("MAIL_FROM_EMAIL", "noreply@surmusicradio.com")
     MAIL_FROM_NAME = os.environ.get("MAIL_FROM_NAME", "Sur Music")
 
+    # Google Search Console in the admin panel (app/gsc.py). The client ID is public; the secret is set only as the
+    # GOOGLE_CLIENT_SECRET environment variable on the server, never in the code.
+    GOOGLE_CLIENT_ID = os.environ.get(
+        "GOOGLE_CLIENT_ID", "497187304030-iiapotqfic3f3pf0q5v2m5lk6nm653j5.apps.googleusercontent.com")
+    GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+    # Empty = SITE_URL + /admin/search-console/callback
+    GOOGLE_REDIRECT_URI = os.environ.get("GOOGLE_REDIRECT_URI", "")
+
     # Optional SMTP for contact-form email delivery.
     SMTP_HOST = os.environ.get("SMTP_HOST", "")
     SMTP_PORT = _int("SMTP_PORT", 587)

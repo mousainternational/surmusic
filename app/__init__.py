@@ -108,6 +108,8 @@ def create_app(overrides=None):
     app.register_blueprint(subs_bp)
     from .appusers import bp as appusers_bp
     app.register_blueprint(appusers_bp)
+    from .gsc import bp as gsc_bp
+    app.register_blueprint(gsc_bp)
 
     app.teardown_appcontext(dbmod.close_db)
     app.before_request(_block_bad_bots)

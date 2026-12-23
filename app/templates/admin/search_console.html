@@ -1,0 +1,49 @@
+{% extends "admin/_layout.html" %}
+{% block title %}Search Console{% endblock %}
+{% macro table(rows, first) %}
+  {% if rows %}
+  <table><thead><tr><th>{{ first }}</th><th>Clicks</th><th>Shown</th><th>CTR</th><th>Position</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.key }}</td><td>{{ r.clicks }}</td><td>{{ r.impressions }}</td><td>{{ r.ctr }}%</td><td>{{ r.position }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="muted">Google has no data here yet.</p>{% endif %}
+{% endmacro %}
+{% block admin %}
+{% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+<div class="card">
+  {% if not configured %}
+  <h2>Not set up yet</h2>
+  <p>Set <code>GOOGLE_CLIENT_SECRET</code> in the server's <code>.env</code> file and restart the site. Never paste it on this page.</p>
+  {% elif not connected %}
+  <h2>Connect Google Search Console</h2>
+  <p>Read-only access: this site can see your search numbers and cannot change anything.</p>
+  <p><a class="btn" href="{{ url_for('gsc.connect') }}">Connect Google Search Console</a></p>
+  {% else %}
+  <h2>Connected</h2>
+  {% if sites %}
+  <form method="post" action="{{ url_for('gsc.choose') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="gsc-site">Property</label>
+    <select id="gsc-site" name="site">{% if not site %}<option value="">Choose…</option>{% endif %}{% for s in sites %}<option value="{{ s }}" {% if s == site %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+    <button class="btn btn-sm">Show</button>
+  </form>
+  {% elif not error %}<p>This Google account has no verified Search Console property.</p>{% endif %}
+  <form method="post" action="{{ url_for('gsc.disconnect') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('gsc.connect') }}">Connect again</a>
+    <button class="btn btn-sm btn-ghost">Disconnect</button>
+  </form>
+  {% endif %}
+  <p class="help">Redirect address that must be in Google Cloud, letter for letter: <code>{{ redirect_uri }}</code></p>
+</div>
+{% if data %}
+<div class="card table-wrap">
+  <h2>Last 28 days</h2>
+  <p class="help">{{ data['from'] }} to {{ data['to'] }}. Google's numbers arrive 2 to 3 days late.</p>
+  {% if data.total %}
+  <table><thead><tr><th>Clicks</th><th>Shown</th><th>CTR</th><th>Average position</th></tr></thead>
+  <tbody><tr><td>{{ data.total.clicks }}</td><td>{{ data.total.impressions }}</td><td>{{ data.total.ctr }}%</td><td>{{ data.total.position }}</td></tr></tbody></table>
+  {% else %}<p class="muted">Google has no search data for this property in this period yet.</p>{% endif %}
+</div>
+<div class="card table-wrap"><h2>Top searches</h2>{{ table(data.queries, 'Search') }}</div>
+<div class="card table-wrap"><h2>Top pages</h2>{{ table(data.pages, 'Page') }}</div>
+{% endif %}
+{% endblock %}

@@ -16,6 +16,7 @@
       <a href="{{ url_for('admin.dashboard') }}" {% if p == '/admin/' %}aria-current="page"{% endif %}>Dashboard</a>
       <a href="{{ url_for('admin.live') }}" {% if p.startswith('/admin/live') %}aria-current="page"{% endif %}>🔴 Live now</a>
       <a href="{{ url_for('admin.analytics_page') }}" {% if p.startswith('/admin/analytics') %}aria-current="page"{% endif %}>Analytics</a>
+      <a href="{{ url_for('gsc.page') }}" {% if p.startswith('/admin/search-console') %}aria-current="page"{% endif %}>Search Console</a>
       <a href="{{ url_for('admin.activity') }}" {% if p.startswith('/admin/activity') %}aria-current="page"{% endif %}>Activity log</a>
       <a href="{{ url_for('admin.users') }}" {% if p.startswith('/admin/users') %}aria-current="page"{% endif %}>Users</a>
       <a href="{{ url_for('admin.ads') }}" {% if p.startswith('/admin/ads') %}aria-current="page"{% endif %}>Ads (AdSense)</a>
