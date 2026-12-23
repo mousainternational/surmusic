@@ -80,7 +80,7 @@ def organization_ld():
         "@type": "Organization",
         "name": s["owner_name"],
         "alternateName": s["owner_brand"],
-        "logo": absolute(url_for("static", filename="img/mish-logo-512.png")),
+        "logo": absolute(url_for("static", filename="img/mousa-globe-512.png")),
         "brand": {"@type": "Brand", "name": "Sur Music Radio", "alternateName": "Sur Music", "url": absolute("/"),
                   "logo": absolute(url_for("static", filename="img/surmusic-logo.svg"))},
     }
@@ -205,7 +205,7 @@ def article_ld(post, author):
         "dateModified": post.get("updated", post["date"]), "inLanguage": "en",
         "author": {"@type": "Organization", "name": s["owner_name"]},
         "publisher": {"@type": "Organization", "name": s["owner_name"],
-                      "logo": {"@type": "ImageObject", "url": absolute(url_for("static", filename="img/mish-logo-512.png"))}},
+                      "logo": {"@type": "ImageObject", "url": absolute(url_for("static", filename="img/mousa-globe-512.png"))}},
         "mainEntityOfPage": absolute(f"/blog/{post['slug']}"),
         "image": absolute(url_for("static", filename="img/og-default.png")),
     }

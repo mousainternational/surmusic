@@ -182,7 +182,7 @@
         <span class="brand-text"><strong>{{ S.site_full_name }}</strong><small>{{ S.tagline }}</small></span>
       </a>
       <p class="made-by">
-        <img src="{{ url_for('static', filename='img/mish-logo.svg') }}" alt="MISH logo" width="28" height="28">
+        <img src="{{ url_for('static', filename='img/mousa-globe-512.png') }}" alt="Mousa International logo" width="28" height="28">
         <span>A product of {% if S.owner_url %}<a href="{{ S.owner_url }}" rel="noopener">{{ S.owner_brand }} — {{ S.owner_name }}</a>{% else %}<strong>{{ S.owner_brand }} — {{ S.owner_name }}</strong>{% endif %}</span>
       </p>
       {%- set socials = [('social_facebook','Facebook'),('social_youtube','YouTube'),('social_x','X'),('social_instagram','Instagram'),('social_tiktok','TikTok')] %}
