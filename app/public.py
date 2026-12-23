@@ -1851,6 +1851,9 @@ def _station_title(st):
     return f"{name} Live — {country} Radio Online Free"
 
 
+SITEMAP_MAIN_STATIONS = 1000   # the sitemap lists the best pages first: Google reads a new site slowly (Search Console Dec 2026: 45k pages "discovered", 562 read), so the most useful pages go first
+SITEMAP_DIR_CHUNKS = 1         # of the world station directory only the first (most listened) chunk is advertised; every page stays open and linked
+SITEMAP_PODCASTS_PER_CAT = 10  # the most popular shows of each podcast list
 STATION_MIN_DETAILS = 2    # of genres, language, city/state, website: fewer than this and the page is little more than a player
 
 
@@ -2940,7 +2943,7 @@ def robots():
         body += f"User-agent: {b}\n" + rules + "\n"
     body += f"Sitemap: {site}/sitemap.xml\n"
     from . import directory
-    for n in directory.chunks():
+    for n in list(directory.chunks())[:SITEMAP_DIR_CHUNKS]:
         body += f"Sitemap: {site}/sitemap-stations-{n}.xml\n"
     return Response(body, mimetype="text/plain")
 
@@ -3398,7 +3401,7 @@ def sitemap():
             pages += [f"{topic_path(gslug)}/{slugify(n)}" for n, c in _state_counts(without_blocked(stations), top=1000)
                       if c >= REGION_PAGE_MIN and slugify(n) not in ("item", gslug)]
         for st in without_blocked(stations):
-            if isinstance(st, dict) and st.get("uuid") and st["uuid"] not in seen and len(seen) < 45000 \
+            if isinstance(st, dict) and st.get("uuid") and st["uuid"] not in seen and len(seen) < SITEMAP_MAIN_STATIONS \
                     and strong_station(st):
                 seen.add(st["uuid"])
                 pages.append(station_path(st))
@@ -3412,8 +3415,8 @@ def sitemap():
                 pass
     from . import podcasts as _pods
     for _t, rows in list(_pods._cat.values()):                    # every podcast show page the site lists
-        for r in rows or []:
-            if r.get("id") and str(r["id"]) not in _pods._gone and len(pages) < 45000:
+        for r in list(rows or [])[:SITEMAP_PODCASTS_PER_CAT]:
+            if r.get("id") and str(r["id"]) not in _pods._gone:
                 pages.append(f"/podcasts/{r['id']}")
     from . import directory as _dir
     known_first = {(x.get("name") or "?").strip()[:1].lower() for x in radio.known_stations()}
@@ -3446,6 +3449,8 @@ def sitemap_stations(n):
     stations = directory.chunk_stations(n)
     if not stations:
         abort(404)
+    if n >= SITEMAP_DIR_CHUNKS:                      # later chunks: a valid empty list (their pages stay open, they are just not advertised)
+        stations = []
     site = current_app.config["SITE_URL"]
     day = directory.built_on()                       # the day this list was last rebuilt from its source
     stamp = f"<lastmod>{day}</lastmod>" if day else ""

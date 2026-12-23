@@ -286,7 +286,7 @@ def test_weak_station_pages_stay_out_of_google_but_still_work(client, monkeypatc
     page = client.get(public.station_path(strong)).get_data(as_text=True)
     assert 'content="index, follow' in page
     monkeypatch.setattr(directory, "chunk_stations", lambda n: [weak, strong])
-    xml = client.get("/sitemap-stations-1.xml").get_data(as_text=True)
+    xml = client.get("/sitemap-stations-0.xml").get_data(as_text=True)
     assert "strong-1" in xml and "weak-1" not in xml
 
 
@@ -741,3 +741,15 @@ def test_about_page_tells_who_we_are_and_makes_no_false_claims(client):
     for project in ("https://crawlo.mousainternational.com", "https://tools.mousainternational.com", "Business Management", "Tailor Master"):
         assert project in html, project
     assert "in their testing period" in html                 # not on Google Play yet: change this line when they are released
+
+
+def test_sitemap_advertises_only_the_best_pages_first(client):
+    """Google reads a new site slowly: robots.txt lists only the first directory chunk(s); later ones are a valid empty list."""
+    from app import public
+    robots = client.get("/robots.txt").get_data(as_text=True)
+    assert robots.count("sitemap-stations-") <= public.SITEMAP_DIR_CHUNKS
+    late = client.get(f"/sitemap-stations-{public.SITEMAP_DIR_CHUNKS + 5}.xml")
+    assert late.status_code in (200, 404)
+    if late.status_code == 200:
+        assert "<loc>" not in late.get_data(as_text=True)
+    assert public.SITEMAP_MAIN_STATIONS <= 3000 and public.SITEMAP_PODCASTS_PER_CAT <= 30
