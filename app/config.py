@@ -24,6 +24,8 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "")
 
     # Public URL used for canonical links, sitemap and social tags (no trailing slash).
+    # Google Analytics 4 (public pages only). Set GA_MEASUREMENT_ID to an empty value to switch it off.
+    GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "G-9KG8VWCT36").strip()
     SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")
 
     # Database: sqlite:///path/to/file.db  or  postgresql://user:pass@host:5432/db

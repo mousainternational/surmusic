@@ -7,6 +7,13 @@
   <a href="{{ url_for('admin.analytics_page', days=d) }}" {% if days == d %}aria-current="page"{% endif %}>{{ l }}</a>
   {% endfor %}
 </nav>
+{% if config.GA_MEASUREMENT_ID %}
+<div class="card">
+  <h2 class="h3">Google Analytics</h2>
+  <p class="small muted">Code on this website: {{ config.GA_MEASUREMENT_ID }} (stream: Sur Music). Sign in with the Google account that owns it.</p>
+  <p><a href="https://analytics.google.com/analytics/web/#/a421875386p571518163/reports/intelligenthome" target="_blank" rel="noopener">Open Google Analytics reports ↗</a></p>
+</div><br>
+{% endif %}
 {% set t = a.totals %}
 <div class="stat-grid">
   <div class="card stat"><span class="muted small">Unique visitors</span><strong>{{ t.visitors }}</strong></div>

@@ -26,6 +26,18 @@ BAD_BOTS = ("semrush", "ahrefs", "mj12bot", "dotbot", "blexbot", "dataforseo", "
             "turnitin")
 
 
+# Pages with private addresses (sign-in, password reset and unsubscribe links carry tokens) are never sent to Google.
+NO_GA_PATHS = ("/admin", "/account", "/login", "/signup", "/forgot", "/reset", "/verify", "/unsubscribe")
+
+
+def _google_analytics_id():
+    from flask import current_app
+    from . import analytics
+    if request.path.startswith(NO_GA_PATHS) or analytics.is_owner_device() or analytics.is_bot():
+        return ""
+    return current_app.config.get("GA_MEASUREMENT_ID", "")
+
+
 def _no_ads_for_this_visitor():
     """Robots and the owner's own devices never get the AdSense code: nothing for a bot to click, no accidental own clicks."""
     from . import analytics
@@ -179,6 +191,7 @@ def create_app(overrides=None):
             "csp_nonce": csp_nonce,
             "user": current_user(),
             "ads_on": ads_active() and not _no_ads_for_this_visitor(),
+            "ga_id": _google_analytics_id(),
             "now_year": datetime.now().year,
             "geoip_on": _geo_available(),
             "app_version": __version__,

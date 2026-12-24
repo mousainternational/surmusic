@@ -10,6 +10,10 @@
     <h3>Analytics in use</h3>
     <p>This website uses Plausible Analytics, which does not use cookies and does not collect personal data. It counts page views in aggregate.</p>
     {% endif %}
+    {% if request.path in ('/privacy', '/cookies') and config.GA_MEASUREMENT_ID %}
+    <h3>Google Analytics</h3>
+    <p>We use Google Analytics to count visits and see which pages are useful. Google receives details such as the pages viewed, device and browser type and approximate location, and normally sets cookies (names starting with <code>_ga</code>, kept up to two years). In the EEA, the United Kingdom and Switzerland these cookies are not set. Advertising signals are switched off for Analytics. It is not used on sign-in, account or admin pages. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a>.</p>
+    {% endif %}
     <p class="small muted">Last updated: {{ S.policies_updated }} · {{ S.site_full_name }} by {{ S.owner_name }}</p>
   </div>
 </div>

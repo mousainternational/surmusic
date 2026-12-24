@@ -50,6 +50,17 @@
   {%- if ads_on and not request.path.startswith(('/admin', '/account')) %}
   <script async nonce="{{ csp_nonce() }}" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ S.adsense_client }}" crossorigin="anonymous"></script>
   {%- endif %}
+  {%- if ga_id %}
+  <script async nonce="{{ csp_nonce() }}" src="https://www.googletagmanager.com/gtag/js?id={{ ga_id }}"></script>
+  <script nonce="{{ csp_nonce() }}">
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','CH','GB']});
+    gtag('js', new Date());
+    gtag('config', '{{ ga_id }}', {allow_google_signals: false, allow_ad_personalization_signals: false});
+  </script>
+  {%- endif %}
   {%- if S.analytics_provider == 'plausible' and S.analytics_domain and not request.path.startswith('/admin') %}
   <script defer nonce="{{ csp_nonce() }}" data-domain="{{ S.analytics_domain }}" src="https://plausible.io/js/script.js"></script>
   {%- endif %}

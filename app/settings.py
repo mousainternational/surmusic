@@ -238,7 +238,7 @@ DEFAULTS = {
     "donation_disclaimer_md": DONATION_DISCLAIMER_MD,
     "cookies_md": COOKIES_MD,
     "faq_md": FAQ_MD,
-    "policies_updated": "2026-10-28",
+    "policies_updated": "2026-12-24",
     # donations (same details as the MISH website)
     "donation_purpose_md": "Your support pays for servers, development and new features for Sur Music and other free software from Mousa International Software House.",
     "refund_policy_md": REFUND_POLICY_MD,
