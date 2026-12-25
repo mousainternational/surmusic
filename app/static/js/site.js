@@ -192,18 +192,6 @@
     box.addEventListener("click", shut); document.addEventListener("keydown", onKey);
   });
 
-  // ---------- show password ----------
-  document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-show]");
-    if (!b) return;
-    var input = document.querySelector(b.getAttribute("data-show"));
-    if (!input) return;
-    var show = input.type === "password";
-    input.type = show ? "text" : "password";
-    b.textContent = show ? "Hide" : "Show";
-    b.setAttribute("aria-label", show ? "Hide password" : "Show password");
-  });
-
   // ---------- Admin messages: select all / delete selected ----------
   function bulkInit() {
     var all = document.getElementById("pick-all"), btn = document.getElementById("bulk-del"), n = document.getElementById("bulk-n");

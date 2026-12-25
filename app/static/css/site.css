@@ -466,9 +466,6 @@ a.stat { color: var(--text); text-decoration: none; } a.stat:hover { border-colo
 .auth-card { width: 100%; max-width: 440px; }
 .auth-brand { margin-bottom: 14px; }
 .auth-card h1 { margin-top: 6px; }
-.pw-field { position: relative; }
-.pw-field input { padding-right: 70px !important; }
-.pw-show { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: var(--surface-2); color: var(--text); border-radius: 8px; padding: 6px 10px; font: 600 .8rem inherit; font-family: inherit; cursor: pointer; }
 .check a { font-weight: 600; }
 
 /* account / misc */
@@ -554,7 +551,6 @@ details.warn-list ul { margin-top: 10px; }
 }
 .crumbs a { display: inline-block; padding: 8px 4px; margin: -8px -4px; }
 .section-head a { display: inline-block; padding: 8px 4px; margin: -8px -4px; }
-.pw-show { min-height: 36px; min-width: 52px; }
 input[type="file"] { min-height: 44px; padding: 8px; }
 details > summary { padding-block: 7px; cursor: pointer; }
 .donate-grid { grid-template-columns: minmax(0, 1fr); }

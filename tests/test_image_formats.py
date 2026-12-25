@@ -20,3 +20,10 @@ def test_other_formats_are_never_read(app, fmt):
 def test_owl_can_read_the_proof_of_ownership(client):
     r = client.get("/.well-known/owl.txt")
     assert r.status_code == 200 and r.get_data(as_text=True).startswith("owl-verify=")
+
+
+def test_every_password_field_gets_the_eye(client):
+    for path in ("/login", "/signup"):
+        page = client.get(path).get_data(as_text=True)
+        assert "js/eye.js" in page and "data-show" not in page      # one eye, not a second button
+    assert client.get("/static/js/eye.js").status_code == 200

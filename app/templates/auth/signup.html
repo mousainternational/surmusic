@@ -15,7 +15,6 @@
   <label for="password">Password <span class="muted">(at least 10 characters)</span></label>
   <div class="pw-field">
     <input id="password" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password" {% if errors.get('password') %}aria-invalid="true" aria-describedby="err-password"{% endif %}>
-    <button type="button" class="pw-show" data-show="#password" aria-label="Show password">Show</button>
   </div>
   {{ ui.field_error(errors, 'password') }}
   <label for="password2">Repeat password</label>
