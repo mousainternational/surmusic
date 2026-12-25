@@ -93,9 +93,6 @@ Everything Islamic is on one page: [Islam on Sur Music](/islam), with Quran reci
 ### Can I listen to live cricket commentary?
 Yes. Open the [sports and cricket radio page](/genre/sports) for live commentary and sports talk. Many stations carry match commentary during big games such as the PSL, Asia Cup, IPL and international series, but what is on air depends on the station, so check the page when a match is on. There is also a [guide to cricket commentary on the radio](/blog/listen-to-live-cricket-commentary-on-radio).
 
-### Where can I see today's gold rate and dollar rate?
-The [markets page](/markets) shows the gold rate per tola and per gram, the silver rate, the dollar rate (USD to PKR), euro, pound, dirham and riyal rates, and the Bitcoin price, updated automatically.
-
 ### Do I need an app or an account?
 No. Open the site and press play. A free account is only needed to save favourites.
 
@@ -105,32 +102,6 @@ Each station is run by its own broadcaster, so a stream can drop or move. Try an
 ### Is Sur Music free?
 Yes. Listening is free. The site is supported by ads and optional donations."""
 
-MARKETS_FAQ = """### What is the gold price per tola in Pakistan today?
-The table on this page shows the international gold price converted to Pakistani rupees using today's dollar rate. One tola is 11.6638 grams. Local jewellers and bullion markets add their own premium, so the shop rate is usually a little different.
-
-### How is the gold rate in Pakistan, India, the UAE and Saudi Arabia worked out?
-We take the international gold price in US dollars per ounce (31.1035 grams), convert it to local money with the daily exchange rate, and divide by the weight. It is the pure (24 carat) spot value, not a shop price.
-
-### What are today's currency rates for the euro, pound, dirham and riyal in Pakistani rupees?
-The exchange-rate table shows each of them in rupees, worked out from the daily international rates. Banks and open-market money changers use slightly different buying and selling rates, so use these for a quick idea only.
-
-### What is the dollar rate in Pakistan today (USD to PKR)?
-The exchange-rate table shows how many Pakistani rupees one US dollar buys. The number comes from a daily international rate. The open-market and bank rates can differ by a few rupees.
-
-### Why does the gold price go up in a war or a crisis?
-Many investors and central banks treat gold as a safe place to keep value when markets are nervous, for example during wars, political shocks or when the dollar weakens. This often pushes demand and the price up, but it is not guaranteed.
-
-### What moves Bitcoin and other crypto prices?
-Demand from buyers and investors, news about rules and big companies, interest rates, and the mood of the wider market. Crypto prices can move very fast in both directions.
-
-### How often are the prices updated?
-Crypto about every two minutes, gold and silver about every five minutes, and exchange rates about twice a day. Free data sources can be delayed or briefly unavailable, so a missing row simply means the source did not answer.
-
-### Is this financial advice?
-No. These prices are for information only and may be delayed or different from the price at which you can buy or sell. Do not trade or invest based on this page alone.
-
-### Where can I listen to live business and world news?
-Open the [news radio page](/genre/news), [world news radio](/genre/english-news) or [talk radio](/genre/talk) for live broadcasts about markets, politics and world events, in English, Urdu, Arabic, Hindi and more."""
 
 LIVE_NEWS_FAQ = """### How can I listen to live US midterm election coverage on the radio?
 Open the [news radio page](/genre/news), [world news radio](/genre/english-news) and [talk radio](/genre/talk), or the [USA radio page](/country/usa) for American stations. Many news and talk stations run special election coverage on election night, but what is on air depends on the station, so check the station while the results come in.

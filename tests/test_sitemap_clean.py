@@ -28,10 +28,3 @@ def test_letter_pages_not_in_sitemap_when_empty(client, monkeypatch):
     assert not [u for u in locs if "/stations/" in u]
 
 
-def test_letter_page_listed_when_it_has_stations(client, monkeypatch):
-    monkeypatch.setattr(directory, "by_letter",
-                        lambda letter, limit=200, offset=0, app=None: ([{"name": "x"}], 1) if letter == "q" else ([], 0))
-    monkeypatch.setattr(radio, "known_stations", lambda: [])
-    locs = _locs(client.get("/sitemap.xml").get_data(as_text=True))
-    assert [u for u in locs if u.endswith("/stations/q")]
-    assert not [u for u in locs if u.endswith("/stations/a")]

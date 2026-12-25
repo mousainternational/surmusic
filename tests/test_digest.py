@@ -22,7 +22,7 @@ def test_weekly_message_only_for_opted_in_confirmed_members_within_limit(app):
         n = digest.send_due(db, lambda to, subject, body: sent.append((to, body)) or "sent", "https://x.test",
                             [{"term": "Big match", "t": "Fans arrive"}], [{"t": "World headline"}], limit=250, pause=0)
         assert n == 2 and len(sent) == 2 and not any("pending@" in to for to, _ in sent)
-        assert "Fans arrive" in sent[0][1] and "/unsubscribe/" in sent[0][1] and "World headline" in sent[0][1]
+        assert "TRENDING" not in sent[0][1] and "/unsubscribe/" in sent[0][1] and "World headline" in sent[0][1]
         again = digest.send_due(db, lambda to, subject, body: "sent", "https://x.test", [], [], limit=250, pause=0)
         assert again == 0                                              # once a week: nobody is mailed twice
         assert digest.sent_today(db) == 2

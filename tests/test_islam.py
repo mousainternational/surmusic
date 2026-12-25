@@ -15,7 +15,7 @@ def test_islam_page_has_names_questions_and_schema(client):
 
 
 def test_links_on_islam_page_and_questions_are_real(client):
-    texts = [client.get("/islam").get_data(as_text=True), islam.ISLAM_FAQ, islam.HOME_FAQ, islam.MARKETS_FAQ, islam.LIVE_NEWS_FAQ,
+    texts = [client.get("/islam").get_data(as_text=True), islam.ISLAM_FAQ, islam.HOME_FAQ, islam.LIVE_NEWS_FAQ,
              client.get("/live-news").get_data(as_text=True)]
     hrefs = set()
     for t in texts:

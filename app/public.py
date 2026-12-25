@@ -23,8 +23,7 @@ from .mailer import send_mail
 from .security import csp_nonce, current_user, ip_hash, rate_limited
 from . import blog as blog_data
 from . import islam as islam_data
-from . import markets
-from . import trends
+from . import main_pages
 from . import digest
 from . import weather
 from . import today as today_news
@@ -121,15 +120,6 @@ def _nav_tabs(active=""):
         if sl in TOPICS and not radio.known_empty(sl):
             subs.append((topic_path(sl), lb, False))
     tabs.append({"key": "accessibility", "label": "Accessibility", "on": here_a11y, "subs": subs})
-    # A–Z directory next to the categories (like the big directories): every letter, plus Top 100 and Pakistan FM.
-    here_az = request.path.startswith("/stations/") or request.path == "/top-100"
-    if here_az:
-        for t in tabs:
-            t["on"] = False
-    az = [("/top-100", "Top 100", request.path == "/top-100")]     # Pakistan FM lives on the Pakistan pages, not here
-    az += [(f"/stations/{c}", c.upper(), request.path == f"/stations/{c}") for c in LETTERS]
-    az.append(("/stations/0", "0–9", request.path == "/stations/0"))
-    tabs.append({"key": "az", "label": "A–Z", "on": here_az, "subs": az})
     return tabs
 
 
@@ -246,9 +236,6 @@ def _footer_places():
     return countries, provinces
 
 
-@bp.app_template_global("market_ticker")
-def _market_ticker():
-    return markets.ticker()
 
 
 @bp.app_template_global("type_menu")
@@ -949,30 +936,6 @@ def _flag_grid():
     return sorted(rows, key=lambda r: r[1].lower())              # A to Z
 
 
-@bp.app_template_global("trend_logos")
-def _trend_logos(items):
-    """A channel logo for each trending row: a different top station of the page the row opens (saved lists only, no network)."""
-    from . import radio
-    pools, used, out = {}, {}, []
-    for r in items:
-        href = r.get("href", "")
-        slug = href.strip("/").split("/")[-1]
-        if href not in pools:
-            lst = None
-            for key in ("genre:" + slug, "cat:" + slug):
-                try:
-                    lst = radio._peek(key)
-                except Exception:
-                    lst = None
-                if lst:
-                    break
-            pools[href] = [s for s in (lst or []) if isinstance(s, dict) and s.get("favicon")][:12]
-        pool, n = pools[href], used.get(href, 0)
-        used[href] = n + 1
-        out.append(pool[n % len(pool)] if pool else None)
-    return out
-
-
 @bp.app_template_global("find_filters")
 def _find_filters():
     return _home_filters()
@@ -1000,11 +963,10 @@ def home():
     stations, error = _stations_for("bollywood")
     meta = build_meta(page="home", canonical_path="/")
     return render_template("home.html", meta=meta, stations=protect(stations[:60]), error=error, cat="bollywood",
-                           popular=_popular(), home_faq=islam_data.HOME_FAQ, market_sections=markets.view(),
+                           popular=_popular(), home_faq=islam_data.HOME_FAQ,
                            guides=blog_data.posts_sorted()[:3],
                            pod_cats=sorted(((k, v[0]) for k, v in podcasts.CATEGORIES.items() if not k.startswith("top-")), key=lambda x: x[1].lower()),
                            filters=_home_filters(), radio_rows=_radio_rows(RADIO_ROWS[:5]),
-                           trending=_trend_rows(trends.top(6)),
                            ld=[website_ld(), webapp_ld(), organization_ld(), faq_ld(islam_data.HOME_FAQ)])
 
 
@@ -1044,11 +1006,13 @@ def category(cat):
     stations, error = _stations_for(cat)
     info = dict(CATEGORY_PAGES[cat], label=_WOODS_Q[cat][1])
     meta = build_meta(info["seo_title"], info["description"], page=cat)
+    article = main_pages.ARTICLES.get(f"/{cat}", "")
     news = _woods_news(cat)[:8]
     shown = {n["t"].lower()[:60] for n in news}
     soon = [x for x in _woods_news(cat, upcoming=True) if x["t"].lower()[:60] not in shown][:6]
     return render_template("category.html", meta=meta, stations=protect(stations[:300]), error=error, cat=cat, info=info,
                            news=news, soon=soon, topic_guides=_guides_for(f"/{cat}"),
+                           article=article, main_links=main_pages.others(f"/{cat}"),
                            ld=[breadcrumb_ld([("Home", "/"), (info["h1"].split(" — ")[0], f"/{cat}")])])
 
 
@@ -1206,14 +1170,13 @@ def _topic_page(slug, region_slug=None):
     else:
         region = ""
     stations, page_no, pages = _paginate(stations)
+    article = main_pages.ARTICLES.get(topic_path(slug), "") if page_no == 1 and not region else ""       # the long text of a main category
     own = COUNTRY_ABOUT.get(slug) or GENRE_ABOUT.get(slug) or []
     if region_page:
         own = []
     description = f"Free live {info['label']} radio. {own[0]}" if own and not info.get("desc_fixed") else info["description"]   # own text: a description no other page has
     meta = build_meta(info["seo_title"], description, page=None if region_page else f"genre-{slug}",
-                      noindex=(not stations and not shows and not news) or page_no > 1 or bool(region and not region_page) or (info["kind"] != "country" and not info.get("people") and slug not in GENRE_ABOUT)      # country pages and the types with their own written text are for Google; other categories open from the side panel
-                      or (info.get("group") in _THIN_GROUPS and total < THIN_LIST)        # too few stations: little for Google
-)      # an empty page (or page 2, 3, or one region) is not shown in Google
+                      noindex=(not stations and not shows and not news and not article) or page_no > 1 or bool(region and not region_page))      # an empty page (or page 2, 3, or one region) is not shown in Google
     if meta["noindex"] and (stations or shows or news):
         meta["robots"] = "noindex, follow"            # not listed itself, but Google still follows the links to the station pages
     meta["keywords"] = topic_keywords(info)
@@ -1235,7 +1198,6 @@ def _topic_page(slug, region_slug=None):
     crumbs.append((base_info["h1"].split(" — ")[0], topic_path(slug)))
     if region_page:
         crumbs.append((region_page, request.path))
-    trending = _trend_rows(trends.top(8)) if slug in ("sports", "news", "english-news", "talk", "pop") else []
     ld = [breadcrumb_ld(crumbs), collection_ld(info["h1"], info["description"], request.path if region_page else topic_path(slug), stations if region_page else all_stations)]
     if page_no == 1 and faqs:
         ld.append(faq_items_ld(faqs))
@@ -1245,6 +1207,8 @@ def _topic_page(slug, region_slug=None):
         own_text = [facts] if facts else []
     if person_text:
         own_text = person_text
+    if article:                                        # the long text says it all
+        own_text = []
     region_links = [(n, c, f"{topic_path(slug)}/{slugify(n)}" if c >= REGION_PAGE_MIN and slugify(n) != "item"
                      else f"{topic_path(slug)}?region={quote(n)}") for n, c in regions] if len(regions) > 1 else []
     more_regions = [(n, f"{topic_path(slug)}/{slugify(n)}") for n, c in _state_counts(all_stations, top=1000)[len(regions):]
@@ -1252,8 +1216,9 @@ def _topic_page(slug, region_slug=None):
     return render_template("category.html", meta=meta, stations=protect(stations), error=error, cat=slug, shows=shows, person_eps=person_eps, news=news, soon=soon,
                            neighbours=_country_neighbours(slug) if is_country else [], regions=region_links, more_regions=more_regions, country_href=topic_path(slug),
                            active_region=region,
-                           info=info, genre=slug, crumbs=crumbs, ld=ld, trending=trending, faqs=faqs if page_no == 1 else [], popular=popular if page_no == 1 else [],
+                           info=info, genre=slug, crumbs=crumbs, ld=ld, faqs=faqs if page_no == 1 else [], popular=popular if page_no == 1 else [],
                            total=total, page_no=page_no, pages=pages, page_base=request.path,
+                           article=article, main_links=main_pages.others(request.path) if article else [],
                            own_text=own_text, related=_related_links(slug) if not region_page and info["kind"] != "country" else ("", []),
                            topic_guides=_guides_for(topic_path(slug)) if not region_page else [])
 
@@ -1483,7 +1448,8 @@ def _podcast_list(slug, q, rows):
         top = [f"{r['name']}" + (f" by {r['artist']}" if r.get("artist") and r["artist"] != r["name"] else "") for r in rows[:3] if r.get("name")]
         facts = f"This page lists {len(rows)} show{'s' if len(rows) != 1 else ''}" + \
             (". At the top right now: " + "; ".join(top) + "." if top else ".")
-    return render_template("podcasts.html", meta=meta, rows=rows, q=q, crumbs=crumbs, ld=ld, heading=heading, intro=intro, faqs=faqs, facts=facts,
+    article = main_pages.ARTICLES["/podcasts"] if not slug and not q else ""
+    return render_template("podcasts.html", article=article, main_links=main_pages.others("/podcasts"), meta=meta, rows=rows, q=q, crumbs=crumbs, ld=ld, heading=heading, intro=intro, faqs=faqs, facts=facts,
                            cats=podcasts.CATEGORIES, here=slug)
 
 
@@ -1589,77 +1555,19 @@ def voices():
     return render_template("voices.html", meta=meta, people=people, crumbs=crumbs, ld=[breadcrumb_ld(crumbs)])
 
 
-_TOP100 = {"at": 0.0, "rows": []}
-
-
 @bp.route("/top-100")
-def top_100():
-    """The 100 most-listened stations across every list on the site (the ranking is kept for ten minutes: building it is slow)."""
-    if current_app.config.get("TESTING") or not _TOP100["rows"] or time.time() - _TOP100["at"] > 600:
-        _TOP100.update(rows=radio.known_stations()[:300], at=time.time())
-    stations = without_blocked(_TOP100["rows"])[:100]
-    meta = build_meta("Top 100 Radio Stations — Most Listened Live Radio Online",
-                      "The 100 most popular live radio stations on Sur Music: Pakistani, Indian, Arabic, English, Naat, Quran, news and music. Free, no sign-up.",
-                      page="top-100", noindex=not stations)
-    crumbs = [("Home", "/"), ("Top 100 radio stations", "/top-100")]
-    return render_template("directory.html", meta=meta, stations=protect(stations), crumbs=crumbs, letters=LETTERS, letter=None,
-                           h1="Top 100 Radio Stations — Most Listened Live Online",
-                           lead="The 100 most popular live radio stations on Sur Music right now, ranked by how many people listen. Press play on any station; it works free in your browser.",
-                           ld=[breadcrumb_ld(crumbs), collection_ld("Top 100 radio stations", "Most listened live radio stations", "/top-100", stations)])
-
-
-def _known_by_letter():
-    """The 250 most listened stations of the site's own lists for every first letter ('0' = anything else)."""
-    out = {}
-    for st in radio.known_stations():
-        c = (st.get("name") or "?").strip()[:1].lower()
-        rows = out.setdefault(c if c in LETTERS else "0", [])
-        if len(rows) < 250:
-            rows.append(st)
-    return out
-
-
 @bp.route("/stations/<letter>")
-def stations_az(letter):
-    """A–Z station directory: one page per first letter (0 = numbers), 100 stations per page, most listened first.
-    Comes from the world station directory file (directory.py), so it is full right after a restart."""
-    letter = letter.lower()
-    if letter != "0" and (len(letter) != 1 or letter not in LETTERS):
-        abort(404)
-    per = 100                                # about 170 KB a page: lighter on visitors and on bandwidth
-    try:
-        pg = max(1, int(request.args.get("page", 1)))
-    except ValueError:
-        pg = 1
+def old_directories(letter=None):
+    """The Top 100 and A to Z lists were removed (Dec 2026): their visitors go to the list of all countries and types."""
+    return redirect("/radio-stations", code=301)
 
-    from . import directory
-    try:
-        stations, total = _ready(f"az:{letter}", 6 * 3600, lambda: directory.by_letter(letter, limit=per)) if pg == 1 \
-            else directory.by_letter(letter, limit=per, offset=(pg - 1) * per)
-    except Exception:                       # directory file not readable: the lists already in memory
-        stations, total = [], 0
-    if pg == 1:
-        # stations from the site's own lists that the world directory may not have (e.g. HLS news channels)
-        have = {x.get("uuid") for x in stations}
-        extra = [x for x in _ready("known-az", 3600, _known_by_letter).get(letter, []) if x.get("uuid") not in have]
-        if not total:
-            stations, total = extra, len(extra)
-        else:
-            stations = stations + extra[:50]
-    stations = without_blocked(stations)
-    pages = max(1, (total + per - 1) // per)
-    if pg > pages:
-        abort(404)
-    shown = "numbers" if letter == "0" else letter.upper()
-    meta = build_meta(f"Radio Stations Starting with {shown} — A–Z Radio Directory",
-                      f"All live radio stations whose name starts with {shown}: free A–Z radio directory with Pakistani, Indian, Arabic and world stations.",
-                      noindex=not stations or pg > 1)
-    crumbs = [("Home", "/"), ("Top 100", "/top-100"), (f"Stations {shown}", f"/stations/{letter}")]
-    return render_template("directory.html", meta=meta, stations=protect(stations), crumbs=crumbs, letters=LETTERS, letter=letter,
-                           h1=f"Radio Stations Starting with {shown}",
-                           lead=f"{total} live radio stations from A to Z that start with {shown}. Choose one and press play, free in your browser.",
-                           page_no=pg, pages=pages,
-                           ld=[breadcrumb_ld(crumbs)])
+
+@bp.route("/markets")
+@bp.route("/trending")
+@bp.route("/trending/<slug>")
+def removed_pages(slug=None):
+    """Gold and currency rates and the trending pages were removed (Dec 2026). 410 tells search engines they are gone for good."""
+    abort(410)
 
 
 # Only radio-browser's own tags (plus Relax & sleep, first, under the player), each as a moving strip.
@@ -1860,8 +1768,8 @@ def _station_title(st):
     return f"{name} Live — {country} Radio Online Free"
 
 
-SITEMAP_MAIN_STATIONS = 1000   # the sitemap lists the best pages first: Google reads a new site slowly (Search Console Dec 2026: 45k pages "discovered", 562 read), so the most useful pages go first
-SITEMAP_DIR_CHUNKS = 1         # of the world station directory only the first (most listened) chunk is advertised; every page stays open and linked
+SITEMAP_MAIN_STATIONS = 500   # the sitemap lists the best pages first: Google reads a new site slowly (Search Console Dec 2026: 45k pages "discovered", 562 read), so the most useful pages go first
+SITEMAP_DIR_CHUNKS = 0         # of the world station directory only the first (most listened) chunk is advertised; every page stays open and linked
 SITEMAP_PODCASTS_PER_CAT = 10  # the most popular shows of each podcast list
 STATION_MIN_DETAILS = 2    # of genres, language, city/state, website: fewer than this and the page is little more than a player
 
@@ -1871,6 +1779,21 @@ def strong_station(st):
     player is not shown to Google, so a station with almost no details is "noindex, follow" (links still followed)."""
     details = sum(bool((st.get(k) or "").strip()) for k in ("tags", "language", "state", "homepage"))
     return bool(st.get("uuid") and st.get("url")) and details >= STATION_MIN_DETAILS
+
+
+def _listed_paths():
+    """{uuid: path} of the most listened stations with real details: the station pages offered to search engines."""
+    out = {}
+    for st in without_blocked(radio.known_stations()):
+        if st["uuid"] not in out and strong_station(st) and not _main_stream(st["uuid"]):
+            out[st["uuid"]] = station_path(st)
+            if len(out) >= SITEMAP_MAIN_STATIONS:
+                break
+    return out
+
+
+def _listed_stations():
+    return _ready("listed-stations", 24 * 3600, _listed_paths, saved=True)
 
 
 def _main_stream(uuid):
@@ -1928,7 +1851,8 @@ def station_page(uuid, slug=None):
     main = _main_stream(st["uuid"])
     if main:                                          # an extra stream of a station: Google sees the main page instead
         meta["canonical"] = absolute(station_path(main))
-    if not strong_station(st):
+    written = own_about or (radio.STATION_FIXES.get(st["uuid"]) or {}).get("about")            # has a hand-written text
+    if not strong_station(st) or (not written and st["uuid"] not in _listed_stations()):
         meta["robots"] = "noindex, follow"               # not in Google, but share previews and links still work
     meta["image"] = absolute(f"/og/station/{st['uuid']}.png")
     meta["og_type"] = "music.radio_station"
@@ -2978,138 +2902,7 @@ def live_news_page():
               ("Turkey", "/country/turkey"), ("Pakistan", "/country/pakistan"), ("India", "/country/india"),
               ("Canada", "/country/canada"), ("Australia", "/country/australia")]
     return render_template("live_news.html", meta=meta, topics=topics, faq=islam_data.LIVE_NEWS_FAQ,
-                           trending=_trend_rows(trends.top(8)), ld=[breadcrumb_ld(crumbs), faq_ld(islam_data.LIVE_NEWS_FAQ)])
-
-
-from .headlines import _SKIP as _ADULT_TOPIC  # noqa: E402  (one list of adult words for every headline and topic)
-_TREND_PAGES = {}               # slug -> {term, kind, href, news, ts}: the pages of what people search right now (kept small, refreshed by the background thread)
-
-
-TREND_NOT_LISTED = {"sports", "movies", "music"}       # open for visitors, but not offered to Google: thin pages that have little to do with radio
-
-
-def _trend_listed(slug):
-    return (_TREND_PAGES.get(slug) or {}).get("kind") not in TREND_NOT_LISTED
-
-
-def _trend_slug(term):
-    return slugify(term, 60)
-
-
-def _trend_save(term, kind, href, news):
-    """Remember one trending topic's page (only real, family-safe headlines); the newest 150 topics stay."""
-    slug = _trend_slug(term)
-    news = [n for n in (news or []) if n.get("t") and not _ADULT_TOPIC.search(n["t"])]
-    if len(news) < 2 or _ADULT_TOPIC.search(term):
-        return None
-    _TREND_PAGES[slug] = {"term": term, "kind": kind, "href": href, "news": [{"t": n["t"], "s": n.get("s", "")} for n in news[:8]], "ts": time.time()}
-    if len(_TREND_PAGES) > 150:
-        for old in sorted(_TREND_PAGES, key=lambda k: _TREND_PAGES[k]["ts"])[:len(_TREND_PAGES) - 150]:
-            _TREND_PAGES.pop(old, None)
-    radio.keep("keep:tr:" + slug, _TREND_PAGES[slug])
-    radio.keep("keep:tr:index", [[k, v["term"]] for k, v in _TREND_PAGES.items()])
-    return slug
-
-
-def _trend_page_data(slug):
-    """What a visitor sees: the saved copy in memory, else the database copy; never the network."""
-    hit = _TREND_PAGES.get(slug)
-    if hit:
-        return hit
-    try:
-        data = radio._peek("keep:tr:" + slug)
-    except Exception:
-        data = None
-    if isinstance(data, dict) and data.get("news") and slug == _trend_slug(data.get("term", "")):
-        _TREND_PAGES[slug] = data
-        return data
-    return None
-
-
-def _trend_known():
-    """[(slug, term)] of the saved trending pages, newest first (after a restart: from the database copy of the list)."""
-    if not _TREND_PAGES:
-        try:
-            for slug, term in (radio._peek("keep:tr:index") or [])[:150]:
-                _trend_page_data(slug)
-        except Exception:
-            pass
-    return [(k, v["term"]) for k, v in sorted(_TREND_PAGES.items(), key=lambda kv: -kv[1]["ts"])]
-
-
-_TREND_THREAD = {"pid": None}
-
-
-def start_trend_pages(app):
-    """Every 30 minutes, for each trending topic (all countries), read the newest public headlines and keep them as a page of its own.
-    Started once per process: at start-up, and again by the first visitor of a worker (a thread made before the server forks its workers does not follow them)."""
-    if app.config.get("TESTING") or app.config.get("RADIO_DEMO") or _TREND_THREAD["pid"] == os.getpid():
-        return None
-    _TREND_THREAD["pid"] = os.getpid()
-    import time as _t
-    from . import headlines, indexnow
-
-    def run():
-        _t.sleep(60)
-        while True:
-            fresh = []
-            try:
-                with app.app_context():
-                    seen = set()
-                    for c in trends.by_country():
-                        for r in c["rows"]:
-                            if r["term"].lower() in seen or len(seen) >= 80:
-                                continue
-                            seen.add(r["term"].lower())
-                            if _ADULT_TOPIC.search(r["term"]):
-                                continue
-                            slug = _trend_slug(r["term"])
-                            old = _TREND_PAGES.get(slug)
-                            if old and _t.time() - old["ts"] < 1500:
-                                continue
-                            items = headlines.person_news(r["term"], exact=False)       # a match or a topic is never one exact phrase in a headline
-                            if items is not None and _trend_save(r["term"], r["kind"], r["href"], items) and not old and _trend_listed(slug):
-                                fresh.append("/trending/" + slug)
-                            _t.sleep(3)
-                    if fresh:
-                        indexnow.send_pages(app, fresh[:50] + ["/trending"])
-            except Exception:
-                pass
-            _t.sleep(1800 if _TREND_PAGES else 120)         # nothing yet (the trending list was not ready): look again soon
-    t = threading.Thread(target=run, daemon=True, name="trend-pages")
-    t.start()
-    return t
-
-
-def _trend_rows(rows):
-    """The trending terms for a strip: a topic that has a page of its own opens it (and says so); the others keep their radio link."""
-    try:
-        start_trend_pages(current_app._get_current_object())
-    except Exception:
-        pass
-    out = []
-    for r in rows or []:
-        slug = _trend_slug(r["term"])
-        page = _trend_page_data(slug)
-        out.append(dict(r, href="/trending/" + slug, action="Latest news") if page else r)
-    return out
-
-
-@bp.route("/trending/<slug>")
-def trending_topic(slug):
-    data = _trend_page_data(slug)
-    if not data:
-        abort(404)
-    term, news = data["term"], data["news"]
-    others = [(k, v) for k, v in _trend_known() if k != slug][:12]
-    title = f"{term}: Latest News and Updates"
-    meta = build_meta(title, f"What is happening with {term} right now: {news[0]['t']}. Updated automatically from public news feeds, with live radio to follow it.",
-                      canonical_path=f"/trending/{slug}", noindex=data["kind"] in TREND_NOT_LISTED)
-    faqs = [(f"What is the latest news about {term}?", f"The newest headline is \u201c{news[0]['t']}\u201d" + (f" ({news[0]['s']})" if news[0].get("s") else "") + ". This page refreshes by itself about every 30 minutes."),
-            (f"Why is {term} trending?", f"{term} is one of the things many people are searching for right now. The headlines on this page show what is being reported about it today.")]
-    crumbs = [("Home", "/"), ("Trending now", "/trending"), (term, f"/trending/{slug}")]
-    return render_template("trend_topic.html", meta=meta, term=term, news=news, kind=data["kind"], href=data["href"], others=others, faqs=faqs,
-                           updated=time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(data["ts"])), ld=[breadcrumb_ld(crumbs), faq_items_ld(faqs)])
+                           ld=[breadcrumb_ld(crumbs), faq_ld(islam_data.LIVE_NEWS_FAQ)])
 
 
 def _weather_start():
@@ -3135,22 +2928,20 @@ _JOBS = {"pid": None}
 
 
 def _digest_collect():
-    """(the newest trending topics with their first headline, the top world headlines) for the weekly message."""
-    trending = [{"term": v["term"], "t": v["news"][0]["t"]} for v in sorted(_TREND_PAGES.values(), key=lambda v: -v["ts"])[:8]]
+    """The top world headlines for the weekly message."""
     world = (today_news.get()["sections"].get("World") or [])[:6]
-    return trending, world
+    return [], world
 
 
 @bp.before_app_request
 def _start_background_jobs():
-    """The first request of every web process starts the automatic jobs (trending pages, weather, today's news, the weekly message):
+    """The first request of every web process starts the automatic jobs (weather, today's news, the weekly message):
     a thread made before the server forks its workers does not follow them."""
     if _JOBS["pid"] == os.getpid():
         return
     _JOBS["pid"] = os.getpid()
     try:
         app = current_app._get_current_object()
-        start_trend_pages(app)
         start_people_check(app)
         weather.start(app, radio.keep, radio._peek)
         today_news.start(app, radio.keep, radio._peek)
@@ -3236,42 +3027,10 @@ def weather_city(slug):
                            ld=[breadcrumb_ld(crumbs), faq_items_ld(faqs)])
 
 
-@bp.route("/trending")
-def trending_page():
-    countries = trends.by_country()
-    try:
-        start_trend_pages(current_app._get_current_object())
-    except Exception:
-        pass
-    for c in countries:                                    # a topic with a page of its own opens it; the radio link stays beside it
-        for r in c["rows"]:
-            r["page"] = "/trending/" + _trend_slug(r["term"]) if _trend_page_data(_trend_slug(r["term"])) else ""
-    meta = build_meta("Trending Now: News, Elections, Cricket, Weather, Songs",
-                      "What people in Pakistan, India, the UAE, Europe, the USA and more are searching for right now: "
-                      "news, elections, war, weather, cricket, gold, songs and movies. Updated every 30 minutes.",
-                      canonical_path="/trending", noindex=not countries)
-    crumbs = [("Home", "/"), ("Trending now", "/trending")]
-    return render_template("trending.html", meta=meta, countries=countries, updated=trends.updated_text(),
-                           ld=[breadcrumb_ld(crumbs)])
-
-
-@bp.route("/markets")
-def markets_page():
-    meta = build_meta("Gold Rate Today (Per Tola), Dollar Rate and Bitcoin Price",
-                      "Today's gold rate per tola and gram, silver, USD to PKR, euro, pound, dirham, riyal and Bitcoin. "
-                      "Updated automatically, with live news radio.",
-                      canonical_path="/markets")
-    crumbs = [("Home", "/"), ("Markets", "/markets")]
-    return render_template("markets.html", meta=meta, sections=markets.view(), faq=islam_data.MARKETS_FAQ,
-                           year=datetime.now(timezone.utc).year,
-                           ld=[breadcrumb_ld(crumbs), faq_ld(islam_data.MARKETS_FAQ)])
-
-
 @bp.route("/api/markets")
 def api_markets():
-    resp = jsonify(markets.api_payload())
-    resp.headers["Cache-Control"] = "public, max-age=30"
-    return resp
+    """The prices were removed; phones with an older app still ask for them and get an empty list."""
+    return jsonify({"updated": "", "items": {}})
 
 
 @bp.route("/quran-translations")
@@ -3348,14 +3107,10 @@ def llms_txt():
             f"- [All radio stations by country and type]({site}/radio-stations)\n"
             f"- [Islam: Quran, Naat and Qawwali]({site}/islam)\n"
             f"- [Live news radio: world, Pakistan, India, US news and sports]({site}/live-news)\n"
-            f"- [Trending searches now]({site}/trending)\n"
-            f"- [Gold, Bitcoin and dollar rates]({site}/markets)\n"
             f"- [Guides and articles]({site}/blog)\n"
             f"- [Android app]({site}/download)\n"
-            f"- [Top 100 most listened stations]({site}/top-100)\n"
             f"- [Pakistan FM radio by frequency and city]({site}/pakistan-fm-radio)\n"
             f"- [Free podcasts: Urdu, Islamic scholars, Hindi, cricket, news]({site}/podcasts)\n"
-            f"- [A-Z station directory]({site}/stations/a)\n"
             f"- [Accessibility: radio for blind and low-vision listeners (TalkBack, VoiceOver, NVDA, JAWS)]({site}/accessibility)\n"
             f"- [About]({site}/about)\n"
             f"- [Sitemap]({site}/sitemap.xml)\n\n"
@@ -3438,57 +3193,15 @@ def sitemap():
 
 
 def _sitemap_xml():
+    """Only the pages offered to search engines (see main_pages.py)."""
     site = current_app.config["SITE_URL"]
-    pages = ["/", "/bollywood", "/lollywood", "/hollywood", "/download", "/donate", "/about", "/contact", "/faq",
-             "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies"]
-    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known() if _trend_listed(k)] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
-    pages += ["/radio"]                                     # category pages are opened from the side panel / Radio page: they are not listed for Google
-    pages += [topic_path(k) for k in GENRE_ABOUT if k in TOPICS and TOPICS[k]["kind"] == "genre"]   # except the types with their own written text
-    pages += [topic_path(k) for c in CONTINENTS for k, _, _ in _listed_countries(c)] + ["/deals"]
-    from . import podcasts as _pod
-    seen, thin = set(), set()
-    keys = {"cat:" + c for c in radio.CATEGORIES} | {"genre:" + g for g in radio.LISTED_GENRES}
-    db = get_db()
-    for key_row in db.all("SELECT cache_key FROM station_cache"):             # one list at a time: low memory
-        if key_row["cache_key"] not in keys:
-            continue
-        row = db.one("SELECT body FROM station_cache WHERE cache_key = ?", (key_row["cache_key"],))
-        try:
-            stations = json.loads(row["body"]) or []
-        except (ValueError, TypeError):
-            continue
-        gslug = key_row["cache_key"][6:] if key_row["cache_key"].startswith("genre:") else ""
-        if (TOPICS.get(gslug) or {}).get("group") in _THIN_GROUPS and len(without_blocked(stations)) < THIN_LIST:
-            thin.add(topic_path(gslug))
-        if gslug in TOPICS and not without_blocked(stations):          # no station today: the page itself is noindex, so it is not listed
-            thin.add(topic_path(gslug))
-        if gslug in COUNTRY_PAGES:                                    # a page for each region/city with enough stations
-            pages += [f"{topic_path(gslug)}/{slugify(n)}" for n, c in _state_counts(without_blocked(stations), top=1000)
-                      if c >= REGION_PAGE_MIN and slugify(n) not in ("item", gslug)]
-        for st in without_blocked(stations):
-            if isinstance(st, dict) and st.get("uuid") and st["uuid"] not in seen and len(seen) < SITEMAP_MAIN_STATIONS \
-                    and strong_station(st):
-                seen.add(st["uuid"])
-                pages.append(station_path(st))
-    pages = [p for p in pages if p not in thin]
-    for k, t in TOPICS.items():                                   # a person's page counts only when it has real content (a podcast or talk, or real headlines)
-        if t.get("people"):
-            try:
-                if _person_shows(k, remember=False) or _person_news(k, wait=False):   # a podcast or real headlines
-                    pages.append(topic_path(k))
-            except Exception:
-                pass
-    from . import podcasts as _pods
-    for _t, rows in list(_pods._cat.values()):                    # every podcast show page the site lists
-        for r in list(rows or [])[:SITEMAP_PODCASTS_PER_CAT]:
-            if r.get("id") and str(r["id"]) not in _pods._gone:
-                pages.append(f"/podcasts/{r['id']}")
-    from . import directory as _dir
-    known_first = {(x.get("name") or "?").strip()[:1].lower() for x in radio.known_stations()}
-    for c in "0" + LETTERS:                                       # an A–Z page only when it has stations (an empty one is noindex)
-        if _dir.by_letter(c, limit=1)[1] or (c in known_first if c != "0" else any(
-                k not in LETTERS for k in known_first)):
-            pages.append(f"/stations/{c}")
+    pages = sorted(main_pages.CORE - {"/"}) + [f"/blog/{p['slug']}" for p in blog_data.POSTS]
+    pages = ["/"] + [p for p, _ in main_pages.MAIN] + pages
+    for c in CONTINENTS:                                          # a country page only when it has stations
+        for k, _t, _n in _listed_countries(c):
+            if not radio.known_empty(k):
+                pages.append(topic_path(k))
+    pages += list(_listed_stations().values())
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     post_dates = {f"/blog/{bp['slug']}": bp.get("date") for bp in blog_data.POSTS}    # real publish dates only
     pages = list(dict.fromkeys(pages))                            # each page once (a repeated link confuses search engines)

@@ -68,7 +68,7 @@ def test_station_page(client, app):
 def test_sitemap_lists_genres_and_station_pages(client):
     client.get("/genre/ghazal")                                           # loads (caches) that list
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/genre/naat</loc>" in xml and "/station/" in xml and "/radio</loc>" in xml           # types with their own written text are listed
+    assert "/genre/naat</loc>" in xml and "/station/" in xml and "/radio</loc>" not in xml           # types with their own written text are listed
     from app.topics import TOPICS
     from app.about_text import GENRE_ABOUT
     city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities" and k not in GENRE_ABOUT)   # a city with no text of its own
@@ -158,7 +158,7 @@ def test_like_and_dislike_a_station(client):
 def test_llms_txt_lists_provinces_directory_and_popular_stations(client):
     client.get("/genre/qawwali")                       # a station list has been loaded once
     txt = client.get("/llms.txt").get_data(as_text=True)
-    assert "/top-100" in txt and "/pakistan-fm-radio" in txt and "/stations/a" in txt
+    assert "/pakistan-fm-radio" in txt and "/top-100" not in txt and "/markets" not in txt and "/trending" not in txt
     assert "Sindh radio" in txt and "Popular stations" in txt and "/station/" in txt
 
 
@@ -182,8 +182,9 @@ def test_each_list_keeps_its_own_kind():
     assert not _fits("talk", {"name": "Naat Sharif Radio", "tags": "talk"})
 
 
-def test_world_directory_chunks_give_station_pages_and_sitemaps(app, client):
-    from app import directory
+def test_world_directory_chunks_give_station_pages_and_sitemaps(app, client, monkeypatch):
+    from app import directory, public
+    monkeypatch.setattr(public, "SITEMAP_DIR_CHUNKS", 1)
     st = {"uuid": "aaaaaaaa-1111-2222-3333-444444444444", "name": "Directory Test FM", "url": "https://example.com/s.mp3",
           "favicon": "", "country": "Kenya", "countrycode": "KE", "tags": "pop", "language": "swahili", "bitrate": 128, "clicks": 50}
     directory.save_chunk(app, 0, [st])
@@ -241,8 +242,9 @@ def test_own_text_keys_exist_and_render():
 
 def test_own_text_shown_on_page(client):
     html = client.get("/country/pakistan").get_data(as_text=True)
-    assert "About Pakistan radio" in html and "rickshaws" in html
-    assert "About News radio" in client.get("/genre/news").get_data(as_text=True)
+    assert "City by city" in html and "About Pakistan radio" not in html                 # the long text of a main category
+    assert "About India radio" in client.get("/country/india").get_data(as_text=True)     # other countries keep their short one
+    assert "About Jazz radio" in client.get("/genre/jazz").get_data(as_text=True)
 
 
 def test_more_countries_have_own_text(client):
@@ -280,6 +282,8 @@ def test_weak_station_pages_stay_out_of_google_but_still_work(client, monkeypatc
             "country": "Pakistan", "tags": "pop", "bitrate": 128, "clicks": 2, "votes": 3}
     strong = dict(weak, uuid="strong-1", name="Big Test FM", clicks=50, language="urdu", state="Punjab")
     monkeypatch.setattr(radio, "station_by_uuid", lambda u: ({"weak-1": weak, "strong-1": strong}.get(u), ""))
+    monkeypatch.setattr(radio, "known_stations", lambda: [strong, weak])
+    monkeypatch.setattr(public, "SITEMAP_DIR_CHUNKS", 1)
     page = client.get(public.station_path(weak)).get_data(as_text=True)
     assert 'content="noindex, follow' in page                           # one detail only: a player page, out of Google (Dec 2026)
     assert 'property="og:title"' in page                                # WhatsApp / Facebook previews still work
@@ -428,7 +432,7 @@ def test_person_pages_exist_only_for_people_with_podcasts_or_talks(client, monke
     r = client.get("/genre/joe-rogan")
     html = r.get_data(as_text=True)
     assert r.status_code == 200 and "Podcasts and talks by Joe Rogan" in html and "/podcasts/777" in html and "/podcasts/778" not in html
-    assert "noindex" not in html.split("</head>")[0] and 'class="empty card"' not in html
+    assert "noindex, follow" in html.split("</head>")[0] and 'class="empty card"' not in html      # for visitors, not for Google (Dec 2026)
     assert "Sur Music lists 1 podcast and talk by or with Joe Rogan: The Joe Rogan Experience." in html
     assert "Newest episodes of The Joe Rogan Experience" in html and "Where can I listen to Joe Rogan podcasts?" in html
     monkeypatch.setattr(podcasts, "search", lambda q, demo=False: [other])
@@ -464,7 +468,7 @@ def test_voices_page_strict_match_and_strips_keep_a_last_good_copy(client, monke
     assert client.get("/voices").status_code == 200
     public._note_found("joe-rogan", [{"id": "1", "name": "The Joe Rogan Experience", "artist": "Joe Rogan", "img": "https://x.test/jr.jpg"}])
     html = client.get("/voices").get_data(as_text=True)
-    assert "/genre/joe-rogan" in html and "noindex" not in html.split("</head>")[0]
+    assert "/genre/joe-rogan" in html and "noindex, follow" in html.split("</head>")[0]
     assert 'id="famous-voices"' in client.get("/").get_data(as_text=True)    # the row stays on the home page, no extra tab
     public._FOUND.clear()
     boston = {"id": "9", "name": "Boston Confidential", "artist": "Somebody Else", "img": "https://x.test/b.jpg", "feed": ""}
@@ -490,8 +494,7 @@ def test_person_page_is_an_information_hub_podcasts_and_latest_news(client, monk
     html = r.get_data(as_text=True)
     assert r.status_code == 200 and "Latest news about Mark Zuckerberg" in html and "Daily Paper" in html and "https://news.test/a" not in html           # headlines are text: no link leaves the site
     assert "Upcoming projects &amp; announcements" in html and "New project coming soon" in html
-    # headlines only, no podcast or talk: the page is still offered to Google (the owner's choice)
-    assert "What is the latest news about Mark Zuckerberg?" in html and "noindex" not in html.split("</head>")[0]
+    assert "What is the latest news about Mark Zuckerberg?" in html and "noindex, follow" in html.split("</head>")[0]
     check("adele")
     assert client.get("/genre/adele").status_code == 200                           # a singer: the news alone is enough for a page
 
@@ -535,6 +538,7 @@ def test_station_page_facts_and_thin_station_kept_out(client, monkeypatch):
     bare = {"uuid": "bare-1", "name": "Bare FM", "url": "https://stream.example.com/b", "favicon": "", "country": "Pakistan",
             "tags": "", "bitrate": 0, "clicks": 90}
     monkeypatch.setattr(radio, "station_by_uuid", lambda u: ({"full-1": full, "bare-1": bare}.get(u), ""))
+    monkeypatch.setattr(radio, "known_stations", lambda: [bare, full])
     page = client.get(public.station_path(full)).get_data(as_text=True)
     assert "Facts FM broadcasts from Punjab, Pakistan in Urdu." in page and "128 kbps MP3" in page
     assert "12 listener votes and 40 recent plays" in page and "Its own website is factsfm.example." in page
@@ -599,13 +603,12 @@ def test_podcast_show_page_with_real_episode_notes_goes_to_google(client, monkey
            for i in range(6)]
     monkeypatch.setattr(podcasts, "show", lambda sid, demo=False: (row, eps) if str(sid) == "777" else (row, eps[:1] if str(sid) == "778" else []))
     html = client.get("/podcasts/777").get_data(as_text=True)
-    assert "noindex" not in html and "is a history podcast by Story House" in html
+    assert "noindex, follow" in html and "is a history podcast by Story House" in html
     assert "About the latest episodes" in html and "The story of empire number 0." in html
-    assert "noindex" not in client.get("/podcasts/778").get_data(as_text=True).split("</head>")[0]
     assert "noindex" in client.get("/podcasts/779").get_data(as_text=True).split("</head>")[0]
     podcasts._cat["test-list"] = (0, [row])
     try:
-        assert "/podcasts/777</loc>" in client.get("/sitemap.xml").get_data(as_text=True)
+        assert "/podcasts/777</loc>" not in client.get("/sitemap.xml").get_data(as_text=True)
     finally:
         podcasts._cat.pop("test-list", None)
 
@@ -675,10 +678,11 @@ def test_empty_city_card_says_city_and_empty_country_card_says_country(client, m
     assert "from your country on this website" in country and "from your city on this website" not in country
 
 
-def test_extra_streams_of_one_station_point_to_the_main_stream(app, client):
+def test_extra_streams_of_one_station_point_to_the_main_stream(app, client, monkeypatch):
     """The owner (Dec 2026): one station with 128k, 64k and 32k streams made near-duplicate pages. The main stream is
     the highest bitrate; the others carry canonical to it and are left out of the sitemap."""
-    from app import directory
+    from app import directory, public
+    monkeypatch.setattr(public, "SITEMAP_DIR_CHUNKS", 1)
     base = {"name": "Same Station FM", "homepage": "https://samestation.example/", "country": "Pakistan",
             "tags": "news, talk", "language": "urdu", "url": "https://s.example/x", "clicks": 10}
     rows = [dict(base, uuid="dddddddd-0001-0000-0000-000000000001", bitrate=32, url="https://s.example/32"),

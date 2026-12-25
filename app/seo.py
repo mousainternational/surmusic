@@ -61,7 +61,8 @@ def build_meta(title=None, description=None, page=None, noindex=False, canonical
     path = canonical_path if canonical_path is not None else request.path
     img = media_url(s["seo_og_image"], True) if s.get("seo_og_image") else \
         absolute(url_for("static", filename="img/og-default.png"))
-    return {
+    from .main_pages import listed
+    meta = {
         "title": title,
         "description": fit_description(description, 160),
         "canonical": absolute(path),
@@ -71,6 +72,9 @@ def build_meta(title=None, description=None, page=None, noindex=False, canonical
         "google_verification": s.get("google_site_verification", ""),
         "bing_verification": s.get("bing_site_verification", ""),
     }
+    if not listed(path):                              # open for visitors, not offered to search engines (links are still followed)
+        meta["robots"] = "noindex, follow"
+    return meta
 
 
 def organization_ld():

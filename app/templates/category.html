@@ -2,7 +2,6 @@
 {% import "_macros.html" as ui with context %}
 {% import "_ad.html" as ads with context %}
 {% import "_offers.html" as partner with context %}
-{% import "_trending.html" as tr %}
 {% block content %}
 <div class="wrap page">
   {% set rel_chips %}{% if genre == 'relax-sleep' or genre in ('sleep-music', 'rain-sounds', 'nature-sounds', 'white-noise', 'meditation', 'calm-piano', 'ambient-music', 'spa-music') %}<nav class="chips religious-types" aria-label="Relax and sleep sounds">
@@ -25,8 +24,7 @@
   {% if rel_chips %}<div class="rel-under rel-mobile">{{ rel_chips }}</div>{% endif %}
   </div>
   <div class="page-top-mid">
-    {% if trending %}{{ tr.strip(trending, 'Trending now: live commentary and news') }}
-    {% elif stations %}<div class="card now-card"><h2 class="h3">Top stations right now</h2>{{ ui.station_list(stations[:4], cat) }}</div>{% endif %}
+    {% if stations %}<div class="card now-card"><h2 class="h3">Top stations right now</h2>{{ ui.station_list(stations[:4], cat) }}</div>{% endif %}
   </div>
   <div class="hero2-strip">{{ ui.find_bar() }}{% if rel_chips %}<div class="rel-under rel-desktop">{{ rel_chips }}</div>{% endif %}</div>
   </div>
@@ -83,6 +81,11 @@
         <h2 class="h3">Radio from neighbouring countries</h2>
         <p class="chips">{% for href, name in neighbours %}<a class="chip" href="{{ href }}">{{ name }} radio</a> {% endfor %}</p>
       </section>{% endif %}
+      {% if article %}<article class="topic-article card prose">
+        {{ article | markdown }}
+        <h2>More to listen to</h2>
+        <p class="chips">{% for href, name in main_links %}<a class="chip" href="{{ href }}">{{ name }}</a> {% endfor %}</p>
+      </article>{% endif %}
       {% if own_text %}<section class="topic-own card">
         <h2 class="h3">About {{ info.label }} radio</h2>
         {% for para in own_text %}<p>{{ para }}</p>{% endfor %}

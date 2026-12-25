@@ -1,0 +1,47 @@
+"""The owner (Dec 2026): few strong pages. One page per category with a long text; the rest is for visitors, not for Google;
+gold, trending, Top 100 and A to Z are gone."""
+import re
+
+from app import main_pages
+
+
+def _head(html):
+    return html.split("</head>")[0]
+
+
+def test_every_main_category_has_a_long_text_and_is_offered_to_google(client):
+    for path, _name in main_pages.MAIN:
+        html = client.get(path).get_data(as_text=True)
+        assert 'content="index, follow' in _head(html), path
+        assert html.count("<h1") == 1, path
+        text = main_pages.ARTICLES.get(path)
+        if path == "/genre/relax-sleep":
+            continue                                            # already had its own long text
+        assert len(text.split()) > 380 and text.count("## ") >= 5, path
+        assert text.split("\n")[0][3:].replace("'", "&#39;") in html or text.split("\n")[0][3:] in html, path
+        assert "\u2014" not in text, path
+    assert "topic-article" not in client.get("/podcasts?q=news").get_data(as_text=True)
+
+
+def test_links_inside_the_texts_open(client):
+    links = {h for t in main_pages.ARTICLES.values() for h in re.findall(r"\]\((/[^)]*)\)", t)}
+    assert links and all(client.get(h).status_code == 200 for h in links)
+
+
+def test_removed_systems_are_gone(client):
+    for path in ("/trending", "/trending/some-match", "/markets"):
+        assert client.get(path).status_code == 410, path
+    for path in ("/top-100", "/stations/a", "/stations/0"):
+        r = client.get(path)
+        assert r.status_code == 301 and r.headers["Location"] == "/radio-stations", path
+    assert client.get("/api/markets").get_json() == {"updated": "", "items": {}}           # older phone apps still ask
+    for path in ("/", "/live-news", "/today", "/genre/sports", "/genre/news", "/podcasts"):
+        html = client.get(path).get_data(as_text=True)
+        assert not re.search(r'href="/(trending|markets|top-100|stations/)', html), path
+
+
+def test_other_pages_open_but_are_not_offered(client):
+    for path in ("/genre/jazz", "/genre/lahore", "/live-news", "/islam", "/weather"):
+        r = client.get(path)
+        assert r.status_code == 200 and 'content="noindex, follow' in _head(r.get_data(as_text=True)), path
+        assert "og:title" in _head(r.get_data(as_text=True)) or path == "/weather", path       # sharing still shows a preview

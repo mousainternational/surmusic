@@ -1,7 +1,5 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui with context %}
-{% import "_markets.html" as mk %}
-{% import "_trending.html" as tr %}
 {% import "_ad.html" as ads with context %}
 {% import "_offers.html" as partner with context %}
 {% block body_class %}page-home{% endblock %}
@@ -76,7 +74,7 @@
     <li class="card"><strong><a href="/accessibility">♿ Radio for blind and low-vision listeners</a></strong><span>Spoken station names, keyboard shortcuts and screen reader support, with TalkBack, VoiceOver, NVDA and JAWS.</span></li>
     <li class="card"><strong>More pages to explore</strong><span><a href="/pakistan-fm-radio">Pakistan FM radio</a>, <a href="/podcasts">podcasts</a>, <a href="/genre/relax-sleep">relax and sleep sounds</a> and <a href="/country/new-zealand">New Zealand radio</a>.</span></li>
   </ul>
-  <nav class="home-hubs" aria-label="Main radio hubs"><p class="small"><strong>Main radio hubs:</strong> <a href="/top-100">Top 100 stations</a> · <a href="/radio-stations">All countries &amp; radio types</a> · <a href="/podcasts">Podcasts by topic</a> · <a href="/blog">Radio guides</a> · <a href="{{ url_for('public.download_page') }}">Sur Music Android app</a></p></nav>
+  <nav class="home-hubs" aria-label="Main radio hubs"><p class="small"><strong>Main radio hubs:</strong> <a href="/radio-stations">All countries &amp; radio types</a> · <a href="/podcasts">Podcasts by topic</a> · <a href="/blog">Radio guides</a> · <a href="{{ url_for('public.download_page') }}">Sur Music Android app</a></p></nav>
 </div></section>
 {% set top = top_stations() %}
 <section class="section home-top"><div class="wrap home-duo">

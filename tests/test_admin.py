@@ -40,7 +40,7 @@ def test_ads_settings_validation_and_rendering(client, app):
     home = anon.get("/").get_data(as_text=True)
     assert 'data-ad-slot="1111111111"' in home
     assert "adsbygoogle" not in home.split("<body", 1)[1].split("</header>", 1)[0]
-    for path in ("/markets", "/islam", "/live-news", "/radio-stations", "/blog", "/blog/listen-quran-radio-online-free"):
+    for path in ("/islam", "/live-news", "/radio-stations", "/blog", "/blog/listen-quran-radio-online-free"):
         assert 'data-ad-slot="1111111111"' in anon.get(path).get_data(as_text=True), path
     # never on admin or account pages
     assert "adsbygoogle" not in client.get("/admin/").get_data(as_text=True)

@@ -279,64 +279,6 @@
   document.addEventListener("page:load", personalChips);
 })();
 
-/* market prices: fill the gadget and the /markets page, then refresh every minute */
-(function () {
-  var timer = null, tries = 0;
-  function apply(d) {
-    var items = (d && d.items) || {}, any = false;
-    document.querySelectorAll("[data-market]").forEach(function (row) {
-      var it = items[row.getAttribute("data-market")];
-      if (!it || !it.text) return;
-      any = true;
-      row.hidden = false;
-      row.querySelector("[data-v]").textContent = it.text;
-      var c = row.querySelector("[data-c]");
-      if (c) { c.textContent = it.change || ""; c.className = "mk-chg" + (it.dir ? " mk-" + it.dir : ""); }
-      var g = row.querySelector("svg.mk-spark");
-      if (g) { g.setAttribute("class", "mk-spark" + (it.dir ? " mk-" + it.dir : "")); g.querySelector("polyline").setAttribute("points", it.spark || ""); }
-    });
-    var tk = document.querySelector("[data-ticker]");
-    if (tk) {
-      tk.hidden = !tk.querySelector("[data-market]:not([hidden])");
-      var set = tk.querySelector("[data-ticker-set]"), old = tk.querySelector(".mk-dup");
-      if (old) old.remove();
-      if (set && !tk.hidden) {                       /* a second copy makes the strip loop without a gap */
-        var dup = set.cloneNode(true);
-        dup.removeAttribute("data-ticker-set"); dup.classList.add("mk-dup"); dup.setAttribute("aria-hidden", "true");
-        dup.querySelectorAll("[data-market]").forEach(function (a) { a.removeAttribute("data-market"); a.tabIndex = -1; });
-        set.parentNode.appendChild(dup);
-      }
-    }
-    document.querySelectorAll("[data-market-section]").forEach(function (sec) {
-      if (sec.getAttribute("data-market-section") === "gadget") return;
-      sec.hidden = !sec.querySelector("[data-market]:not([hidden])");
-    });
-    var u = document.querySelector("[data-mk-updated]");
-    if (u && d && d.updated) u.textContent = "Updated " + d.updated + ".";
-    return any;
-  }
-  function load() {
-    if (document.hidden) {                                   /* tab in the background: no refresh (saves data) */
-      document.addEventListener("visibilitychange", function again() {
-        if (!document.hidden) { document.removeEventListener("visibilitychange", again); load(); }
-      });
-      return;
-    }
-    fetch("/api/markets", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) {
-      var ok = apply(d);
-      tries++;
-      clearTimeout(timer);
-      timer = setTimeout(load, ok ? 60000 : (tries < 6 ? 6000 : 120000));
-    }).catch(function () { clearTimeout(timer); timer = setTimeout(load, 120000); });
-  }
-  function init() {
-    clearTimeout(timer); tries = 0;
-    if (document.querySelector("[data-market]")) load();
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
-  document.addEventListener("page:load", init);
-})();
-
 /* floating drop-downs (Language): close when you tap outside or press Escape */
 (function () {
   document.addEventListener("click", function (e) {

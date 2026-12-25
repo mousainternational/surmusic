@@ -31,8 +31,9 @@ def test_station_page_links_neighbours_and_has_no_country_list_in_html(app, clie
     assert html.count('class="flag-grid">') == 0          # country list is fetched when shown, not repeated in the page
 
 
-def test_station_sitemap_has_lastmod(app, client):
-    from app import directory
+def test_station_sitemap_has_lastmod(app, client, monkeypatch):
+    from app import directory, public
+    monkeypatch.setattr(public, "SITEMAP_DIR_CHUNKS", 1)
     _seed(app)
     with directory._open(app) as conn:
         directory._set(conn, "done")

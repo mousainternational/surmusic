@@ -14,7 +14,7 @@ from .db import Database, utcnow
 log = logging.getLogger(__name__)
 KEY_PAGES = ["/", "/genre/naat", "/genre/quran", "/genre/qawwali", "/genre/islamic", "/genre/sufi", "/genre/ghazal",
              "/country/pakistan", "/country/india", "/country/saudi-arabia", "/radio-stations", "/download",
-             "/trending", "/live-news", "/blog"]
+             "/live-news", "/blog"]
 
 
 PODCAST_PAGES = ["/podcasts", "/podcasts/c/islamic-scholars", "/podcasts/c/ai", "/podcasts/c/business", "/podcasts/c/technology",

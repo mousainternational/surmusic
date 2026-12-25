@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% import "_macros.html" as ui with context %}
 {% import "_ad.html" as ads with context %}
-{% import "_trending.html" as tr %}
 {% block content %}
 <div class="wrap page narrow">
   {{ ui.breadcrumbs([('Home', '/'), ('Live news', '/live-news')]) }}
@@ -14,10 +13,8 @@
     <a class="chip" href="/genre/english-news">World news</a>
     <a class="chip" href="/genre/talk">Talk and debates</a>
     <a class="chip" href="/genre/sports">Sports</a>
-    <a class="chip" href="/markets">Gold, dollar, Bitcoin</a>
   </nav>
   {{ ads.ad('top') }}
-  {{ tr.strip(trending, 'Trending now') }}
   <section class="card prose" aria-labelledby="ln-where">
     <h2 id="ln-where">News radio by country and region</h2>
     <ul class="country-list">{% for name, href in topics %}<li><a href="{{ href }}">{{ name }} radio</a></li>{% endfor %}</ul>

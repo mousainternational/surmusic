@@ -41,10 +41,12 @@ def test_all_radio_page_links_everything(client):
 
 
 def test_sitemap_lists_all_pages(client):
+    from app import main_pages
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/radio-stations</loc>" in xml and "/country/pakistan</loc>" in xml and "/genre/pashto</loc>" in xml   # pashto has its own text
-    assert "/genre/mumbai</loc>" not in xml                                                                     # a plain city list has not
-    assert "/genre/lahore</loc>" in xml           # SEO plan (Dec 2026): the Pakistan FM hub's city pages have their own text now
+    for path in main_pages.MAIN_PATHS | main_pages.CORE:
+        assert f"{path}</loc>" in xml, path
+    for gone in ("/genre/pashto", "/genre/lahore", "/genre/mumbai", "/weather", "/today", "/trending", "/markets", "/top-100", "/stations/a", "/continent/asia"):
+        assert f"{gone}</loc>" not in xml, gone
 
 
 def test_station_found_from_saved_list_with_one_query(client, app):
@@ -496,26 +498,13 @@ def test_region_page_exists_only_with_enough_stations(client, monkeypatch):
     assert r.status_code == 200
     html = r.get_data(as_text=True)
     assert "Radio Asunción, Paraguay" in html and 'data-uuid="u1"' in html and 'data-uuid="u4"' not in html
-    assert "noindex" not in html and 'href="/country/paraguay/asuncion"' in html
+    assert "noindex, follow" in html and 'href="/country/paraguay/asuncion"' in html
     for gone in ("central", "nowhere"):                  # 2 stations (too thin) or none: no own page, but never a 404 —
         r = client.get(f"/country/paraguay/{gone}")      # a city page whose count fell below 3 sends people to its country
         assert r.status_code == 301 and r.headers["Location"].endswith("/country/paraguay")
     assert client.get("/country/nowhere/asuncion").status_code == 404
     country = client.get("/country/paraguay").get_data(as_text=True)
     assert 'href="/country/paraguay/asuncion"' in country and "?region=Central" in country
-
-
-def test_region_pages_are_in_the_sitemap(client, app):
-    import json
-    from app.db import get_db, utcnow
-    with app.app_context():
-        db = get_db()
-        db.execute("DELETE FROM station_cache WHERE cache_key = ?", ("genre:paraguay",))
-        db.execute("INSERT INTO station_cache (cache_key, body, fetched_at) VALUES (?, ?, ?)",
-                   ("genre:paraguay", json.dumps(_region_stations()), utcnow()))
-        db.commit()
-    sm = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/country/paraguay/asuncion</loc>" in sm and "/country/paraguay/central" not in sm
 
 
 def test_country_titles_use_the_words_people_search():
@@ -549,30 +538,6 @@ def test_failed_news_fetch_is_not_marked_checked(monkeypatch):
     with app.app_context():
         assert public._person_news("elon-musk") == []
         assert public._stored_checked("elon-musk") is False
-
-
-def test_trending_topic_pages(app, client):
-    from app import public
-    ctx = app.app_context()
-    ctx.push()
-    public._TREND_PAGES.clear()
-    items = [{"t": "Big match tonight in Lahore", "s": "Daily Paper", "u": "https://news.test/a"},
-             {"t": "Fans fill the stadium", "s": "Sports Desk", "u": "https://news.test/b"},
-             {"t": "Sexy leaked video goes viral", "s": "Gossip", "u": "https://news.test/c"}]
-    slug = public._trend_save("Pakistan vs England", "sports", "/genre/sports", items)
-    assert slug == "pakistan-vs-england"
-    html = client.get("/trending/pakistan-vs-england").get_data(as_text=True)
-    assert "Big match tonight in Lahore" in html and "Fans fill the stadium" in html
-    assert "Sexy" not in html and "news.test" not in html            # no adult headline, no outbound link
-    assert client.get("/trending/never-seen").status_code == 404
-    assert public._trend_save("Adult porn topic", "news", "/genre/news", items) is None
-    assert public._trend_save("Thin topic", "news", "/genre/news", items[:1]) is None
-    assert public._trend_save("Budget news", "news", "/genre/news", items) == "budget-news"
-    sm = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/trending/budget-news" in sm and "/trending/pakistan-vs-england" not in sm    # matches and films: for visitors, not for Google
-    assert "noindex" in html and "noindex" not in client.get("/trending/budget-news").get_data(as_text=True)
-    public._TREND_PAGES.clear()
-    ctx.pop()
 
 
 def test_adult_headlines_and_topics_are_dropped():
@@ -618,19 +583,6 @@ def test_menu_does_not_repeat_the_quick_row(client):
     assert html.count("mb-dup") >= 2 and 'class="mbar"' in html
 
 
-def test_trending_strip_opens_topic_page_when_it_exists(app):
-    from app import public
-    with app.app_context():
-        public._TREND_PAGES.clear()
-        rows = [{"term": "Pakistan vs England", "href": "/genre/sports", "action": "▶ Live commentary", "kind": "sports"},
-                {"term": "Unknown thing", "href": "/genre/news", "action": "▶ News radio", "kind": "news"}]
-        public._trend_save("Pakistan vs England", "sports", "/genre/sports", [{"t": "One", "s": "A"}, {"t": "Two", "s": "B"}])
-        out = public._trend_rows(rows)
-        assert out[0]["href"] == "/trending/pakistan-vs-england" and out[0]["action"] == "Latest news"
-        assert out[1]["href"] == "/genre/news"
-        public._TREND_PAGES.clear()
-
-
 def test_share_button_on_pages(client):
     assert "data-share-page" in client.get("/").get_data(as_text=True)
 
@@ -656,7 +608,7 @@ def test_weather_pages(app, client):
     assert "Lahore Weather Today" in html and "25°C" in html and "Light rain" in html and "data-share-page" in html
     assert client.get("/weather/atlantis").status_code == 404
     assert "Lahore weather" in client.get("/weather").get_data(as_text=True)
-    assert "/weather/lahore" in client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/weather/lahore" not in client.get("/sitemap.xml").get_data(as_text=True)      # for visitors only (Dec 2026)
     weather._DATA.clear()
     assert client.get("/weather/lahore").status_code == 503
 
@@ -668,7 +620,7 @@ def test_todays_news_page(client):
     assert today.refresh_all(feed, pause=0) == len(today.SECTIONS)
     html = client.get("/today").get_data(as_text=True)
     assert "World headlines" in html and "Headline 1 here" in html and "n.test" not in html and "data-share-page" in html
-    assert "/today" in client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/today" not in client.get("/sitemap.xml").get_data(as_text=True)
     today._DATA.update(t=0.0, sections={})
     empty = client.get("/today")
     assert empty.status_code == 200 and "being loaded" in empty.get_data(as_text=True) and "noindex" in empty.get_data(as_text=True)
@@ -764,9 +716,9 @@ def test_footer_is_grouped_and_finance_weather_are_in_the_small_more_section(cli
     foot = html.split("<footer", 1)[1]
     hubs = foot.split('aria-label="Radio hubs"', 1)[1].split("</nav>", 1)[0]
     main_part, more = hubs.split("More from Sur Music", 1)
-    for href in ("/country/pakistan", "/pakistan-fm-radio", "/top-100", "/radio-stations"):
+    for href in ("/country/pakistan", "/pakistan-fm-radio", "/radio-stations"):
         assert f'href="{href}"' in main_part
-    for href in ("/markets", "/weather", "/today", "/trending"):
+    for href in ("/weather", "/today"):
         assert f'href="{href}"' in more and f'href="{href}"' not in main_part
     formats = foot.split('aria-label="Audio formats"', 1)[1].split("</nav>", 1)[0]
     assert all(f'href="{h}"' in formats for h in ("/bollywood", "/genre/ghazal", "/genre/quran", "/podcasts"))
@@ -779,7 +731,7 @@ def test_hub_and_spoke_links(client):
     import re as _re
     home = client.get("/").get_data(as_text=True)
     hubs = home.split('aria-label="Main radio hubs"', 1)[1].split("</nav>", 1)[0]
-    assert all(f'href="{h}"' in hubs for h in ("/top-100", "/radio-stations", "/podcasts", "/blog", "/download"))
+    assert all(f'href="{h}"' in hubs for h in ("/radio-stations", "/podcasts", "/blog", "/download"))
     assert "/genre/quran" not in hubs and "/bollywood" not in hubs              # neutral: no faith or country preferred
     quran = client.get("/genre/quran").get_data(as_text=True)                    # a type page links back to its guides
     part = quran.split("Radio guides for", 1)[1].split("</nav>", 1)[0]
@@ -801,13 +753,13 @@ def test_descriptive_all_links_and_two_sentence_intros(client):
     assert "Breadcrumb" in client.get("/search").get_data(as_text=True)
 
 
-def test_pakistan_hub_city_pages_with_own_text_are_offered_to_google(client, monkeypatch):
+def test_pakistan_hub_city_pages_have_own_text(client, monkeypatch):
     from app import radio
     many = [{"uuid": f"c{i}", "name": f"City FM {i}", "url": "https://s.test/live", "favicon": "", "country": "Pakistan",
              "tags": "music", "bitrate": 128, "clicks": 9 - i} for i in range(5)]
     monkeypatch.setattr(radio, "genre_stations", lambda slug: many)
     html = client.get("/genre/lahore").get_data(as_text=True)
-    assert "noindex" not in html.split("</head>")[0] and "capital of Punjab" in html
+    assert "noindex, follow" in html.split("</head>")[0] and "capital of Punjab" in html
 
 
 def test_long_guides_keep_their_text_but_only_five_inline_links(client):
@@ -879,12 +831,6 @@ def test_google_starter_guide_fixes(client, monkeypatch):
     monkeypatch.setattr(radio, "genre_stations", lambda slug: rows)
     html = client.get("/country/peru").get_data(as_text=True)
     assert all(f'href="/country/peru/region-{r:02d}"' in html for r in range(20))
-    with client.application.app_context():
-        db = get_db()
-        db.execute("DELETE FROM station_cache WHERE cache_key = ?", ("genre:qawwali",))
-        db.execute("INSERT INTO station_cache (cache_key, body, fetched_at) VALUES (?, ?, ?)", ("genre:qawwali", _json.dumps([]), "2026-12-22T00:00:00+00:00"))
-        db.commit()
-    assert "/genre/qawwali</loc>" not in client.get("/sitemap.xml").get_data(as_text=True)
 
 
 def test_footer_links_our_other_websites(client):

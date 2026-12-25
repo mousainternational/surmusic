@@ -1,4 +1,4 @@
-"""The weekly message for members who asked for it ("what was trending this week").
+"""The weekly message for members who asked for it (the main headlines).
 
 Only members who ticked the box get it, every message carries a one-click way to stop, and at most DAILY_LIMIT are sent a day
 (the free Brevo plan allows 300 a day; the rest of the room stays for sign-up and password messages). Each member is mailed
@@ -54,11 +54,7 @@ def sent_today(db):
 
 
 def build_body(name, site, trends, news, token):
-    lines = [f"Hello {name}," if name else "Hello,", "", "Here is what people were following this week on Sur Music.", ""]
-    if trends:
-        lines.append("TRENDING NOW")
-        lines += [f"- {t['term']}: {t['t']}" for t in trends[:8]]
-        lines += ["", f"All trending topics: {site}/trending", ""]
+    lines = [f"Hello {name}," if name else "Hello,", "", "Here is your weekly message from Sur Music.", ""]
     if news:
         lines.append("TODAY'S TOP HEADLINES")
         lines += [f"- {n['t']}" for n in news[:6]]
@@ -74,7 +70,7 @@ def send_due(db, send, site, trends, news, limit=DAILY_LIMIT, pause=1.0):
     room = limit - sent_today(db)
     sent = 0
     for r in (due(db, room) if room > 0 else []):
-        result = send(r["address"], "Sur Music: what was trending this week", build_body(r["display_name"], site, trends, news, r["token"]))
+        result = send(r["address"], "Sur Music: your weekly news", build_body(r["display_name"], site, trends, news, r["token"]))
         if result == "pending_setup":
             break
         if result == "sent":

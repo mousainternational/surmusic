@@ -29,6 +29,11 @@
   {% endif %}
   {% if faqs %}<section class="card faq" aria-labelledby="pod-faq"><h2 class="h3" id="pod-faq">Questions about these podcasts</h2>
     {%- for qn, an in faqs %}<details><summary>{{ qn }}</summary><p>{{ an }}</p></details>{% endfor %}</section>{% endif %}
+  {% if article %}<article class="card prose topic-article">
+    {{ article | markdown }}
+    <h2>More to listen to</h2>
+    <p class="chips">{% for href, name in main_links %}<a class="chip" href="{{ href }}">{{ name }}</a> {% endfor %}</p>
+  </article>{% endif %}
   <p class="small muted">Podcast listings come from the free Apple Podcasts directory. Each podcast belongs to its podcaster.</p>
 </div>
 {% endblock %}

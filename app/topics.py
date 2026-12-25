@@ -165,7 +165,7 @@ TOPICS = {
         description="Listen to live qawwali radio free: classic and modern qawwali from Nusrat Fateh Ali Khan, Sabri Brothers, Aziz Mian and more.",
         intro="Live qawwali from stations that love the tradition — the timeless voices of Nusrat Fateh Ali Khan, the Sabri Brothers, Aziz Mian, Rahat Fateh Ali Khan and today's qawwals.",
         more="Also searched as qawwali live, Nusrat Fateh Ali Khan qawwali, Sufi qawwali radio, old qawwali, qawwali sunna, qawwali sunao, best qawwali online and the Urdu words قوالی, صوفی قوالی and نصرت فتح علی خان.",
-        paths=[tag("qawwali"), tag("qawali")]),
+        paths=[tag("qawwali"), tag("qawali"), name("qawwali"), name("qawali"), name("nusrat"), tag("sufi"), tag("sufi music"), name("sufi")]),
     "sufi": dict(
         kind="genre", group="Sufi, ghazal & classics", label="Sufi",
         h1="Sufi Music Radio — Live Sufi Kalam", native="صوفی کلام ریڈیو",
