@@ -1521,7 +1521,9 @@ def podcast_page(sid):
     if strong:
         desc = f"Listen to {row['name']} by {row['artist']} free: {len(eps)} episodes, newest first. Latest: {eps[0]['name'][:70]}."
     word = "" if "podcast" in row["name"].lower() else " Podcast"
-    title = next((t for t in (f"{row['name']}{word} — Listen Online Free", f"{row['name']}{word} — Listen Free", f"{row['name']}{word}")
+    maker = row.get("artist") or ""                    # people also search by the podcaster's name
+    by = f" by {maker}" if maker and maker.lower() not in row["name"].lower() and row["name"].lower() not in maker.lower() else ""
+    title = next((t for t in ([f"{row['name']}{word}{by} — Listen Free"] if by else []) + [f"{row['name']}{word} — Listen Online Free", f"{row['name']}{word} — Listen Free", f"{row['name']}{word}"]
                   if len(t) <= 60), row["name"][:58].rsplit(" ", 1)[0])
     meta = build_meta(title, desc, page=f"podcast-{sid}", noindex=not strong)
     faqs = _podcast_questions(row, eps) if strong else []
@@ -1529,6 +1531,8 @@ def podcast_page(sid):
     if request.args.get("order") == "old":
         eps = list(reversed(eps))
     series = {"@context": "https://schema.org", "@type": "PodcastSeries", "name": row["name"], "url": absolute(f"/podcasts/{sid}")}
+    if row.get("artist"):
+        series["author"] = {"@type": "Organization", "name": row["artist"]}
     if row.get("img"):
         series["image"] = row["img"]
     if row.get("genre"):
@@ -1757,7 +1761,7 @@ def _station_facts(st, similar, nearby=()):
 def _station_description(st):
     """The Google snippet, made from this station's own details (place, language, styles, stream, website)."""
     from urllib.parse import urlsplit
-    where = ", ".join(x for x in [st.get("state"), st.get("country")] if x)
+    where = ", ".join(x for x in [st.get("state"), _short_country(st.get("country")).replace("USA", "the USA").replace("UK", "the UK")] if x)
     styles = ", ".join([t.strip() for t in (st.get("tags") or "").split(",") if t.strip()][:3])
     text = f"Listen to {st['name']} live online free."
     if where or st.get("language") or styles:
@@ -1773,10 +1777,21 @@ def _station_description(st):
 _NO_PLACE = {"", "n/a", "na", "unknown", "none", "-", "other", "world", "worldwide", "internet", "online"}
 
 
+_SHORT_COUNTRY = {"the united kingdom of great britain and northern ireland": "UK", "united kingdom": "UK",
+                  "the united states of america": "USA", "united states": "USA", "the united arab emirates": "UAE",
+                  "united arab emirates": "UAE"}
+
+
+def _short_country(name):
+    """The country name people type: "UK", not "The United Kingdom Of Great Britain And Northern Ireland"."""
+    name = (name or "").strip()
+    return _SHORT_COUNTRY.get(name.lower()) or re.sub(r"^the ", "", name, flags=re.I)
+
+
 def _station_title(st):
     """Like TuneIn, OnlineRadioBox and Radio Garden: name, then city and country ("BBC Radio 1 Live — London, UK").
     Without a usable city the older "<name> Live — <country> Radio Online Free" stays. At most 60 characters."""
-    name, country = st["name"], st.get("country") or ""
+    name, country = st["name"], _short_country(st.get("country"))
     if not country:
         return f"{name} Live — Listen Online Free"
     city = (st.get("state") or "").strip()

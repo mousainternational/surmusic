@@ -108,4 +108,96 @@ An hour of talk is usually between 30 and 60 MB. On a small data package, listen
 Press play once more, then try a different episode of the same show. If the others play, the podcaster has moved or removed that file. If nothing plays at all, check your connection.
 """,
     },
+    {
+        "slug": "listen-to-bbc-radio-outside-uk",
+        "title": "How to Listen to BBC Radio Outside the UK, Free",
+        "description": "BBC Sounds closed outside the UK in July 2025. What still plays abroad: BBC World Service, Arabic, Pashto and Nepali, and where to find Radio 1, 2 and 4.",
+        "date": "2026-12-25",
+        "tag": "Europe",
+        "minutes": 3,
+        "body": """If you live abroad and the BBC Sounds app stopped working for you, nothing is wrong with your phone. The BBC closed Sounds to listeners outside the UK on 21 July 2025. BBC radio itself is still there. You only have to look in a different place.
+
+Sur Music is an independent website and has no connection with the BBC. We link to live streams that the BBC sends out.
+
+## BBC stations you can play here
+
+These opened from Pakistan when we tried them in December 2026. Press play, there is no account to make.
+
+- [BBC World Service](/station/598c4d0e-6b06-43fb-bff4-717c591213a9/bbc-world-service), news and programmes in English, day and night
+- [BBC Arabic](/station/add1c37e-717e-4746-8a30-e47f791b1231/bbc-arabic)
+- [BBC Pashto](/station/6325752e-3e27-4268-906e-631cf7779ed3/bbc-pashto)
+- [BBC Nepali](/station/08e1646d-886f-4383-b5be-03fed535292e/bbc-nepali-103-mhz)
+
+## Radio 4
+
+Radio 4 is offered to listeners abroad on the BBC's own website, bbc.com, and in the BBC app. Go to the audio section. You will find the live station there, though only some of its programmes can be played later.
+
+## Radio 1, Radio 2, 5 Live and local stations
+
+We do not list these. The BBC keeps a page on bbc.com with links to its UK stations for people outside the country, and they play in a web browser. If a match on 5 Live is silent, the reason is sport rights: the BBC may broadcast it only inside the UK.
+
+## If you live in the UK and travel
+
+The BBC said that UK listeners can go on using Sounds abroad for up to a month. After that the app may ask you to connect from the UK again.
+
+## BBC Urdu and BBC Hindi
+
+People still search for BBC Urdu radio and Sairbeen. Sairbeen left the radio on 31 December 2019, after 51 years, and the short Urdu bulletins on Pakistani FM stations ended on 31 December 2022. The Hindi shortwave service closed at the end of January 2020. The Urdu and Hindi teams now publish on their websites and in video, so any page that promises BBC Urdu radio live is out of date. For live radio in these languages, see [Urdu, Hindi and world news radio](/genre/news) or [Pakistan FM radio](/country/pakistan).
+
+## What if a stream does not start?
+
+Press play once more, then wait a minute. The BBC changes its stream addresses from time to time, and we correct ours when it does. [This guide](/blog/radio-station-keeps-stopping-fixes) covers the other usual reasons. For more British stations, music included, open the [UK radio page](/country/uk).
+""",
+    },
+    {
+        "slug": "tunein-alternative-free-radio",
+        "title": "TuneIn Alternative: Free Ways to Listen to Radio Online",
+        "description": "Looking for a TuneIn alternative? An honest look at TuneIn, Radio Garden, a station's own website and Sur Music: what each does well and where each falls short.",
+        "date": "2026-12-25",
+        "tag": "Help",
+        "minutes": 4,
+        "body": """People look for a TuneIn alternative for a few plain reasons: too many adverts, a station that is missing in their country, or an app that stopped working on their speaker. Here are the main free choices.
+
+We make Sur Music, so we are not neutral. For that reason the weak points of our own site are written here too.
+
+## TuneIn
+
+**Good at:** size and devices. TuneIn says it has about 100,000 stations and 5.7 million podcasts, and it works with many speakers and cars.
+
+**Not so good:** the free version has adverts. The Pro app is a single payment that removes TuneIn's own adverts, and Premium is a monthly subscription with sport and audiobooks. The adverts inside a station's programme stay in every version.
+
+## Radio Garden
+
+**Good at:** discovery. You turn a globe and stop on a city, and its stations play. Nothing else makes you so curious about radio in Peru.
+
+**Not so good:** if you already know what you want, such as naat or cricket, a globe is a slow way to find it.
+
+## The station's own website
+
+**Good at:** being correct. The stream there is always the current one, and you support the station directly.
+
+**Not so good:** you need a different page for every station, and some are hard to use on a phone.
+
+## Sur Music
+
+**Good at:** opening quickly in a browser with no account, and at subjects the big services treat as small: [Quran](/genre/quran), [naat](/genre/naat), [qawwali](/genre/qawwali), [Pakistan FM](/country/pakistan) and [Punjabi](/genre/punjabi). It has a sleep timer, [podcasts](/podcasts), an [Android app](/download) and is [built for blind listeners](/accessibility) as well.
+
+**Not so good:** we are small. There is no iPhone app, no car or smart speaker version, and no paid sport. The site shows adverts too, because that is how it stays free.
+
+## Which one should you use?
+
+- **In the car or on a smart speaker:** TuneIn.
+- **To wander around the world:** Radio Garden.
+- **For one favourite station:** its own website.
+- **For Quran, naat, Pakistani and Indian stations, or without an account:** try [Sur Music](/).
+
+## TuneIn is not working. What can I check?
+
+Try the same station on its own website. If it is silent there too, the station is off air and changing apps will not help. If it plays there, close the app, update it and sign in again. On a smart speaker, remove the TuneIn service and add it once more.
+
+## Is there online radio with no adverts at all?
+
+Some stations are paid for by the public, a charity or a mosque and carry no commercials. Many Quran stations are like this. Commercial stations have adverts in the programme itself, and no app can take those out.
+""",
+    },
 ]

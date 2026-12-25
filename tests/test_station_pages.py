@@ -605,7 +605,7 @@ def test_podcast_show_page_with_real_episode_notes_goes_to_google(client, monkey
     html = client.get("/podcasts/777").get_data(as_text=True)
     assert "noindex" not in html.split("</head>")[0] and "is a history podcast by Story House" in html
     assert "About the latest episodes" in html and "The story of empire number 0." in html
-    assert "<title>Deep History Podcast — Listen Online Free" in html and "Who makes Deep History?" in html and '"FAQPage"' in html
+    assert "<title>Deep History Podcast by Story House — Listen Free" in html and '"name": "Story House"' in html and "Who makes Deep History?" in html and '"FAQPage"' in html
     assert "noindex" in client.get("/podcasts/779").get_data(as_text=True).split("</head>")[0]
     podcasts._cat["test-list"] = (0, [row])
     try:
@@ -659,7 +659,10 @@ def test_station_title_names_city_and_country_like_big_radio_sites(app):
             assert _station_title({"name": "Radio X", "country": "Austria", "state": junk}) == \
                 "Radio X Live — Austria Radio Online Free"
         assert _station_title({"name": "Radio Hits North West", "country": "United Kingdom", "state": "Greater Manchester"}) == \
-            "Radio Hits North West Live Online — Greater Manchester"                 # city and country too long: city only
+            "Radio Hits North West Live Online — Greater Manchester, UK"
+        assert _station_title({"name": "BBC World Service", "state": "London",
+                               "country": "The United Kingdom Of Great Britain And Northern Ireland"}) == \
+            "BBC World Service Live Online — London, UK"
         assert _station_title({"name": "Radio X", "country": ""}) == "Radio X Live — Listen Online Free"
 
 
