@@ -7,10 +7,8 @@ suggestions in December 2026. Every answer must be true for this site. A title s
 META = {
     "/genre/quran": ("Listen to Quran Radio Live Online — Tilawat 24/7",
                      "Listen to the Quran online free: live Quran radio with tilawat by famous qaris, recitation with translation, 24 hours a day. No app needed."),
-    "/genre/naat": ("Naat Radio Live Online — Naat Sharif, Hamd & Nasheed",
-                    "Listen to Naat Sharif online free: naat, hamd and nasheed on live Islamic radio in Urdu, Punjabi and Arabic, and naat podcasts. No download, no sign-up."),
-    "/genre/islamic": ("Islamic Radio Live Online — Bayan, Dars & Lectures",
-                       "Free Islamic radio online: bayan, dars, hadith, Quran and Islamic lectures in Urdu, English, Arabic and more. Live in your browser."),
+    "/genre/islamic": ("Islamic Radio Live Online — Bayan, Naat, Dars & Quran",
+                       "Free Islamic radio online: bayan, dars, naat sharif, hadith, Quran and nasheed in Urdu, English, Arabic and more. Live in your browser, no sign-up."),
     "/genre/qawwali": ("Qawwali Radio Online — Listen to Live Sufi Qawwali",
                        "Listen to qawwali online free: live Sufi radio with Nusrat Fateh Ali Khan, the Sabri Brothers and more. What qawwali is, and where to begin."),
     "/genre/news": ("News Radio Live Online — Urdu, Hindi & World News",
@@ -50,17 +48,14 @@ QUESTIONS = {
         ("Can I leave Quran radio on while I sleep?", "Yes. Open the timer in the player and choose 15, 30, 60 or 90 minutes, and the sound stops by itself."),
         ("Why does Quran radio go silent sometimes?", "There is often a real pause between two surahs. If it stays silent for more than a minute, the station's own server is probably having trouble. Try the next one on the list."),
     ],
-    "/genre/naat": [
-        ("What is a naat?", "A naat is a poem in praise of the Prophet Muhammad (peace be upon him). It is usually recited without music. A hamd is a poem in praise of Allah."),
-        ("How can I listen to Naat Sharif online?", "Press play on a station here. Only a few stations play nothing but naat, so the list also has Urdu and Punjabi Islamic stations. To hear naat straight away, open the podcasts page and search for naat or the name of a naat khwan."),
-        ("Are there naats without music?", "Yes. Many reciters use only the voice, or a daf. Stations differ, so listen for a few minutes and save the one you like as a favourite."),
-        ("Can I hear special naats in Rabi ul Awwal and Ramadan?", "Many stations change their programmes in those months and play more naat and live gatherings. The times are set by each station."),
-    ],
     "/genre/islamic": [
         ("How can I listen to Islamic lectures online?", "For a live programme, press play on a station here. To choose the speaker and the topic yourself, open the podcasts page, where each lecture is a separate episode."),
         ("What can I hear on Islamic radio?", "Quran recitation, tafsir, hadith, bayan, answers to everyday questions, naat and nasheed. Many stations also carry the adhan of their own city."),
         ("Is there Islamic radio in Urdu and English?", "Yes. There are stations in Urdu, English, Arabic, Bengali, Hindi and other languages. The language is shown with most stations."),
         ("Why is the adhan on the radio different from my prayer time?", "The station plays the adhan of its own city. For your prayers, follow the times of the place where you are."),
+        ("What is a naat?", "A naat is a poem in praise of the Prophet Muhammad (peace be upon him). It is usually recited without music. A hamd is a poem in praise of Allah."),
+        ("How can I listen to Naat Sharif online?", "Many Islamic stations play naat between their talks, so press play on one here. To hear naat straight away, open the podcasts page and search for naat or the name of a naat khwan."),
+        ("Are there naats without music?", "Yes. Many reciters use only the voice, or a daf. Stations differ, so listen for a few minutes and save the one you like as a favourite."),
     ],
     "/genre/qawwali": [
         ("What is qawwali?", "Qawwali is Sufi devotional singing from South Asia. One or two lead singers are joined by a group, with harmonium, tabla and hand claps, and a piece can last fifteen minutes or more."),

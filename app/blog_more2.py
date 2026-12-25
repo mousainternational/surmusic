@@ -279,7 +279,7 @@ Good starting points:
 
 - [Old songs radio](/genre/old-songs) for golden-era film music.
 - [Ghazal radio](/genre/ghazal) for a calm evening.
-- [Quran radio](/genre/quran) or [naat](/genre/naat) for morning and prayer times.
+- [Quran radio](/genre/quran) or [naat](/genre/islamic) for morning and prayer times.
 - [News radio](/genre/news) for the day's headlines.
 
 ## Make it one tap

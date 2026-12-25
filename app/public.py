@@ -1035,7 +1035,7 @@ def genre(slug):
 def country_page(slug):
     """Radio by country: Pakistan, India, UK, Saudi Arabia …"""
     if slug not in COUNTRY_PAGES:
-        if slug in GENRE_PAGES:
+        if slug in GENRE_PAGES or slug in TOPIC_ALIASES:
             return redirect(topic_path(slug), code=301)
         abort(404)
     return _topic_page(slug)

@@ -27,7 +27,7 @@ Names can be misleading. A station called "Quran" may turn out to be a talk chan
 
 ## Keeping it going while you do something else
 
-On a computer, leave the tab open and use other tabs as normal. The audio carries on. Inside Sur Music, moving to another page does not restart the station either, so you can open a [country page](/radio-stations) or the [Naat page](/genre/naat) without losing what you are hearing.
+On a computer, leave the tab open and use other tabs as normal. The audio carries on. Inside Sur Music, moving to another page does not restart the station either, so you can open a [country page](/radio-stations) or the [Islamic page](/genre/islamic) without losing what you are hearing.
 
 Phones are less predictable. Some of them pause a browser as soon as the screen locks, mostly because of battery saving. If that happens to you, look in your phone's battery settings and allow your browser to run in the background.
 
@@ -229,7 +229,7 @@ People listen to naat at home during Rabi ul Awwal and Ramadan, at gatherings, a
 ## Where to listen
 
 - [Qawwali radio](/genre/qawwali): live stations playing qawwali around the clock.
-- [Naat radio](/genre/naat): naat sharif, hamd and nasheed.
+- [Islamic radio](/genre/islamic): naat sharif, hamd, nasheed, bayan and dars.
 - [Sufi music radio](/genre/sufi): Sufi kalam, kafi and more.
 - [Ghazal radio](/genre/ghazal): if you like the poetry but want something lighter.
 

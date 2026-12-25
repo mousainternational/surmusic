@@ -221,7 +221,7 @@ If you want to follow the meaning, try the [Quran with translations page](/quran
 
 ## Naat and nasheed
 
-Naat in Urdu and Punjabi, and nasheed in Arabic and English, are much loved during Ramadan. The [naat radio page](/genre/naat) is a good place to start, especially for an evening after iftar.
+Naat in Urdu and Punjabi, and nasheed in Arabic and English, are much loved during Ramadan. The [Islamic radio page](/genre/islamic) is a good place to start, especially for an evening after iftar.
 
 ## Lectures and podcasts
 

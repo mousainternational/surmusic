@@ -6,12 +6,16 @@ from conftest import api, login, post
 
 
 def test_genre_pages(client):
-    for slug in ("naat", "qawwali", "ghazal", "sufi", "punjabi", "quran", "news", "old-songs"):
+    for slug in ("islamic", "qawwali", "ghazal", "sufi", "punjabi", "quran", "news", "old-songs"):
         r = client.get(f"/genre/{slug}")
         assert r.status_code == 200, slug
         html = r.get_data(as_text=True)
         assert 'rel="canonical"' in html and "data-nav-tabs" not in html and 'class="cat-row"' not in html      # no tab strips or colour boxes on pages
-    assert "Naat Radio" in client.get("/genre/naat").get_data(as_text=True)
+    for old in ("/genre/naat", "/country/naat"):                                   # naat lives on the Islamic page
+        r = client.get(old)
+        assert r.status_code == 301 and r.headers["Location"].endswith("/genre/islamic")
+    page = client.get("/genre/islamic").get_data(as_text=True)
+    assert "Naat Sharif, hamd and nasheed" in page and "What is a naat?" in page and "/genre/naat" not in page
     assert client.get("/genre/nothing").status_code == 404
     home = client.get("/bollywood").get_data(as_text=True)
     header = home.split('<nav id="menu"', 1)[1].split("</nav>", 1)[0]                           # the header menu
@@ -68,7 +72,7 @@ def test_station_page(client, app):
 def test_sitemap_lists_genres_and_station_pages(client):
     client.get("/genre/ghazal")                                           # loads (caches) that list
     xml = client.get("/sitemap.xml").get_data(as_text=True)
-    assert "/genre/naat</loc>" in xml and "/station/" in xml and "/radio</loc>" not in xml           # types with their own written text are listed
+    assert "/genre/islamic</loc>" in xml and "/genre/naat" not in xml and "/station/" in xml and "/radio</loc>" not in xml           # types with their own written text are listed
     from app.topics import TOPICS
     from app.about_text import GENRE_ABOUT
     city = next(k for k, t in TOPICS.items() if t.get("group") == "Cities" and k not in GENRE_ABOUT)   # a city with no text of its own

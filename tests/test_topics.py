@@ -17,13 +17,13 @@ def test_every_type_and_country_page_works(client):
         r = client.get(f"/country/{slug}")
         assert r.status_code == 200, slug
     assert client.get("/genre/pakistan").headers["Location"].endswith("/country/pakistan")
-    assert client.get("/country/naat").headers["Location"].endswith("/genre/naat")
+    assert client.get("/country/quran").headers["Location"].endswith("/genre/quran")
     assert client.get("/country/nowhere").status_code == 404
 
 
 def test_page_text_for_search(client):
-    html = client.get("/genre/naat").get_data(as_text=True)
-    assert "نعت شریف ریڈیو" in html and "People find this page searching" not in html      # no list of search words on a main page
+    html = client.get("/genre/islamic").get_data(as_text=True)
+    assert "اسلامی ریڈیو" in html and "People find this page searching" not in html      # no list of search words on a main page
     assert 'href="/radio-stations"' in html
 
 
@@ -32,8 +32,9 @@ def test_all_radio_page_links_everything(client):
     public._FOUND.clear()
     html = client.get("/radio-stations").get_data(as_text=True)
     from app.topics import SECT_PAGES
+    from app.topics import MERGED
     for slug, t in TOPICS.items():
-        if slug in SECT_PAGES:                      # kept for search engines only (sitemap), not shown as a button
+        if slug in SECT_PAGES or slug in MERGED:                      # kept for search engines only (sitemap), not shown as a button
             assert "/genre/" + slug + '"' not in html
             continue
         if t.get("people"):                         # nobody without a podcast or talk is linked: that page is a 404
@@ -222,7 +223,7 @@ def test_ai_and_search_optimisation(client, monkeypatch):
     assert "User-agent: GPTBot" in robots and "User-agent: ClaudeBot" in robots and "Disallow: /admin" in robots
     assert robots.strip().endswith("/sitemap.xml")
     llms = client.get("/llms.txt").get_data(as_text=True)
-    assert "## Radio by type" in llms and "/genre/naat" in llms and "Facts for answers" in llms
+    assert "## Radio by type" in llms and "/genre/naat" not in llms and "Facts for answers" in llms
 
 
 def test_every_title_is_at_most_60_characters(client):
@@ -231,7 +232,7 @@ def test_every_title_is_at_most_60_characters(client):
         pass
     for slug, t in TOPICS.items():
         assert len(t["seo_title"]) <= 60, (slug, len(t["seo_title"]))
-    for path in ("/", "/bollywood", "/lollywood", "/hollywood", "/genre/naat", "/genre/quran", "/genre/qawwali",
+    for path in ("/", "/bollywood", "/lollywood", "/hollywood", "/genre/islamic", "/genre/quran", "/genre/qawwali",
                  "/country/pakistan", "/download", "/radio-stations", "/islam", "/live-news", "/blog"):
         html = client.get(path).get_data(as_text=True)
         title = re.search(r"<title>(.*?)</title>", html, re.S).group(1)

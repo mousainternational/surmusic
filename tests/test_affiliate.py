@@ -20,7 +20,7 @@ def test_owner_adds_offer_and_visitors_see_it(client, app):
     assert b"Offer added" in r.data
     assert b"must start with https" in _add(client, url="http://bad.example/x").data
     assert b"must start with https" in _add(client, url="javascript:alert(1)").data
-    for path in ("/", "/hollywood", "/genre/naat", "/deals"):
+    for path in ("/", "/hollywood", "/genre/islamic", "/deals"):
         html = anon.get(path).get_data(as_text=True)
         assert "Wireless Earbuds" in html and ("Sponsored links" in html or "affiliate links" in html), path
         assert 'rel="sponsored nofollow noopener"' in html, path

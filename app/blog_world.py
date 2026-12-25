@@ -278,7 +278,7 @@ South Asia has the widest choice of any region on the site:
 
 - [Bollywood radio](/bollywood) for Hindi film songs, and [old songs](/genre/old-songs) for classics.
 - [Punjabi](/genre/punjabi), [Bengali](/genre/bengali), [Tamil](/genre/tamil), [Telugu](/genre/telugu), [Malayalam](/genre/malayalam), [Marathi](/genre/marathi) and [Gujarati](/genre/gujarati) for regional music.
-- [Pakistani radio](/lollywood), [Ghazal](/genre/ghazal), [Qawwali](/genre/qawwali) and [Naat](/genre/naat) for Urdu and devotional music.
+- [Pakistani radio](/lollywood), [Ghazal](/genre/ghazal), [Qawwali](/genre/qawwali) and [Naat](/genre/islamic) for Urdu and devotional music.
 - Country pages for [India](/country/india), [Pakistan](/country/pakistan), [Bangladesh](/country/bangladesh), [Nepal](/country/nepal) and [Sri Lanka](/country/sri-lanka).
 
 ## Living outside Asia
@@ -350,7 +350,7 @@ For late sessions, lower the volume and pick a slow station. Sleep matters more 
 
 ## Something calmer for the rest of the day
 
-When you finish, try a different mood. [Naat](/genre/naat), [Sufi](/genre/sufi) and [Quran](/genre/quran) stations are favourites for winding down, and [qawwali](/blog/qawwali-and-naat-for-new-listeners) is perfect if you want something more moving.
+When you finish, try a different mood. [Naat](/genre/islamic), [Sufi](/genre/sufi) and [Quran](/genre/quran) stations are favourites for winding down, and [qawwali](/blog/qawwali-and-naat-for-new-listeners) is perfect if you want something more moving.
 
 If you have a favourite focus station that we should add, [send it to us](/contact).""",
     },

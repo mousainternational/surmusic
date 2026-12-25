@@ -12,7 +12,7 @@ import urllib.request
 from .db import Database, utcnow
 
 log = logging.getLogger(__name__)
-KEY_PAGES = ["/", "/genre/naat", "/genre/quran", "/genre/qawwali", "/genre/islamic", "/genre/sufi", "/genre/ghazal",
+KEY_PAGES = ["/", "/genre/quran", "/genre/qawwali", "/genre/islamic", "/genre/sufi", "/genre/ghazal",
              "/country/pakistan", "/country/india", "/country/saudi-arabia", "/radio-stations", "/download",
              "/live-news", "/blog"]
 

@@ -49,7 +49,7 @@ Open the [Quran radio page](/genre/quran), pick a live station and press play. T
 Quran stations around the world broadcast recitations by many well-known qaris, such as Mishary Rashid Alafasy, Abdul Rahman Al-Sudais, Saud Al-Shuraim, Maher Al Muaiqly, Abdul Basit Abdus Samad and Mahmoud Khalil Al-Husary. Each station chooses what it plays, so what you hear depends on the station.
 
 ### What is a naat?
-A naat is poetry in praise of the Prophet Muhammad (peace be upon him), recited or sung, often with little or no music. A hamd is poetry in praise of Allah. You can hear both on the [Naat radio page](/genre/naat).
+A naat is poetry in praise of the Prophet Muhammad (peace be upon him), recited or sung, often with little or no music. A hamd is poetry in praise of Allah. You can hear both on the [Islamic radio page](/genre/islamic).
 
 ### What is the difference between naat, hamd and nasheed?
 Hamd praises Allah, naat praises the Prophet (peace be upon him), and nasheed is a wider word for Islamic songs, usually sung without instruments or with light percussion. Many stations play all three.

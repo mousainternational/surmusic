@@ -10,7 +10,7 @@ OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 PUBLIC = ["/", "/bollywood", "/lollywood", "/hollywood", "/search?q=hits", "/favorites", "/download", "/donate",
           "/about", "/faq", "/contact", "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies",
-          "/login", "/signup", "/forgot-password", "/nope-404", "/genre/naat", "/genre/qawwali", "/deals", "/radio-stations", "/country/pakistan", "/genre/pashto", "/continent/europe", "/country/japan",
+          "/login", "/signup", "/forgot-password", "/nope-404", "/genre/islamic", "/genre/qawwali", "/deals", "/radio-stations", "/country/pakistan", "/genre/pashto", "/continent/europe", "/country/japan",
           "/station/demo-lollywood-2/qawwali-live-24-7"]
 ACCOUNT = ["/account"]
 ADMIN = ["/admin/", "/admin/analytics", "/admin/live", "/admin/activity", "/admin/users", "/admin/messages",

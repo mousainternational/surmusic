@@ -180,11 +180,11 @@ Sur Music is our own site, so keep that in mind as you read.
 
 ## Sur Music
 
-**Good at:** opening quickly in a browser, with no account and nothing to pay. It looks after subjects the big services treat as small: [Quran](/genre/quran), [naat](/genre/naat), [qawwali](/genre/qawwali), [Pakistan FM](/country/pakistan) and [Punjabi](/genre/punjabi). You also get:
+**Good at:** opening quickly in a browser, with no account and nothing to pay. It looks after subjects the big services treat as small: [Quran](/genre/quran), [naat](/genre/islamic), [qawwali](/genre/qawwali), [Pakistan FM](/country/pakistan) and [Punjabi](/genre/punjabi). You also get:
 
 - **Radio and podcasts in one place.** Live stations from over 200 countries, and [podcasts](/podcasts) in Urdu, Hindi, English and more.
 - **A sleep timer** of 15, 30, 60 or 90 minutes.
-- **Voice commands** in English, Urdu and Hindi in the [Android app](/download). Say "Naat radio lagao" and it plays.
+- **Voice commands** in English, Urdu and Hindi in the [Android app](/download). Say "Naat lagao" and it plays.
 - **The name of the song** in the player, when the station sends it.
 - **Play on a speaker or TV.** When your browser finds a Chromecast or AirPlay device, a button for it appears next to the player.
 - **An equalizer** in the app, with settings made for qawwali, voice and bass.

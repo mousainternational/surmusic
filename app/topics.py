@@ -71,7 +71,7 @@ TOPICS = {
                tag("quran", "&countrycode=SA"), tag("quran", "&countrycode=EG"), tag("quran", "&countrycode=IR")]),
     "islamic": dict(
         kind="genre", group="Islamic & spiritual", label="Islamic",
-        h1="Islamic Radio — Live Bayan, Dars & Islamic Talks", native="اسلامی ریڈیو",
+        h1="Islamic Radio — Live Quran, Naat, Bayan & Dars", native="اسلامی ریڈیو",
         seo_title="Islamic Radio Live — Bayan, Dars, Islamic Lectures & Nasheed",
         description="Listen to live Islamic radio free: bayan, dars-e-Quran, hadith, Islamic lectures, duas and nasheed from stations worldwide.",
         intro="Live Islamic radio from around the world: Quran recitation, naat sharif, bayan and dars, hadith lessons, Islamic lectures, duas, nasheed and programmes for the whole family.",
@@ -1369,14 +1369,22 @@ def chips_for(code):
     return list(dict.fromkeys(out))[:16]
 
 
+# One Islamic page: naat has no page of its own (the owner, Dec 2026). Its stations, words and questions are on the Islamic page.
+MERGED = {"naat": "islamic"}
+for _old, _new in MERGED.items():
+    GENRE_PAGES.pop(_old, None)
+    TOPIC_ALIASES[_old] = _new
+
+
 def topic_path(slug):
+    slug = MERGED.get(slug, slug)
     t = TOPICS[slug]
     return f"/country/{slug}" if t["kind"] == "country" else f"/genre/{slug}"
 
 
 def grouped(visible_only=False):
     """[(group heading, [(slug, topic), …]), …] — radio types (for the "All radio stations" page)."""
-    return [(g, [(k, v) for k, v in TOPICS.items() if v["group"] == g and not (visible_only and k in SECT_PAGES)])
+    return [(g, [(k, v) for k, v in TOPICS.items() if k not in MERGED and v["group"] == g and not (visible_only and k in SECT_PAGES)])
             for g in GROUPS]
 
 

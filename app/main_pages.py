@@ -8,7 +8,6 @@ listed(path) is the one place that decides."""
 # One page per category: the path and the name used in links between them.
 MAIN = [
     ("/genre/quran", "Quran radio"),
-    ("/genre/naat", "Naat radio"),
     ("/genre/islamic", "Islamic radio"),
     ("/genre/qawwali", "Qawwali radio"),
     ("/genre/news", "News radio"),
@@ -77,37 +76,8 @@ Many listeners look for Quran radio from Saudi Arabia or Egypt. Cairo has had a 
 - If a station goes quiet, wait a minute before changing. Some leave a real pause between surahs.
 - On slow internet choose a station with a lower bitrate. Recitation still sounds clear at 48 or 64 kbps.
 
-If you also listen to naat, there is a [separate page for naat stations](/genre/naat). Lectures and bayan are on the [Islamic radio page](/genre/islamic).""",
+If you also listen to naat, there is a [separate page for naat stations](/genre/islamic). Lectures and bayan are on the [Islamic radio page](/genre/islamic).""",
 
-    "/genre/naat": """## What plays on naat radio
-
-A naat is a poem in praise of the Prophet Muhammad, peace be upon him, usually sung without the instruments you would expect in ordinary music. A hamd is a poem in praise of Allah. On most naat stations you hear both, along with durood and Arabic nasheeds.
-
-The tradition is old and it lives in many languages. Urdu and Punjabi naat are the ones most people in Pakistan and India grew up with. There are also beautiful collections in Arabic, Persian, Sindhi, Pashto and Bengali.
-
-## Voices people ask for
-
-Qari Waheed Zafar Qasmi is still the voice many older listeners remember from television and school functions. Muzaffar Warsi wrote and read his own work, and people know his lines by heart even when they have forgotten his name. Umme Habiba recorded naats that are still played at home gatherings.
-
-Junaid Jamshed left pop music and brought a new audience to naat. Owais Raza Qadri made the mehfil style popular, with the crowd joining the refrain. Among younger listeners Hafiz Tahir Qadri and Atif Aslam's recitations are common requests.
-
-A radio station picks the order for you, so you may hear one of these and then someone you have never come across. That is a good way to find new naat khwans.
-
-## When people listen
-
-Naat stations get busier on Thursday night and Friday, and again in Rabi ul Awwal and Ramadan. During Ramadan some stations change their schedule around sehri and iftar and add live programmes from mosques and studios.
-
-If you are abroad, remember that a station follows the clock of its own city. A programme for iftar in Lahore will reach you in the afternoon in London and in the morning in Toronto.
-
-## Naat for children
-
-Children learn naat quickly because the refrain comes back again and again. Pick one short naat and play it a few times during the week. It does not need to be a lesson. Leave it on while they are drawing or in the car, and after a few days they will be singing it.
-
-## If only a few stations are playing
-
-There are fewer pure naat stations than music stations, and some of them are run by one person or a small mosque. They go offline now and then. Our list shows only the ones that are working at the moment, so it can be shorter on some days.
-
-When you want more, try the [Quran radio page](/genre/quran), the [Islamic radio page](/genre/islamic), or stations from [Pakistan](/country/pakistan). Many general Pakistani stations play naat in the early morning. You can also search the [podcasts](/podcasts) for the name of a naat khwan and play the recordings from the start.""",
 
     "/genre/islamic": """## Talks, lessons and bayan, live
 
@@ -142,7 +112,17 @@ You do not need an account and nobody is told what you listen to. Press play, an
 
 Radio is good company. A podcast is better when you want to follow one speaker from the first lesson to the last, because you can pause and return. We have both: the live stations are on this page, and recorded lectures are in [podcasts](/podcasts).
 
-For recitation only, go to [Quran radio](/genre/quran). For poetry in praise of the Prophet, go to [naat radio](/genre/naat).""",
+For recitation only, go to [Quran radio](/genre/quran).
+
+## Naat Sharif, hamd and nasheed
+
+A naat is a poem in praise of the Prophet Muhammad, peace be upon him, usually recited without the instruments you would expect in ordinary music. A hamd is a poem in praise of Allah. Many Islamic stations play both between their talks, along with durood and Arabic nasheeds. You hear them most on Thursday night and Friday, in Rabi ul Awwal and in Ramadan.
+
+Qari Waheed Zafar Qasmi is still the voice many older listeners remember from television and school functions. Muzaffar Warsi wrote and read his own work, and Umme Habiba recorded naats that are still played at home gatherings. Junaid Jamshed left pop music and brought a new audience to naat. Owais Raza Qadri made the mehfil style popular, with the crowd joining the refrain.
+
+Few stations in the world play nothing but naat. When you want one naat after another, or one naat khwan, search for the name in the [podcasts](/podcasts) and play the recordings from the start.
+
+For children, pick one short naat and play it a few times during the week. The refrain comes back again and again, so they learn it without a lesson.""",
 
     "/genre/qawwali": """## Music that takes its time
 
@@ -170,7 +150,7 @@ Once you know this order, a long radio session is easier to follow.
 
 Stations that play only qawwali are rare and they come and go. Our list shows the ones that are on air now, so some days it is short. Sufi stations and general Pakistani stations also play qawwali, mostly on Thursday nights, which is the traditional night at the shrines.
 
-If you find nothing that suits you, try the [Pakistani radio page](/lollywood) in the evening or the [ghazal stations](/genre/ghazal), where the same poets turn up in a quieter setting. Religious listeners may prefer [naat radio](/genre/naat).
+If you find nothing that suits you, try the [Pakistani radio page](/lollywood) in the evening or the [ghazal stations](/genre/ghazal), where the same poets turn up in a quieter setting. Religious listeners may prefer [Islamic radio](/genre/islamic).
 
 ## A tip for first-time listeners
 
@@ -499,7 +479,7 @@ Pakistan is five hours ahead of London in winter and four in summer. From New Yo
 
 ## More to explore
 
-[Ghazal](/genre/ghazal) and [qawwali](/genre/qawwali) have their own pages. For [naat](/genre/naat) and recitation see [Quran radio](/genre/quran). For songs from the other side of the border there is [Bollywood radio](/bollywood).""",
+[Ghazal](/genre/ghazal) and [qawwali](/genre/qawwali) have their own pages. For [naat](/genre/islamic) and recitation see [Quran radio](/genre/quran). For songs from the other side of the border there is [Bollywood radio](/bollywood).""",
 
     "/hollywood": """## English songs from everywhere
 
@@ -645,5 +625,5 @@ We list only stations that send a secure stream which plays in a browser. Some F
 
 ## By what they play
 
-[Urdu and Pakistani songs](/lollywood), [naat](/genre/naat), [Quran](/genre/quran), [qawwali](/genre/qawwali), [Punjabi](/genre/punjabi) and [news](/genre/news) have their own pages.""",
+[Urdu and Pakistani songs](/lollywood), [naat](/genre/islamic), [Quran](/genre/quran), [qawwali](/genre/qawwali), [Punjabi](/genre/punjabi) and [news](/genre/news) have their own pages.""",
 }
