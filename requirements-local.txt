@@ -5,7 +5,7 @@ Jinja2==3.1.6
 itsdangerous==2.2.0
 MarkupSafe>=2.1
 Markdown==3.11
-Pillow==12.3.0
+Pillow==13.0.0
 python-dotenv==1.2.3
 cryptography>=42
 Babel>=2.14

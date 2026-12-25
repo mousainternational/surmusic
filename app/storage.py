@@ -163,6 +163,9 @@ def software_mime(stored_name):
 
 # ---------------------------------------------------------------- images
 
+KNOWN = ("PNG", "JPEG", "WEBP", "GIF")  # no other reader of Pillow is ever started: most of its holes are in rare formats
+
+
 def save_image(file_storage, kind):
     if kind not in IMAGE_KINDS:
         raise UploadError("Unknown image type.")
@@ -173,10 +176,10 @@ def save_image(file_storage, kind):
         raise UploadError("The image is empty.")
     import io
     try:
-        probe = Image.open(io.BytesIO(data))
+        probe = Image.open(io.BytesIO(data), formats=KNOWN)
         probe.verify()
-        img = Image.open(io.BytesIO(data))
-        if img.format not in ("PNG", "JPEG", "WEBP", "GIF"):
+        img = Image.open(io.BytesIO(data), formats=KNOWN)
+        if img.format not in KNOWN:
             raise UploadError("Please upload a PNG, JPG, WebP or GIF image.")
         img = ImageOps.exif_transpose(img)
     except UploadError:
