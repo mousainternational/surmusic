@@ -110,7 +110,7 @@ QUESTIONS = {
     "/genre/music": [
         ("How can I listen to music online without downloading?", "Press play on a station. The songs stream straight to your browser and nothing is saved on your phone."),
         ("Can I choose the song on online radio?", "No, the station chooses, just like FM. If you want to play your own songs in your own order, use the free music player on this site."),
-        ("How can I find out which song is playing?", "Many stations send the name of the song, and the player shows it when they do. For the others, a song recognition app on your phone will usually know it."),
+        ("How can I find out which song is playing?", "Use a song recognition app on your phone while the song is playing. Many stations also show the last songs they played on their own website."),
         ("Which music radio is best for work or study?", "Try something without words, such as soft piano, lo-fi or classical. Songs in a language you understand pull your attention away."),
     ],
     "/bollywood": [
