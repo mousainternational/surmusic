@@ -2927,6 +2927,12 @@ def _ads_txt_response(more_lines):
     return Response("\n".join(lines) + "\n", mimetype="text/plain")
 
 
+@bp.route("/.well-known/owl.txt")
+def owl_proof():
+    """Proof of ownership for owl.mousainternational.com. Not a secret."""
+    return current_app.response_class("owl-verify=5121833616c9a7e8e65f3de68b56c374\n", mimetype="text/plain")
+
+
 @bp.route("/robots.txt")
 def robots():
     site = current_app.config["SITE_URL"]

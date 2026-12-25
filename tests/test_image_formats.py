@@ -15,3 +15,8 @@ def test_other_formats_are_never_read(app, fmt):
     b.seek(0)
     with app.app_context(), pytest.raises(UploadError):
         save_image(FileStorage(b, "x.png"), "og")
+
+
+def test_owl_can_read_the_proof_of_ownership(client):
+    r = client.get("/.well-known/owl.txt")
+    assert r.status_code == 200 and r.get_data(as_text=True).startswith("owl-verify=")
