@@ -384,6 +384,8 @@ def _fits(slug, st):
             and not _MUSIC_RE.search(st.get("name") or "") and not _SPORT_RE.search(st.get("name") or "")
     if slug in ("sports", "cricket", "football"):
         return not _RELIGIOUS_RE.search(text) and (bool(_SPORT_RE.search(text)) or not _MUSIC_RE.search(text))
+    if slug == "naat":                                    # "naatham" is a Tamil word for sound, not a naat
+        return not re.search(r"naath?am|\u0ba8\u0bbe\u0ba4", text, re.I)
     if slug == "talk":
         return not _RELIGIOUS_RE.search(text) and not _MUSIC_RE.search(st.get("name") or "")
     return True
@@ -395,7 +397,7 @@ def genre_stations(slug):
     if _TOPICS.get(slug, {}).get("people"):             # stations that carry the name; none yet: the best stations of that kind (never an empty page)
         own = [st for st in _genre_stations(slug) if _fits(slug, st)]
         return own or _genre_stations(_TOPICS[slug]["pool"])[:40]
-    if slug in ("news", "english-news", "sports", "cricket", "football", "talk") or slug in CHANNEL_WORDS:
+    if slug in ("news", "english-news", "sports", "cricket", "football", "talk", "naat") or slug in CHANNEL_WORDS:
         own = [st for st in _genre_stations(slug) if _fits(slug, st)]
         if slug == "cricket" and not own:                # no station is tagged cricket today: the sports stations, never an empty page (an empty page stays out of Google)
             return [st for st in _genre_stations("sports") if _fits("sports", st)][:40]

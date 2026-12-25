@@ -57,7 +57,8 @@ TOPICS = {
         description="Listen to live naat radio free: Naat Sharif, Hamd and nasheed in Urdu, Punjabi and Arabic, around the clock.",
         intro="Live naat stations playing Naat Sharif, Hamd and nasheed day and night — beautiful recitations in Urdu, Punjabi, Arabic and more. Choose a station and let it play while you work, study or rest.",
         more="People find this page searching for naat sharif live, naat radio online, new naats, Urdu naat, Punjabi naat, hamd o naat, Islamic nasheed radio, naat sharif sunna, naat sharif sunao, new naat 2026 and the Urdu words نعت شریف, نعت ریڈیو and حمد و نعت. Every station here is free — no app and no sign-up needed.",
-        paths=[tag("naat"), tag("naats"), tag("nasheed")]),
+        paths=[tag("naat"), tag("naats"), tag("nasheed"), tag("anasheed"), tag("nasyid"), name("naat sharif"), name("nasheed"), name("anasheed"),
+               lang("urdu", "&tag=islamic"), lang("punjabi", "&tag=islamic")]),           # few stations play only naat: Urdu and Punjabi Islamic stations follow
     "quran": dict(
         kind="genre", group="Islamic & spiritual", label="Quran",
         h1="Quran Radio — Live Quran Tilawat & Recitation", native="قرآن پاک تلاوت ریڈیو",

@@ -8,7 +8,7 @@ META = {
     "/genre/quran": ("Listen to Quran Radio Live Online — Tilawat 24/7",
                      "Listen to the Quran online free: live Quran radio with tilawat by famous qaris, recitation with translation, 24 hours a day. No app needed."),
     "/genre/naat": ("Naat Radio Live Online — Naat Sharif, Hamd & Nasheed",
-                    "Listen to Naat Sharif online free on live radio, day and night. Naat, hamd and nasheed in Urdu, Punjabi and Arabic. No download and no sign-up."),
+                    "Listen to Naat Sharif online free: naat, hamd and nasheed on live Islamic radio in Urdu, Punjabi and Arabic, and naat podcasts. No download, no sign-up."),
     "/genre/islamic": ("Islamic Radio Live Online — Bayan, Dars & Lectures",
                        "Free Islamic radio online: bayan, dars, hadith, Quran and Islamic lectures in Urdu, English, Arabic and more. Live in your browser."),
     "/genre/qawwali": ("Qawwali Radio Online — Listen to Live Sufi Qawwali",
@@ -52,7 +52,7 @@ QUESTIONS = {
     ],
     "/genre/naat": [
         ("What is a naat?", "A naat is a poem in praise of the Prophet Muhammad (peace be upon him). It is usually recited without music. A hamd is a poem in praise of Allah."),
-        ("How can I listen to Naat Sharif online?", "Press play on any station here. The stations play naat after naat all day, so there is no list to manage."),
+        ("How can I listen to Naat Sharif online?", "Press play on a station here. Only a few stations play nothing but naat, so the list also has Urdu and Punjabi Islamic stations. To hear naat straight away, open the podcasts page and search for naat or the name of a naat khwan."),
         ("Are there naats without music?", "Yes. Many reciters use only the voice, or a daf. Stations differ, so listen for a few minutes and save the one you like as a favourite."),
         ("Can I hear special naats in Rabi ul Awwal and Ramadan?", "Many stations change their programmes in those months and play more naat and live gatherings. The times are set by each station."),
     ],

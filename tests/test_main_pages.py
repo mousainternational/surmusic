@@ -62,3 +62,26 @@ def test_each_main_page_has_its_own_title_description_and_real_questions(client)
             assert q in page.replace("&#39;", "'"), (path, q)
     asked = [q for qs in main_seo.QUESTIONS.values() for q, _ in qs]
     assert len(asked) == len(set(asked))                      # no question is repeated on two pages
+
+
+def test_saved_sitemap_of_an_older_version_is_replaced_after_a_restart(app, monkeypatch):
+    import time
+    from app import public, radio
+    kept = {}
+    monkeypatch.setitem(app.config, "TESTING", False)
+    monkeypatch.setattr(public, "_READY", {})
+    monkeypatch.setattr(radio, "_peek", lambda key: {"v": "old", "at": time.time()} if key == "ready:t-map" else None)
+    monkeypatch.setattr(radio, "keep", lambda key, value: kept.update({key: value["v"]}))
+    with app.app_context():
+        assert public._ready("t-map", 3600, lambda: "new", saved=True) == "old"        # an answer at once
+        for _ in range(50):
+            if kept:
+                break
+            time.sleep(0.05)
+        assert public._ready("t-map", 3600, lambda: "newer", saved=True) == "new" and kept == {"ready:t-map": "new"}
+
+
+def test_naat_list_leaves_out_the_tamil_word_naatham():
+    from app import radio
+    assert not radio._fits("naat", {"name": "Sangu Naatham", "tags": "tamil radio"})
+    assert radio._fits("naat", {"name": "Naat Sharif Radio", "tags": "naat, islamic"})

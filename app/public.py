@@ -14,6 +14,8 @@ from flask import (Blueprint, Response, abort, current_app, flash, g, jsonify, m
 
 import base64
 import hashlib
+import functools
+from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -3190,6 +3192,15 @@ _READY = {}                     # key -> [value, made at, being made again]
 _READY_LOCK = threading.Lock()
 
 
+@functools.lru_cache(maxsize=1)
+def _code_mark():
+    """A short mark of this release (the Python files of the app), so a saved answer of an older release is made again."""
+    h = hashlib.sha1()
+    for f in sorted(Path(__file__).parent.glob("*.py")):
+        h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
 def _ready(key, ttl, make, saved=False):
     """A slow answer kept ready in memory. When it is old, the visitor (or Google) still gets it at once and a background
     thread makes the new one. saved=True also keeps a copy in the database, so a restart is quick too."""
@@ -3201,7 +3212,7 @@ def _ready(key, ttl, make, saved=False):
         try:
             old = radio._peek("ready:" + key)
             if isinstance(old, dict) and old.get("v"):
-                hit = _READY.setdefault(key, [old["v"], float(old.get("at") or 0), False])
+                hit = _READY.setdefault(key, [old["v"], float(old.get("at") or 0) if old.get("code") == _code_mark() else 0.0, False])   # made by an older release: shown once, then made again
         except Exception:
             hit = None
 
@@ -3209,7 +3220,7 @@ def _ready(key, ttl, make, saved=False):
         _READY[key] = [value, time.time(), False]
         if saved:
             try:
-                radio.keep("ready:" + key, {"v": value, "at": time.time()})
+                radio.keep("ready:" + key, {"v": value, "at": time.time(), "code": _code_mark()})
             except Exception:
                 pass
         return value
@@ -3232,7 +3243,10 @@ def _ready(key, ttl, make, saved=False):
 
 @bp.route("/sitemap.xml")
 def sitemap():
-    return Response(_ready("sitemap", 6 * 3600, _sitemap_xml, saved=True), mimetype="application/xml")
+    xml = _ready("sitemap", 6 * 3600, _sitemap_xml, saved=True)
+    if not re.search(r"/podcasts/\d", xml):              # made before the podcast lists were ready: make it again soon
+        xml = _ready("sitemap", 300, _sitemap_xml, saved=True)
+    return Response(xml, mimetype="application/xml")
 
 
 def _sitemap_xml():
