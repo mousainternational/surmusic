@@ -89,7 +89,7 @@ QUESTIONS = {
     ],
     "/genre/education": [
         ("How can I learn from the radio?", "Choose one programme and listen at the same time each day. Twenty minutes that you keep up is worth more than two hours once a month."),
-        ("Can I learn English by listening to the radio?", "It helps a lot with listening and pronunciation. Begin with slow news or talk, listen to the same programme for a few weeks, and write down a few new words each day."),
+        ("Can I learn English by listening to the radio?", "Radio helps a lot with listening and pronunciation. Begin with slow news or talk, listen to the same programme for a few weeks, and write down a few new words each day."),
         ("Are there education podcasts for students and teachers?", "Yes. On the podcasts page, search for education, science, history or the subject you need."),
         ("Why use radio when there is video?", "Radio leaves your eyes and hands free, uses much less data than video, and has fewer things to distract you."),
     ],
@@ -127,9 +127,9 @@ QUESTIONS = {
     ],
     "/hollywood": [
         ("How can I listen to English songs online?", "Press play on a Top 40 or pop station here. It streams free in your browser from the US, the UK and many other countries."),
-        ("What does Top 40 radio mean?", "It is a station that plays the current hits again and again, taken from the charts of the week. If you hear the same song twice in a morning, that is why."),
+        ("What does Top 40 radio mean?", "Top 40 is a station that plays the current hits again and again, taken from the charts of the week. If you hear the same song twice in a morning, that is why."),
         ("Is there a station for 80s and 90s English songs?", "Yes. Many stations play only one decade. Look for 80s, 90s, classic hits or gold in the name."),
-        ("Can English songs help me learn English?", "They help with rhythm and everyday phrases. For clear sentences, talk radio and podcasts work better."),
+        ("Can English songs help me learn English?", "English songs help with rhythm and everyday phrases. For clear sentences, talk radio and podcasts work better."),
     ],
     "/genre/punjabi": [
         ("How can I listen to Punjabi radio online?", "Press play on a station above. It works in Pakistan, India, the UK, Canada, the USA or wherever you live."),

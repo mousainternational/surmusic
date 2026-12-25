@@ -30,7 +30,7 @@ def test_home_has_brand_questions_and_islam_link(client):
     html = client.get("/").get_data(as_text=True)
     assert "What is Sur Music?" in html and 'href="/islam"' in html and "FAQPage" in html
     assert "Arijit Singh" in client.get("/bollywood").get_data(as_text=True)
-    assert "Mishary Rashid Alafasy" in client.get("/genre/quran").get_data(as_text=True)
+    assert "Mishary Alafasy" in client.get("/genre/quran").get_data(as_text=True)
     assert "Dubai radio online" in client.get("/country/uae").get_data(as_text=True)
 
 

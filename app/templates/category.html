@@ -62,6 +62,7 @@
       {% endif %}
       {% if popular %}<section class="topic-popular card">
         <h2 class="h3">Popular {{ info.label }} radio stations</h2>
+        <p>{{ info.label }} radio stations with the most recent plays worldwide come first here. Open one to read about it, or press play in the list above.</p>
         <ul>{% for x in popular %}<li><a href="{{ station_href(x) }}">{{ x.name }}</a>{% if x.country %} — {{ x.country }}{% endif %}{% if x.tags %}, playing {{ x.tags }}{% endif %}.</li>{% endfor %}</ul>
       </section>{% endif %}
       {% if faqs %}<section class="topic-faq card">
@@ -90,7 +91,7 @@
         <h2 class="h3">About {{ info.label }} radio</h2>
         {% for para in own_text %}<p>{{ para }}</p>{% endfor %}
       </section>{% endif %}
-      {% if info.more %}<section class="topic-more card">
+      {% if info.more and not article %}{# a main page has its own long text; the list of search words is not needed there #}<section class="topic-more card">
         <h2 class="h3">About {{ info.h1.split(' — ')[0] }}</h2>
         <p>{{ info.more }}</p>
         {% if info.group == 'Islamic & spiritual' %}<p class="small"><a href="/islam">Islam on Sur Music: famous qaris, naat khwans and qawwali artists →</a></p>{% endif %}

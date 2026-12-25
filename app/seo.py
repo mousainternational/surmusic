@@ -48,7 +48,7 @@ def page_ld(kind, name, description=""):
     """A simple schema.org page record (WebPage, ContactPage, AboutPage) for pages with nothing richer."""
     return {"@context": "https://schema.org", "@type": kind, "name": name, "description": description,
             "url": absolute(request.path), "inLanguage": "en",
-            "isPartOf": {"@type": "WebSite", "name": get_settings()["site_full_name"], "url": absolute("/")}}
+            "isPartOf": {"@type": "WebSite", "name": "Sur Music Radio", "url": absolute("/")}}
 
 
 def build_meta(title=None, description=None, page=None, noindex=False, canonical_path=None):
@@ -72,7 +72,7 @@ def build_meta(title=None, description=None, page=None, noindex=False, canonical
         "canonical": absolute(path),
         "image": img,
         "noindex": noindex,
-        "site_name": s["site_full_name"],
+        "site_name": "Sur Music",
         "google_verification": s.get("google_site_verification", ""),
         "bing_verification": s.get("bing_site_verification", ""),
     }
@@ -81,23 +81,34 @@ def build_meta(title=None, description=None, page=None, noindex=False, canonical
     return meta
 
 
+OWNER_ID = "https://www.mousainternational.com/#organization"      # the same id is used on every website of the company
+
+
+def owner_ld():
+    """The company behind Sur Music, as its own website describes it."""
+    s = get_settings()
+    return {"@type": "Organization", "@id": OWNER_ID, "name": "Mousa International",
+            "alternateName": list(dict.fromkeys(["Mousa International Software House", s["owner_name"], s["owner_brand"]])),
+            "url": s.get("owner_url") or "https://www.mousainternational.com/"}
+
+
 def organization_ld():
+    """Sur Music as a brand: one name, its logo and its own profiles, and the company that owns it."""
     s = get_settings()
     data = {
         "@context": "https://schema.org",
         "@type": "Organization",
-        "name": s["owner_name"],
-        "alternateName": s["owner_brand"],
-        "logo": absolute(url_for("static", filename="img/mousa-globe-512.png")),
-        "brand": {"@type": "Brand", "name": "Sur Music Radio", "alternateName": "Sur Music", "url": absolute("/"),
-                  "logo": absolute(url_for("static", filename="img/surmusic-logo.svg"))},
+        "@id": absolute("/") + "#organization",
+        "name": "Sur Music",
+        "alternateName": ["Sur Music Radio", s["site_full_name"]],
+        "url": absolute("/"),
+        "logo": absolute(url_for("static", filename="img/surmusic-logo.svg")),
+        "description": "Sur Music is a free website and Android app for live radio from over 200 countries, Quran, naat, news and podcasts.",
+        "parentOrganization": owner_ld(),
     }
-    if s.get("owner_url"):
-        data["url"] = s["owner_url"]
     same_as = [s[k] for k in ("social_facebook", "social_youtube", "social_x", "social_instagram", "social_tiktok")
-               if s.get(k)]
-    if same_as:
-        data["sameAs"] = same_as
+               if s.get(k)] + ["https://play.google.com/store/apps/details?id=com.mousainternational.surmusic"]
+    data["sameAs"] = same_as
     return data
 
 
@@ -109,7 +120,7 @@ def website_ld():
         "name": "Sur Music Radio",
         "alternateName": [s["site_name"], s["site_full_name"], "SurMusic", "Sur Music Player", "surmusicradio.com"],
         "url": absolute("/"),
-        "publisher": {"@type": "Organization", "name": s["owner_name"]},
+        "publisher": {"@id": absolute("/") + "#organization"},
         "potentialAction": {
             "@type": "SearchAction",
             "target": absolute("/search") + "?q={search_term_string}",
@@ -128,7 +139,7 @@ def webapp_ld():
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Any (web browser), Android",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "author": {"@type": "Organization", "name": s["owner_name"]},
+        "author": owner_ld(),
     }
 
 
@@ -147,7 +158,7 @@ def android_app_ld():
                         "Sleep timer", "Modern streaming engine: live news radio, HLS, AAC and MP3 streams", "Background play and lock-screen controls", "Free with ads and all themes; Pro (no ads) US$5 per year"],
         "offers": {"@type": "Offer", "price": "5.00", "priceCurrency": "USD", "url": absolute("/download"),
                    "description": "Yearly subscription"},
-        "author": {"@type": "Organization", "name": s["owner_name"]},
+        "author": owner_ld(),
     }
 
 
@@ -211,7 +222,7 @@ def article_ld(post, author):
         "@context": "https://schema.org", "@type": "Article", "headline": post["title"],
         "description": post["description"], "datePublished": post["date"],
         "dateModified": post.get("updated", post["date"]), "inLanguage": "en",
-        "author": {"@type": "Organization", "name": s["owner_name"]},
+        "author": owner_ld(),
         "publisher": {"@type": "Organization", "name": s["owner_name"],
                       "logo": {"@type": "ImageObject", "url": absolute(url_for("static", filename="img/mousa-globe-512.png"))}},
         "mainEntityOfPage": absolute(f"/blog/{post['slug']}"),

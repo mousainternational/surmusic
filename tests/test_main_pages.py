@@ -85,3 +85,15 @@ def test_naat_list_leaves_out_the_tamil_word_naatham():
     from app import radio
     assert not radio._fits("naat", {"name": "Sangu Naatham", "tags": "tamil radio"})
     assert radio._fits("naat", {"name": "Naat Sharif Radio", "tags": "naat, islamic"})
+
+
+def test_sur_music_is_one_brand_owned_by_mousa_international(client):
+    import json
+    import re
+    page = client.get("/").get_data(as_text=True)
+    blocks = [json.loads(x) for x in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)]
+    org = next(b for b in blocks if b.get("@type") == "Organization")
+    site = next(b for b in blocks if b.get("@type") == "WebSite")
+    assert org["name"] == "Sur Music" and org["url"] and org["logo"] and site["publisher"]["@id"] == org["@id"]
+    assert org["parentOrganization"]["@id"] == "https://www.mousainternational.com/#organization"
+    assert 'property="og:site_name" content="Sur Music"' in page

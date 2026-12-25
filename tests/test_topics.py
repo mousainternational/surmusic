@@ -23,7 +23,7 @@ def test_every_type_and_country_page_works(client):
 
 def test_page_text_for_search(client):
     html = client.get("/genre/naat").get_data(as_text=True)
-    assert "نعت شریف ریڈیو" in html and "naat sharif live" in html
+    assert "نعت شریف ریڈیو" in html and "People find this page searching" not in html      # no list of search words on a main page
     assert 'href="/radio-stations"' in html
 
 
