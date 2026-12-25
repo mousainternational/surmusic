@@ -186,6 +186,7 @@ def test_share_picture_and_button(client, monkeypatch):
     assert client.get("/og/station/zzzz.png").status_code == 404
     assert client.get("/og/station/ffffffff-0000-0000-0000-000000000000.png").status_code == 404
     page = client.get("/").get_data(as_text=True)
+    assert 'data-cast hidden' in page                             # hidden until the browser finds a speaker or TV
     assert 'id="pl-share"' in page and 'id="np-share"' in page
 
 

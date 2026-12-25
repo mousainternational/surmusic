@@ -485,6 +485,27 @@
   }
   $("pl-share").addEventListener("click", shareNow);
 
+  // ---------- play on a speaker or TV (Chromecast, AirPlay): the buttons show only when the browser finds one ----------
+  (function () {
+    var found = false, on = false, pick = null;
+    function sync() {
+      document.querySelectorAll("[data-cast]").forEach(function (b) { b.hidden = !found; b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    }
+    if (window.WebKitPlaybackTargetAvailabilityEvent && audio.webkitShowPlaybackTargetPicker) {       // Safari: AirPlay
+      audio.addEventListener("webkitplaybacktargetavailabilitychanged", function (e) { found = e.availability === "available"; sync(); });
+      audio.addEventListener("webkitcurrentplaybacktargetiswirelesschanged", function () { on = !!audio.webkitCurrentPlaybackTargetIsWireless; sync(); });
+      pick = function () { audio.webkitShowPlaybackTargetPicker(); };
+    } else if (audio.remote && audio.remote.watchAvailability) {                                       // Chrome, Edge: Cast
+      audio.remote.watchAvailability(function (yes) { found = !!yes; sync(); }).catch(function () { /* not possible here: stays hidden */ });
+      audio.remote.addEventListener("connect", function () { on = true; sync(); });
+      audio.remote.addEventListener("disconnect", function () { on = false; sync(); });
+      pick = function () { audio.remote.prompt().catch(function () { /* closed, or this stream cannot be sent */ }); };
+    }
+    if (!pick) return;
+    document.addEventListener("page:load", sync);
+    document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-cast]")) pick(); });
+  })();
+
   if ("mediaSession" in navigator) {
     try {
       navigator.mediaSession.setActionHandler("play", toggle);

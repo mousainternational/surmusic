@@ -185,11 +185,13 @@ Sur Music is our own site, so keep that in mind as you read.
 - **Radio and podcasts in one place.** Live stations from over 200 countries, and [podcasts](/podcasts) in Urdu, Hindi, English and more.
 - **A sleep timer** of 15, 30, 60 or 90 minutes.
 - **Voice commands** in English, Urdu and Hindi in the [Android app](/download). Say "Naat radio lagao" and it plays.
+- **The name of the song** in the player, when the station sends it.
+- **Play on a speaker or TV.** When your browser finds a Chromecast or AirPlay device, a button for it appears next to the player.
 - **An equalizer** in the app, with settings made for qawwali, voice and bass.
 - **Sound with the screen off** in the Android app, with controls on the lock screen.
 - **On an iPhone too.** Add the site to the Home Screen from Safari and [use it like an app](/download).
 - **Radio for blind listeners.** It works with [screen readers and keyboard keys](/accessibility).
-- **Your own songs.** A [free music player](/my-music) with 15 looks plays the files on your phone or computer. Nothing is uploaded.
+- **Your own songs.** A [free music player](/my-music) plays the files on your phone or computer. Nothing is uploaded.
 - **A free player for stations.** Any station can [put its player on its own website](/for-stations).
 
 Adverts pay for the site, so listening stays free.
