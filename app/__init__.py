@@ -38,6 +38,13 @@ def _google_analytics_id():
     return current_app.config.get("GA_MEASUREMENT_ID", "")
 
 
+def _crawlo_fix_key():
+    """Search engines need this script too, so only private addresses are left out (their links carry tokens)."""
+    from flask import current_app
+    key = current_app.config.get("CRAWLO_FIX_KEY", "")
+    return "" if request.path.startswith(NO_GA_PATHS) else key
+
+
 def _no_ads_for_this_visitor():
     """Robots and the owner's own devices never get the AdSense code: nothing for a bot to click, no accidental own clicks."""
     from . import analytics
@@ -192,6 +199,7 @@ def create_app(overrides=None):
             "user": current_user(),
             "ads_on": ads_active() and not _no_ads_for_this_visitor(),
             "ga_id": _google_analytics_id(),
+            "crawlo_fix_key": _crawlo_fix_key(),
             "now_year": datetime.now().year,
             "geoip_on": _geo_available(),
             "app_version": __version__,

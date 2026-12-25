@@ -26,6 +26,8 @@ class Config:
     # Public URL used for canonical links, sitemap and social tags (no trailing slash).
     # Google Analytics 4 (public pages only). Set GA_MEASUREMENT_ID to an empty value to switch it off.
     GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "G-9KG8VWCT36").strip()
+    # Crawlo Auto-Fix (public pages only): fills in approved SEO titles and image text. Empty value switches it off.
+    CRAWLO_FIX_KEY = os.environ.get("CRAWLO_FIX_KEY", "78477cf8f0965d407fc96e931858c5b4").strip()
     SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000").rstrip("/")
 
     # Database: sqlite:///path/to/file.db  or  postgresql://user:pass@host:5432/db

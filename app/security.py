@@ -212,7 +212,7 @@ def build_csp(ads_enabled):
     return ("default-src 'self'; "
             f"script-src 'self' 'nonce-{nonce}' https://www.googletagmanager.com; style-src 'self'; img-src 'self' https: data:; "
             "font-src 'self'; media-src https: blob:; frame-src 'none'; "
-            "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
+            "connect-src 'self' https://crawlo.mousainternational.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; "
             "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 
 
