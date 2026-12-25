@@ -433,6 +433,11 @@ def _apply_setting_changes(app):
                        ("Sur Music Player & Radio", "Sur Music Radio & Podcasts", "%Sur Music Player & Radio%"))
             db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_one_site_name", "1"))
             db.commit()
+        # Dec 2026: a spelling mistake in the saved home page text
+        if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_scholars_spelling",)):
+            db.execute("UPDATE settings SET value = REPLACE(REPLACE(value, 'Scholors', 'Scholars'), 'scholors', 'scholars') WHERE value LIKE ?", ("%scholors%",))
+            db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_scholars_spelling", "1"))
+            db.commit()
         # v1.7.63: the privacy policy tells people what the app's usage message contains
         if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_privacy_app_usage",)):
             from .settings import DEFAULTS as _D
