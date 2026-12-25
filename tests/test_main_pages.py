@@ -45,3 +45,20 @@ def test_other_pages_open_but_are_not_offered(client):
         r = client.get(path)
         assert r.status_code == 200 and 'content="noindex, follow' in _head(r.get_data(as_text=True)), path
         assert "og:title" in _head(r.get_data(as_text=True)) or path == "/weather", path       # sharing still shows a preview
+
+
+def test_each_main_page_has_its_own_title_description_and_real_questions(client):
+    from app import main_pages, main_seo
+    paths = [p for p, _ in main_pages.MAIN]
+    assert set(main_seo.META) == set(main_seo.QUESTIONS) == set(paths)
+    assert len({t for t, _ in main_seo.META.values()}) == len(paths)
+    for path in paths:
+        title, text = main_seo.META[path]
+        assert len(title) <= 60 and 110 <= len(text) <= 160, (path, len(title), len(text))
+        page = client.get(path).get_data(as_text=True)
+        assert title.replace("&", "&amp;") in page.split("</title>")[0], path
+        assert '"FAQPage"' in page and len(main_seo.QUESTIONS[path]) >= 4
+        for q, _a in main_seo.QUESTIONS[path]:
+            assert q in page.replace("&#39;", "'"), (path, q)
+    asked = [q for qs in main_seo.QUESTIONS.values() for q, _ in qs]
+    assert len(asked) == len(set(asked))                      # no question is repeated on two pages

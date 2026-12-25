@@ -485,7 +485,7 @@ def test_relax_sleep_page_has_its_own_written_text_and_a_clean_snippet(client):
     html = client.get("/genre/relax-sleep").get_data(as_text=True)
     assert "timer button in the player" in html and "background play" in html
     desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
-    assert desc.startswith("Free live Relax &amp; sleep radio. Rain, ocean waves") and len(desc) <= 160 and not desc.endswith("…")
+    assert desc.startswith("Relaxing music for sleep and calm sounds") and len(desc) <= 160 and not desc.endswith("…")
 
 
 def test_radio_keeps_stopping_guide_uses_the_words_people_search(client):

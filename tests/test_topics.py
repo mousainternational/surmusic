@@ -5,12 +5,14 @@ from app.topics import COUNTRY_PAGES, GENRE_PAGES, TOPICS
 
 
 def test_every_type_and_country_page_works(client):
+    from app import main_seo
     assert len(TOPICS) >= 40
     for slug in GENRE_PAGES:
         if TOPICS[slug].get("people"):             # a person has a page only when podcasts or talks by them exist
             continue
         html = client.get(f"/genre/{slug}").get_data(as_text=True)
-        assert TOPICS[slug]["seo_title"].replace("&", "&amp;") in html, slug
+        own = main_seo.meta_for(f"/genre/{slug}")          # a main category has its own title
+        assert (own[0] if own else TOPICS[slug]["seo_title"]).replace("&", "&amp;") in html, slug
     for slug in COUNTRY_PAGES:
         r = client.get(f"/country/{slug}")
         assert r.status_code == 200, slug
@@ -214,7 +216,7 @@ def test_ai_and_search_optimisation(client, monkeypatch):
     assert {"BreadcrumbList", "CollectionPage", "FAQPage"} <= kinds
     coll = next(b for b in blocks if b["@type"] == "CollectionPage")
     assert coll["mainEntity"]["numberOfItems"] == 12
-    assert "Is Ghazal radio free to listen to?" in html and "Station 0, Station 1, Station 2" in html
+    assert "What is a ghazal?" in html and "Station 0, Station 1, Station 2" in html
     robots = client.get("/robots.txt").get_data(as_text=True)
     assert "User-agent: GPTBot" in robots and "User-agent: ClaudeBot" in robots and "Disallow: /admin" in robots
     assert robots.strip().endswith("/sitemap.xml")

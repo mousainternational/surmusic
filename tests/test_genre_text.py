@@ -16,4 +16,5 @@ def test_genre_openings_are_not_repeated():
 
 def test_islamic_genre_page_shows_its_own_text(client):
     html = client.get("/genre/islamic").get_data(as_text=True)
-    assert GENRE_ABOUT["islamic"][0].split(".")[0] in html
+    from app import main_pages
+    assert main_pages.ARTICLES["/genre/islamic"].split("\n\n")[1][:40] in html        # the long hand-written text

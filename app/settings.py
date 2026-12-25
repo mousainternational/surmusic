@@ -206,7 +206,7 @@ DEFAULTS = {
     "play_requires_login": "0",
     "require_email_verification": "0",
     # SEO / analytics
-    "seo_default_title": "Live Radio Online — Pakistan, Quran, Naat, News | Sur Music",
+    "seo_default_title": "Live FM Radio Online, Quran, News & Podcasts | Sur Music",
     "seo_default_description": "Listen live in your browser: Pakistani and Indian FM, Quran, Naat, news, Bollywood songs and podcasts from over 200 countries. One tap, no app, no sign-up.",
     "seo_og_image": "",
     "app_notices": "",             # messages shown in the Android app bell: one per line, "id | title | text | link | !" (see /admin settings, "App messages")

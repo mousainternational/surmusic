@@ -37,6 +37,8 @@ def listed(path):
     if path in CORE or path in MAIN_PATHS or path.startswith(("/blog/", "/station/")):
         return True
     parts = path.strip("/").split("/")
+    if len(parts) == 2 and parts[0] == "podcasts" and parts[1].isdigit():
+        return True                                         # a podcast show: people search for it by name
     return len(parts) == 2 and parts[0] == "country"        # one page per country; its cities and regions are not listed
 
 

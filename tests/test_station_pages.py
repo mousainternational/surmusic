@@ -603,12 +603,13 @@ def test_podcast_show_page_with_real_episode_notes_goes_to_google(client, monkey
            for i in range(6)]
     monkeypatch.setattr(podcasts, "show", lambda sid, demo=False: (row, eps) if str(sid) == "777" else (row, eps[:1] if str(sid) == "778" else []))
     html = client.get("/podcasts/777").get_data(as_text=True)
-    assert "noindex, follow" in html and "is a history podcast by Story House" in html
+    assert "noindex" not in html.split("</head>")[0] and "is a history podcast by Story House" in html
     assert "About the latest episodes" in html and "The story of empire number 0." in html
+    assert "<title>Deep History Podcast — Listen Online Free" in html and "Who makes Deep History?" in html and '"FAQPage"' in html
     assert "noindex" in client.get("/podcasts/779").get_data(as_text=True).split("</head>")[0]
     podcasts._cat["test-list"] = (0, [row])
     try:
-        assert "/podcasts/777</loc>" not in client.get("/sitemap.xml").get_data(as_text=True)
+        assert "/podcasts/777</loc>" in client.get("/sitemap.xml").get_data(as_text=True)
     finally:
         podcasts._cat.pop("test-list", None)
 
@@ -651,14 +652,14 @@ def test_station_title_names_city_and_country_like_big_radio_sites(app):
     from app.public import _station_title
     with app.test_request_context():
         assert _station_title({"name": "Arabella Austropop", "country": "Austria", "state": "Vienna"}) == \
-            "Arabella Austropop Live — Vienna, Austria"
+            "Arabella Austropop Live Online — Vienna, Austria"
         assert _station_title({"name": "Hum FM 106.2", "country": "Pakistan", "state": ""}) == \
-            "Hum FM 106.2 Live — Karachi, Pakistan"                        # city from the public FM list
+            "Hum FM 106.2 Live Online — Karachi, Pakistan"                        # city from the public FM list
         for junk in ("", "N/A", "Austria", "12345", "http://x.at"):         # no usable city: the older title stays
             assert _station_title({"name": "Radio X", "country": "Austria", "state": junk}) == \
                 "Radio X Live — Austria Radio Online Free"
         assert _station_title({"name": "Radio Hits North West", "country": "United Kingdom", "state": "Greater Manchester"}) == \
-            "Radio Hits North West Live — Greater Manchester"                 # city and country too long: city only
+            "Radio Hits North West Live Online — Greater Manchester"                 # city and country too long: city only
         assert _station_title({"name": "Radio X", "country": ""}) == "Radio X Live — Listen Online Free"
 
 

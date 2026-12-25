@@ -20,6 +20,8 @@
   {% else %}
   <div class="empty card"><p>No episodes could be loaded right now. Please try again in a minute.</p></div>
   {% endif %}
+  {% if faqs %}<section class="topic-faq card"><h2 class="h3">Questions about {{ show.name }}</h2>
+    {% for q, a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</section>{% endif %}
   <p class="small muted">“{{ show.name }}” belongs to {{ show.artist }}. The audio plays from the podcaster's own server. <a href="/podcasts">All podcasts</a></p>
 </div>
 {% endblock %}

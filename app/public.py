@@ -23,7 +23,7 @@ from .mailer import send_mail
 from .security import csp_nonce, current_user, ip_hash, rate_limited
 from . import blog as blog_data
 from . import islam as islam_data
-from . import main_pages
+from . import main_pages, main_seo
 from . import digest
 from . import weather
 from . import today as today_news
@@ -1007,13 +1007,14 @@ def category(cat):
     info = dict(CATEGORY_PAGES[cat], label=_WOODS_Q[cat][1])
     meta = build_meta(info["seo_title"], info["description"], page=cat)
     article = main_pages.ARTICLES.get(f"/{cat}", "")
+    faqs = main_seo.questions(f"/{cat}")
     news = _woods_news(cat)[:8]
     shown = {n["t"].lower()[:60] for n in news}
     soon = [x for x in _woods_news(cat, upcoming=True) if x["t"].lower()[:60] not in shown][:6]
     return render_template("category.html", meta=meta, stations=protect(stations[:300]), error=error, cat=cat, info=info,
                            news=news, soon=soon, topic_guides=_guides_for(f"/{cat}"),
-                           article=article, main_links=main_pages.others(f"/{cat}"),
-                           ld=[breadcrumb_ld([("Home", "/"), (info["h1"].split(" — ")[0], f"/{cat}")])])
+                           article=article, main_links=main_pages.others(f"/{cat}"), faqs=faqs,
+                           ld=[breadcrumb_ld([("Home", "/"), (info["h1"].split(" — ")[0], f"/{cat}")])] + ([faq_items_ld(faqs)] if faqs else []))
 
 
 @bp.route("/genre/<slug>")
@@ -1189,6 +1190,9 @@ def _topic_page(slug, region_slug=None):
     ]
     if top:
         faqs.append((f"Which are the most popular {label} radio stations?", "Right now: " + ", ".join(top) + "."))
+    asked = main_seo.questions(topic_path(slug)) if page_no == 1 and not region else []
+    if asked:                                          # a main category: the questions people really type
+        faqs = asked + faqs[2:]
     person_text, person_eps = [], []
     if info.get("people"):                             # a person: text made only from what really exists (their shows and newest episodes)
         person_text, person_eps, faqs = _person_text(slug, info, shows, news)
@@ -1434,6 +1438,8 @@ def _podcast_list(slug, q, rows):
     from . import podcasts
     from .seo import faq_items_ld
     desc, intro, faqs = podcasts.PAGE_TEXT.get(slug, podcasts.PAGE_TEXT[""])
+    if not slug:
+        faqs = main_seo.questions("/podcasts")
     if slug == "":
         title = "Podcasts — Urdu, Islamic, Hindi, Cricket, News"
     else:
@@ -1486,6 +1492,19 @@ def _podcast_facts(row, eps):
     return text, notes
 
 
+def _podcast_questions(row, eps):
+    """Questions about one show, answered only from its own feed."""
+    name = row["name"]
+    newest = max(eps, key=lambda e: e.get("ts") or 0) if any(e.get("ts") for e in eps) else eps[0]
+    out = [(f"How can I listen to {name} online?", f"Press play on any episode on this page. {name} plays in your browser, with no app and no account."),
+           (f"Is {name} free?", f"Yes. The episodes on this page are free to play. They come from the podcaster's own server.")]
+    if row.get("artist") and row["artist"].lower() != name.lower():
+        out.append((f"Who makes {name}?", f"The podcast is published by {row['artist']}."))
+    if newest.get("name"):
+        out.append((f"What is the latest episode of {name}?", f"“{newest['name']}”" + (f", published {newest['date'].strip()}" if newest.get("date") else "") + "."))
+    return out
+
+
 POD_EPISODES_SHOWN = 100
 
 
@@ -1501,7 +1520,11 @@ def podcast_page(sid):
     desc = f"Listen to {row['name']} by {row['artist']} free on Sur Music. Press play on any episode."
     if strong:
         desc = f"Listen to {row['name']} by {row['artist']} free: {len(eps)} episodes, newest first. Latest: {eps[0]['name'][:70]}."
-    meta = build_meta(f"{row['name'][:44]} — Podcast", desc, page=f"podcast-{sid}", noindex=not strong)
+    word = "" if "podcast" in row["name"].lower() else " Podcast"
+    title = next((t for t in (f"{row['name']}{word} — Listen Online Free", f"{row['name']}{word} — Listen Free", f"{row['name']}{word}")
+                  if len(t) <= 60), row["name"][:58].rsplit(" ", 1)[0])
+    meta = build_meta(title, desc, page=f"podcast-{sid}", noindex=not strong)
+    faqs = _podcast_questions(row, eps) if strong else []
     crumbs = [("Home", "/"), ("Podcasts", "/podcasts"), (row["name"][:50], f"/podcasts/{sid}")]
     if request.args.get("order") == "old":
         eps = list(reversed(eps))
@@ -1516,11 +1539,12 @@ def podcast_page(sid):
         series["webFeed"] = row["feed"]
     series["episode"] = [{"@type": "PodcastEpisode", "name": e["name"], **({"description": e["about"]} if e.get("about") else {}),
                           "associatedMedia": {"@type": "MediaObject", "contentUrl": e["url"]}} for e in eps[:5] if e.get("name") and e.get("url")]
+    lds = [breadcrumb_ld(crumbs), series] + ([faq_items_ld(faqs)] if faqs else [])
     total = len(eps)
     show_all = request.args.get("all") == "1"
     if total > POD_EPISODES_SHOWN and not show_all:        # a show with hundreds of episodes made a 700 KB page: the first 100 load, the rest with one link
         eps = eps[:POD_EPISODES_SHOWN]
-    return render_template("podcast.html", meta=meta, show=row, eps=protect(eps), old=request.args.get("order") == "old", sid=sid, crumbs=crumbs, ld=[breadcrumb_ld(crumbs), series],
+    return render_template("podcast.html", meta=meta, show=row, eps=protect(eps), old=request.args.get("order") == "old", sid=sid, crumbs=crumbs, ld=lds, faqs=faqs,
                            facts=facts, notes=notes, total=total, more=total - len(eps))
 
 
@@ -1762,13 +1786,15 @@ def _station_title(st):
     if (city.lower() in _NO_PLACE or city.lower() == country.lower() or city.lower() in name.lower()
             or len(city) > 30 or re.search(r"[\d@/:]", city)):
         city = ""
-    for t in ([f"{name} Live — {city}, {country}", f"{name} Live — {city}"] if city else []):
-        if len(t) <= 60:
-            return t
+    if city:                                          # "Online" is the word people add to a channel name: kept while it fits
+        for t in (f"{name} Live Online — {city}, {country}", f"{name} Live — {city}, {country}",
+                  f"{name} Live Online — {city}", f"{name} Live — {city}"):
+            if len(t) <= 60:
+                return t
     return f"{name} Live — {country} Radio Online Free"
 
 
-SITEMAP_MAIN_STATIONS = 500   # the sitemap lists the best pages first: Google reads a new site slowly (Search Console Dec 2026: 45k pages "discovered", 562 read), so the most useful pages go first
+SITEMAP_MAIN_STATIONS = 2000  # people search a channel by its name: the most listened channels, Pakistani ones first (not all 45,000: Google never read those)
 SITEMAP_DIR_CHUNKS = 0         # of the world station directory only the first (most listened) chunk is advertised; every page stays open and linked
 SITEMAP_PODCASTS_PER_CAT = 10  # the most popular shows of each podcast list
 STATION_MIN_DETAILS = 2    # of genres, language, city/state, website: fewer than this and the page is little more than a player
@@ -1782,9 +1808,11 @@ def strong_station(st):
 
 
 def _listed_paths():
-    """{uuid: path} of the most listened stations with real details: the station pages offered to search engines."""
+    """{uuid: path} of the station pages offered to search engines: Pakistani channels first, then the most listened."""
     out = {}
-    for st in without_blocked(radio.known_stations()):
+    known = without_blocked(radio.known_stations())
+    known.sort(key=lambda st: (st.get("country") or "") != "Pakistan")          # stable: each part stays best-listened first
+    for st in known:
         if st["uuid"] not in out and strong_station(st) and not _main_stream(st["uuid"]):
             out[st["uuid"]] = station_path(st)
             if len(out) >= SITEMAP_MAIN_STATIONS:
@@ -2168,7 +2196,7 @@ def _policy(key, page, title, description, extra_ld=None):
 
 @bp.route("/faq")
 def faq():
-    return _policy("faq_md", "faq", "Frequently Asked Questions", "Answers about Sur Music: how to listen to live radio free, accounts, "
+    return _policy("faq_md", "faq", "How to Listen to Free Online Radio — Questions & Answers", "Answers about Sur Music: how to listen to live radio free, accounts, "
                    "the Android app, donations and removal requests.", faq_ld(get_settings()["faq_md"]))
 
 
@@ -3063,9 +3091,9 @@ def islam_page():
 
 @bp.route("/blog")
 def blog_index():
-    meta = build_meta("Radio Guides and Articles — Quran, Naat, Qawwali, Help",
-                      "Simple guides: listen to Quran radio, find your home country's stations from abroad, "
-                      "use radio with a screen reader and fix streams that stop.",
+    meta = build_meta("How to Listen to Online Radio & Podcasts — Free Guides",
+                      "How to listen to FM radio online, cricket commentary, Quran and podcasts, why a station keeps stopping, "
+                      "and radio for blind listeners. Short, clear guides.",
                       canonical_path="/blog")
     crumbs = [("Home", "/"), ("Guides", "/blog")]
     return render_template("blog.html", meta=meta, posts=blog_data.posts_sorted(), crumbs=crumbs,
@@ -3202,6 +3230,10 @@ def _sitemap_xml():
             if not radio.known_empty(k):
                 pages.append(topic_path(k))
     pages += list(_listed_stations().values())
+    from . import podcasts as _pods
+    for _t, rows in list(_pods._cat.values()):                    # the first shows of every podcast list: searched by name
+        pages += [f"/podcasts/{r['id']}" for r in list(rows or [])[:SITEMAP_PODCASTS_PER_CAT]
+                  if r.get("id") and str(r["id"]) not in _pods._gone]
     parts = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     post_dates = {f"/blog/{bp['slug']}": bp.get("date") for bp in blog_data.POSTS}    # real publish dates only
     pages = list(dict.fromkeys(pages))                            # each page once (a repeated link confuses search engines)

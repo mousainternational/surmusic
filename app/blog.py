@@ -243,7 +243,8 @@ POSTS += _WORLD_POSTS
 from .blog_more1 import POSTS as _MORE1  # noqa: E402
 from .blog_more2 import POSTS as _MORE2  # noqa: E402
 from .blog_more3 import POSTS as _MORE3  # noqa: E402
-POSTS += _MORE1 + _MORE2 + _MORE3
+from .blog_more4 import POSTS as _MORE4  # noqa: E402
+POSTS += _MORE1 + _MORE2 + _MORE3 + _MORE4
 BY_SLUG = {p["slug"]: p for p in POSTS}
 
 

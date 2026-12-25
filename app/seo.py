@@ -54,11 +54,15 @@ def page_ld(kind, name, description=""):
 def build_meta(title=None, description=None, page=None, noindex=False, canonical_path=None):
     s = get_settings()
     override = page_seo(page) if page else {}
+    path = canonical_path if canonical_path is not None else request.path
+    from .main_seo import meta_for
+    own = None if noindex else meta_for(path)         # a main category page: its own title and description (the admin panel still wins)
+    if own:
+        title, description = own
     title = override.get("title") or title or s["seo_default_title"]
     description = override.get("description") or description or s["seo_default_description"]
     if title != s["seo_default_title"] and s["site_name"] not in title:
         title = fit_title(title, s["site_name"])
-    path = canonical_path if canonical_path is not None else request.path
     img = media_url(s["seo_og_image"], True) if s.get("seo_og_image") else \
         absolute(url_for("static", filename="img/og-default.png"))
     from .main_pages import listed
