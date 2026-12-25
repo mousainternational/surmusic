@@ -152,13 +152,13 @@ Press play once more, then wait a minute. The BBC changes its stream addresses f
     {
         "slug": "tunein-alternative-free-radio",
         "title": "TuneIn Alternative: Free Ways to Listen to Radio Online",
-        "description": "Looking for a TuneIn alternative? An honest look at TuneIn, Radio Garden, a station's own website and Sur Music: what each does well and where each falls short.",
+        "description": "Looking for a TuneIn alternative? An honest look at TuneIn, Radio Garden, a station's own website and Sur Music: what each one is best at and which to choose.",
         "date": "2026-12-25",
         "tag": "Help",
         "minutes": 4,
         "body": """People look for a TuneIn alternative for a few plain reasons: too many adverts, a station that is missing in their country, or an app that stopped working on their speaker. Here are the main free choices.
 
-We make Sur Music, so we are not neutral. For that reason the weak points of our own site are written here too.
+Sur Music is our own site, so keep that in mind as you read.
 
 ## TuneIn
 
@@ -180,16 +180,26 @@ We make Sur Music, so we are not neutral. For that reason the weak points of our
 
 ## Sur Music
 
-**Good at:** opening quickly in a browser with no account, and at subjects the big services treat as small: [Quran](/genre/quran), [naat](/genre/naat), [qawwali](/genre/qawwali), [Pakistan FM](/country/pakistan) and [Punjabi](/genre/punjabi). It has a sleep timer, [podcasts](/podcasts), an [Android app](/download) and is [built for blind listeners](/accessibility) as well.
+**Good at:** opening quickly in a browser, with no account and nothing to pay. It looks after subjects the big services treat as small: [Quran](/genre/quran), [naat](/genre/naat), [qawwali](/genre/qawwali), [Pakistan FM](/country/pakistan) and [Punjabi](/genre/punjabi). You also get:
 
-**Not so good:** we are small. There is no iPhone app, no car or smart speaker version, and no paid sport. The site shows adverts too, because that is how it stays free.
+- **Radio and podcasts in one place.** Live stations from over 200 countries, and [podcasts](/podcasts) in Urdu, Hindi, English and more.
+- **A sleep timer** of 15, 30, 60 or 90 minutes.
+- **Voice commands** in English, Urdu and Hindi in the [Android app](/download). Say "Naat radio lagao" and it plays.
+- **An equalizer** in the app, with settings made for qawwali, voice and bass.
+- **Sound with the screen off** in the Android app, with controls on the lock screen.
+- **On an iPhone too.** Add the site to the Home Screen from Safari and [use it like an app](/download).
+- **Radio for blind listeners.** It works with [screen readers and keyboard keys](/accessibility).
+- **Your own songs.** A [free music player](/my-music) with 15 looks plays the files on your phone or computer. Nothing is uploaded.
+- **A free player for stations.** Any station can [put its player on its own website](/for-stations).
+
+Adverts pay for the site, so listening stays free.
 
 ## Which one should you use?
 
 - **In the car or on a smart speaker:** TuneIn.
 - **To wander around the world:** Radio Garden.
 - **For one favourite station:** its own website.
-- **For Quran, naat, Pakistani and Indian stations, or without an account:** try [Sur Music](/).
+- **For Quran, naat, Pakistani and Indian stations, voice commands in Urdu, or radio without an account:** [Sur Music](/).
 
 ## TuneIn is not working. What can I check?
 
