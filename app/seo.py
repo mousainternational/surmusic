@@ -100,7 +100,7 @@ def organization_ld():
         "@type": "Organization",
         "@id": absolute("/") + "#organization",
         "name": "Sur Music",
-        "alternateName": ["Sur Music Radio", s["site_full_name"]],
+        "alternateName": ["Sur Music Radio", s["site_full_name"], "Sur Music Player & Radio"],
         "url": absolute("/"),
         "logo": absolute(url_for("static", filename="img/surmusic-logo.svg")),
         "description": "Sur Music is a free website and Android app for live radio from over 200 countries, Quran, naat, news and podcasts.",

@@ -1,4 +1,4 @@
-"""Sur Music Player & Radio — website (by Mousa International Software House)."""
+"""Sur Music Radio & Podcasts — website (by Mousa International Software House)."""
 import hashlib
 import logging
 import os
@@ -426,6 +426,12 @@ def _apply_setting_changes(app):
                 fixed = _re.sub(r"(### Android app subscription\n\n)[^\n]*", lambda m: m.group(1) + new_par, row["value"], count=1)
                 db.execute("UPDATE settings SET value = ? WHERE key = ?", (fixed, "privacy_md"))
             db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_privacy_app_v118", "1"))
+            db.commit()
+        # Dec 2026: one name everywhere, as in the home page headline
+        if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_one_site_name",)):
+            db.execute("UPDATE settings SET value = REPLACE(value, ?, ?) WHERE value LIKE ?",
+                       ("Sur Music Player & Radio", "Sur Music Radio & Podcasts", "%Sur Music Player & Radio%"))
+            db.execute("INSERT INTO settings (key, value) VALUES (?, ?)", ("_done_one_site_name", "1"))
             db.commit()
         # v1.7.63: the privacy policy tells people what the app's usage message contains
         if not db.scalar("SELECT COUNT(*) FROM settings WHERE key = ?", ("_done_privacy_app_usage",)):

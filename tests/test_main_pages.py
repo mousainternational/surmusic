@@ -97,3 +97,9 @@ def test_sur_music_is_one_brand_owned_by_mousa_international(client):
     assert org["name"] == "Sur Music" and org["url"] and org["logo"] and site["publisher"]["@id"] == org["@id"]
     assert org["parentOrganization"]["@id"] == "https://www.mousainternational.com/#organization"
     assert 'property="og:site_name" content="Sur Music"' in page
+
+
+def test_the_site_name_is_the_same_everywhere(client):
+    for path in ("/", "/about", "/privacy"):
+        page = client.get(path).get_data(as_text=True).split("<body", 1)[1]
+        assert "Sur Music Radio &amp; Podcasts" in page and "Sur Music Player &amp; Radio" not in page, path

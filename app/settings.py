@@ -126,11 +126,11 @@ These terms are governed by the laws of Pakistan.
 DISCLAIMER_MD = """\
 **Content disclaimer:** Sur Music is not responsible for any content you find on this website or in its apps, whether religious, music, news, talk or anything else. Every station, podcast and other item carries its own owner's words, views and data, and we cannot be held responsible for what they say or play, or for any call, claim or loss that comes from it. You listen at your own choice.
 
-Sur Music Player & Radio is an independent radio player developed and published by **Mousa International Software House**. It does not host, upload, download, record or store any songs, music or audio files. All audio is streamed live and directly from third-party radio stations that are publicly listed in the open Radio Browser directory (radio-browser.info).
+Sur Music Radio & Podcasts is an independent radio player developed and published by **Mousa International Software House**. It does not host, upload, download, record or store any songs, music or audio files. All audio is streamed live and directly from third-party radio stations that are publicly listed in the open Radio Browser directory (radio-browser.info).
 
 All songs, music, station names and logos belong to their respective owners, broadcasters and record labels. We are not affiliated with, endorsed by, or sponsored by any radio station, film industry, music label or artist. The words "Bollywood", "Lollywood" and "Hollywood" are used only to describe music genres.
 
-The "Sur Music Player & Radio" name, logo, design and source code are the property of Mousa International Software House.
+The "Sur Music Radio & Podcasts" name, logo, design and source code are the property of Mousa International Software House.
 
 Stations marked **Sponsored** are paid placements. Advertisements are provided by third parties and are not endorsements.
 
@@ -187,7 +187,7 @@ Donations are voluntary and are generally not refundable. If you sent money by m
 DEFAULTS = {
     # identity
     "site_name": "Sur Music",
-    "site_full_name": "Sur Music Player & Radio",
+    "site_full_name": "Sur Music Radio & Podcasts",
     "owner_name": "Mousa International Software House",
     "owner_brand": "MISH",
     "owner_url": "",

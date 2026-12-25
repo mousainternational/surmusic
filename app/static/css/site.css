@@ -1223,7 +1223,7 @@ p.small > a, p.tiny > a, .section-head a { display: inline-block; min-height: 24
 }
 
 /* the brand name on the home page heading (small line above the big words) */
-.hero-brand { display: block; font-size: clamp(1rem, 1.6vw, 1.25rem); letter-spacing: .02em; color: var(--link, var(--brand)); margin-bottom: 6px; }
+.hero-brand { display: inline; }          /* the brand and the rest of the headline are one line in one style */
 
 /* Home: big search box and 8 big buttons for what people look for most */
 .hero-app { margin: 0 0 12px; }
@@ -2436,3 +2436,8 @@ body.page-home #toplayer { display: none; }
 .gbanner .gb-mymusic svg { background: none; border-radius: 0; padding: 0; width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 1px 2px rgba(120,0,50,.35)); }
 .gbanner .gb-mm-t { display: none; }
 .gbanner .gb-mymusic { width: 44px; height: 40px; padding: 0; justify-content: center; flex: 0 1 44px; min-width: 34px; }
+
+/* the full site name may take two lines in the footer instead of touching the next column */
+.footer-brand .brand { min-width: 0; }
+.footer-brand .brand-text { min-width: 0; }
+.footer-brand .brand-text strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
