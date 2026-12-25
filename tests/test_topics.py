@@ -567,7 +567,10 @@ def test_trending_topic_pages(app, client):
     assert client.get("/trending/never-seen").status_code == 404
     assert public._trend_save("Adult porn topic", "news", "/genre/news", items) is None
     assert public._trend_save("Thin topic", "news", "/genre/news", items[:1]) is None
-    assert "/trending/pakistan-vs-england" in client.get("/sitemap.xml").get_data(as_text=True)
+    assert public._trend_save("Budget news", "news", "/genre/news", items) == "budget-news"
+    sm = client.get("/sitemap.xml").get_data(as_text=True)
+    assert "/trending/budget-news" in sm and "/trending/pakistan-vs-england" not in sm    # matches and films: for visitors, not for Google
+    assert "noindex" in html and "noindex" not in client.get("/trending/budget-news").get_data(as_text=True)
     public._TREND_PAGES.clear()
     ctx.pop()
 

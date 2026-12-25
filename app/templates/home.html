@@ -157,7 +157,7 @@
   </div>
 </section>
 <section class="section home-intro"><div class="wrap">
-  <h1><span class="hero-brand">Sur Music Radio</span> {{ S.hero_title }}</h1>
+  <h1><span class="hero-brand">Sur Music Radio</span> {# the headline from Settings must not repeat the word Radio #}{{ S.hero_title[6:] if S.hero_title.lower().startswith("radio ") else S.hero_title }}</h1>
   <p class="lead">{{ S.hero_subtitle }}</p>
 </div></section>
 {% endblock %}

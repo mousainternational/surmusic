@@ -1608,6 +1608,17 @@ def top_100():
                            ld=[breadcrumb_ld(crumbs), collection_ld("Top 100 radio stations", "Most listened live radio stations", "/top-100", stations)])
 
 
+def _known_by_letter():
+    """The 250 most listened stations of the site's own lists for every first letter ('0' = anything else)."""
+    out = {}
+    for st in radio.known_stations():
+        c = (st.get("name") or "?").strip()[:1].lower()
+        rows = out.setdefault(c if c in LETTERS else "0", [])
+        if len(rows) < 250:
+            rows.append(st)
+    return out
+
+
 @bp.route("/stations/<letter>")
 def stations_az(letter):
     """A–Z station directory: one page per first letter (0 = numbers), 100 stations per page, most listened first.
@@ -1621,18 +1632,16 @@ def stations_az(letter):
     except ValueError:
         pg = 1
 
-    def first(st):
-        c = (st.get("name") or "?").strip()[:1].lower()
-        return c if c in LETTERS else "0"
     from . import directory
     try:
-        stations, total = directory.by_letter(letter, limit=per, offset=(pg - 1) * per)
+        stations, total = _ready(f"az:{letter}", 6 * 3600, lambda: directory.by_letter(letter, limit=per)) if pg == 1 \
+            else directory.by_letter(letter, limit=per, offset=(pg - 1) * per)
     except Exception:                       # directory file not readable: the lists already in memory
         stations, total = [], 0
     if pg == 1:
         # stations from the site's own lists that the world directory may not have (e.g. HLS news channels)
         have = {x.get("uuid") for x in stations}
-        extra = [x for x in radio.known_stations() if first(x) == letter and x.get("uuid") not in have]
+        extra = [x for x in _ready("known-az", 3600, _known_by_letter).get(letter, []) if x.get("uuid") not in have]
         if not total:
             stations, total = extra, len(extra)
         else:
@@ -2976,6 +2985,13 @@ from .headlines import _SKIP as _ADULT_TOPIC  # noqa: E402  (one list of adult w
 _TREND_PAGES = {}               # slug -> {term, kind, href, news, ts}: the pages of what people search right now (kept small, refreshed by the background thread)
 
 
+TREND_NOT_LISTED = {"sports", "movies", "music"}       # open for visitors, but not offered to Google: thin pages that have little to do with radio
+
+
+def _trend_listed(slug):
+    return (_TREND_PAGES.get(slug) or {}).get("kind") not in TREND_NOT_LISTED
+
+
 def _trend_slug(term):
     return slugify(term, 60)
 
@@ -3052,7 +3068,7 @@ def start_trend_pages(app):
                             if old and _t.time() - old["ts"] < 1500:
                                 continue
                             items = headlines.person_news(r["term"], exact=False)       # a match or a topic is never one exact phrase in a headline
-                            if items is not None and _trend_save(r["term"], r["kind"], r["href"], items) and not old:
+                            if items is not None and _trend_save(r["term"], r["kind"], r["href"], items) and not old and _trend_listed(slug):
                                 fresh.append("/trending/" + slug)
                             _t.sleep(3)
                     if fresh:
@@ -3088,7 +3104,7 @@ def trending_topic(slug):
     others = [(k, v) for k, v in _trend_known() if k != slug][:12]
     title = f"{term}: Latest News and Updates"
     meta = build_meta(title, f"What is happening with {term} right now: {news[0]['t']}. Updated automatically from public news feeds, with live radio to follow it.",
-                      canonical_path=f"/trending/{slug}")
+                      canonical_path=f"/trending/{slug}", noindex=data["kind"] in TREND_NOT_LISTED)
     faqs = [(f"What is the latest news about {term}?", f"The newest headline is \u201c{news[0]['t']}\u201d" + (f" ({news[0]['s']})" if news[0].get("s") else "") + ". This page refreshes by itself about every 30 minutes."),
             (f"Why is {term} trending?", f"{term} is one of the things many people are searching for right now. The headlines on this page show what is being reported about it today.")]
     crumbs = [("Home", "/"), ("Trending now", "/trending"), (term, f"/trending/{slug}")]
@@ -3372,17 +3388,60 @@ def llms_txt():
     return Response(body, mimetype="text/plain; charset=utf-8")
 
 
+_READY = {}                     # key -> [value, made at, being made again]
+_READY_LOCK = threading.Lock()
+
+
+def _ready(key, ttl, make, saved=False):
+    """A slow answer kept ready in memory. When it is old, the visitor (or Google) still gets it at once and a background
+    thread makes the new one. saved=True also keeps a copy in the database, so a restart is quick too."""
+    app = current_app._get_current_object()
+    if app.config.get("TESTING"):
+        return make()
+    hit = _READY.get(key)
+    if hit is None and saved:
+        try:
+            old = radio._peek("ready:" + key)
+            if isinstance(old, dict) and old.get("v"):
+                hit = _READY.setdefault(key, [old["v"], float(old.get("at") or 0), False])
+        except Exception:
+            hit = None
+
+    def store(value):
+        _READY[key] = [value, time.time(), False]
+        if saved:
+            try:
+                radio.keep("ready:" + key, {"v": value, "at": time.time()})
+            except Exception:
+                pass
+        return value
+    if hit is None:
+        return store(make())
+    if time.time() - hit[1] > ttl:
+        with _READY_LOCK:
+            start, hit[2] = not hit[2], True
+
+        def again():
+            try:
+                with app.app_context():
+                    store(make())
+            except Exception:
+                hit[2] = False
+        if start:
+            threading.Thread(target=again, daemon=True, name="ready-" + key).start()
+    return hit[0]
+
+
 @bp.route("/sitemap.xml")
 def sitemap():
-    from . import lowdb
-    if lowdb.enabled():
-        hit, xml = lowdb.cache_get("sitemap")
-        if hit:
-            return Response(xml, mimetype="application/xml")
+    return Response(_ready("sitemap", 6 * 3600, _sitemap_xml, saved=True), mimetype="application/xml")
+
+
+def _sitemap_xml():
     site = current_app.config["SITE_URL"]
     pages = ["/", "/bollywood", "/lollywood", "/hollywood", "/download", "/donate", "/about", "/contact", "/faq",
              "/privacy", "/terms", "/disclaimer", "/donation-disclaimer", "/cookies"]
-    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known()] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
+    pages += ["/for-stations", "/radio-stations", "/top-100", "/pakistan-fm-radio", "/podcasts", "/accessibility", "/my-music", "/reviews", "/islam", "/quran-translations", "/markets", "/live-news", "/blog"] + (["/voices"] if _FOUND else []) + (["/trending"] if trends.by_country() else []) + [f"/trending/{k}" for k, _ in _trend_known() if _trend_listed(k)] + (["/weather"] + [f"/weather/{k}" for k in weather.saved_copy()] if weather.saved_copy() else []) + (["/today"] if len(today_news.get()["sections"]) >= 3 else []) + [f"/blog/{p['slug']}" for p in blog_data.POSTS] + [f"/continent/{c}" for c in CONTINENTS]
     pages += ["/radio"]                                     # category pages are opened from the side panel / Radio page: they are not listed for Google
     pages += [topic_path(k) for k in GENRE_ABOUT if k in TOPICS and TOPICS[k]["kind"] == "genre"]   # except the types with their own written text
     pages += [topic_path(k) for c in CONTINENTS for k, _, _ in _listed_countries(c)] + ["/deals"]
@@ -3437,10 +3496,7 @@ def sitemap():
         day = post_dates.get(p)
         parts.append(f"<url><loc>{escape(site + p)}</loc>" + (f"<lastmod>{escape(day)}</lastmod>" if day else "") + "</url>")
     parts.append("</urlset>")
-    xml = "\n".join(parts)
-    if lowdb.enabled():
-        lowdb.cache_set("sitemap", xml, 3600)
-    return Response(xml, mimetype="application/xml")
+    return "\n".join(parts)
 
 
 @bp.route("/sitemap-stations-<int:n>.xml")
